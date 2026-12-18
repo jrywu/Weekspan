@@ -1,0 +1,464 @@
+﻿import Foundation
+import Observation
+import WeekViewKit
+import WidgetKit
+
+@Observable
+@MainActor
+final class WeekViewState {
+    var weekAnchor: Date
+    // Today and widget navigation reposition the scroll view even within the same month.
+    private(set) var overviewResetID = 0
+    var hourHeight: CGFloat = 80
+    var viewMode: ViewMode = .span(length: 5)
+    var spanLength: Int
+    var workWeekConfig: WorkWeekConfig
+    // Session-only, in hours so the same time survives changes in scale.
+    @ObservationIgnored var gridTopHour: CGFloat?
+    var visibleHours: ClosedRange<Int> {
+        didSet {
+            if oldValue != visibleHours {
+                gridTopHour = nil
+            }
+        }
+    }
+    var hiddenCalendarIDs: Set<String>
+    var compactMode: Bool
+    var dayColumnWidth: CGFloat = 70
+    private(set) var navigationDirection = 1
+
+    // Day buckets clip events at midnight. Keep full occurrences for editing and moves.
+    private var eventsByID: [String: CalendarEvent] = [:]
+    private(set) var monthItems: [Date: [CalendarEvent]] = [:]
+    private(set) var dayBuckets: [DayBucket] = []
+    private(set) var dayLayouts: [Date: [LaidOutEvent]] = [:]
+    private(set) var allDayEvents: [CalendarEvent] = []
+    private(set) var isLoading: Bool = false
+    @ObservationIgnored private var loadID = 0
+    private(set) var writeFailure: PresentationFailure?
+    private(set) var failedDraft: CalendarEvent?
+    private(set) var failedDraftSpan: EventSpan = .thisEventOnly
+    private(set) var deepLinkError: String?
+
+    var selectedEvent: CalendarEvent?
+    var selectedOverlapEvents: [CalendarEvent] = []
+    var editorContext: EditorContext?
+    var pendingDrag: PendingDrag?
+    struct RecurringMove {
+        let event: CalendarEvent
+        let start: Date
+        var id: String { event.id }
+    }
+    private(set) var pendingRecurringDrag: RecurringMove?
+
+    let calendar: Calendar
+
+    struct EditorContext: Identifiable {
+        let id = UUID()
+        let mode: Mode
+        var reminderOnly = false
+        enum Mode {
+            case create(start: Date, end: Date, title: String = "")
+            case edit(CalendarEvent)
+        }
+    }
+
+    struct PendingDrag {
+        let original: CalendarEvent
+        var eventID: String { original.id }
+        let blockStart: Date
+        var minuteOffset: Int = 0
+        var dayOffset: Int = 0
+        var isOutside = false
+    }
+
+    init(
+        weekAnchor: Date = .now,
+        calendar: Calendar = .autoupdatingCurrent,
+        workWeekConfig: WorkWeekConfig = .monFri,
+        spanLength: Int = 5,
+        hiddenCalendarIDs: Set<String> = [],
+        compactMode: Bool = false,
+        hourHeight: CGFloat = 80
+    ) {
+        self.calendar = calendar
+        self.weekAnchor = weekAnchor
+        self.workWeekConfig = WorkWeekConfig(
+            workdayWeekdays: calendar.spanWeekdays(length: spanLength, selected: workWeekConfig.workdayWeekdays),
+            defaultVisibleHours: workWeekConfig.defaultVisibleHours
+        )
+        self.spanLength = min(7, max(5, spanLength))
+        self.hiddenCalendarIDs = hiddenCalendarIDs
+        self.compactMode = compactMode
+        self.visibleHours = workWeekConfig.defaultVisibleHours
+        self.hourHeight = min(180, max(20, hourHeight))
+    }
+
+    func selectWeekdays(_ weekdays: Set<Int>) {
+        guard (5...7).contains(weekdays.count), weekdays.isSubset(of: 1...7) else { return }
+        workWeekConfig.workdayWeekdays = weekdays
+        spanLength = weekdays.count
+        if case .span = viewMode { viewMode = .span(length: spanLength) }
+    }
+
+    var visibleDayStarts: [Date] {
+        switch viewMode {
+        case .day:
+            return [calendar.startOfDay(for: weekAnchor)]
+        case .threeDay:
+            let base = calendar.startOfDay(for: weekAnchor)
+            return (0..<3).compactMap { calendar.date(byAdding: .day, value: $0, to: base) }
+        case let .span(length):
+            return calendar.spanDayStarts(
+                containing: weekAnchor,
+                length: length,
+                workdayWeekdays: workWeekConfig.workdayWeekdays
+            )
+        case .month:
+            // Keep neighboring events available as the viewport crosses a month boundary.
+            guard let first = calendar.dateInterval(of: .month, for: weekAnchor)?.start,
+                  let week = calendar.dateInterval(of: .weekOfYear, for: first)?.start else { return [] }
+            return (-28..<70).compactMap {
+                calendar.date(byAdding: .day, value: $0, to: week).map(calendar.startOfDay(for:))
+            }
+        case .year:
+            return []
+        case .agenda:
+            return calendar.spanDayStarts(
+                containing: weekAnchor,
+                length: spanLength,
+                workdayWeekdays: workWeekConfig.workdayWeekdays
+            )
+        }
+    }
+
+    func loadEvents(using client: any EventStoreClient) async {
+        loadID += 1
+        let request = loadID
+        isLoading = true
+        defer { if request == loadID { isLoading = false } }
+        let anchor = weekAnchor
+        let days = visibleDayStarts
+        let start = days.min() ?? calendar.startOfDay(for: weekAnchor)
+        let last = days.max() ?? start
+        let end = calendar.date(byAdding: .day, value: 1, to: last) ?? last.addingTimeInterval(86_400)
+        let interval = DateInterval(start: start, end: end)
+        let sources = await client.calendars()
+        let visibleCalendarIDs = sources.map(\.id).filter { !hiddenCalendarIDs.contains($0) }
+        let events = await client.events(in: interval, calendars: visibleCalendarIDs)
+        guard request == loadID, weekAnchor == anchor, visibleDayStarts == days else { return }
+        await apply(events: events)
+    }
+
+    private func apply(events: [CalendarEvent]) async {
+        let request = loadID
+        var timed: [Date: [CalendarEvent]] = [:]
+        var allDay: [String: CalendarEvent] = [:]
+        let dayStarts = visibleDayStarts
+
+        let includedDays = Set(dayStarts)
+        for event in events {
+            if event.isAllDay {
+                allDay[event.id] = event
+                continue
+            }
+            for slice in event.daySlices(calendar: calendar) {
+                let eventDayStart = calendar.startOfDay(for: slice.event.start)
+                if includedDays.contains(eventDayStart) {
+                    timed[eventDayStart, default: []].append(slice.event)
+                }
+            }
+        }
+
+        let newBuckets = dayStarts.map { start in
+            DayBucket(dayStart: start, events: timed[start] ?? [])
+        }
+        if viewMode == .month {
+            dayLayouts = [:]
+        } else if newBuckets != dayBuckets || dayLayouts.isEmpty {
+            let layouts = await Task.detached(priority: .userInitiated) {
+                // Day starts are distinct in normal operation, but a DST
+                // transition at midnight can collapse two offsets onto one
+                // start-of-day. `uniqueKeysWithValues` would trap on that and
+                // take the app down; the layout simply uses the first bucket.
+                Dictionary(
+                    newBuckets.map { ($0.dayStart, DeOverlap.compute(events: $0.events)) },
+                    uniquingKeysWith: { first, _ in first }
+                )
+            }.value
+            guard request == loadID, visibleDayStarts == dayStarts else { return }
+            dayLayouts = layouts
+        }
+        eventsByID = Dictionary(events.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        self.dayBuckets = newBuckets
+        self.allDayEvents = allDay.values.sorted {
+            if $0.start != $1.start { return $0.start < $1.start }
+            if $0.title != $1.title { return $0.title < $1.title }
+            return $0.id < $1.id
+        }
+        monthItems = [:]
+        if viewMode == .month {
+            for bucket in newBuckets {
+                let day = bucket.dayStart
+                let end = calendar.date(byAdding: .day, value: 1, to: day) ?? day
+                monthItems[day] = allDayEvents.filter { $0.start < end && $0.end > day }
+                    + bucket.events.sorted { $0.start < $1.start }
+            }
+        }
+    }
+
+    func goNext() {
+        navigate(1)
+    }
+
+    func goPrevious() {
+        navigate(-1)
+    }
+
+    private func navigate(_ direction: Int) {
+        navigationDirection = direction
+        weekAnchor = adjacentAnchor(direction)
+    }
+
+    func adjacentAnchor(_ direction: Int) -> Date {
+        let component: Calendar.Component
+        let value: Int
+        switch viewMode {
+        case .month:
+            component = .month
+            value = direction
+        case .year:
+            component = .year
+            value = direction
+        default:
+            component = .day
+            value = direction * (viewMode.navigationStrideDays ?? 1)
+        }
+        return calendar.date(byAdding: component, value: value, to: weekAnchor) ?? weekAnchor
+    }
+
+    func adjacentPage(_ direction: Int) -> WeekViewState {
+        let page = WeekViewState(weekAnchor: adjacentAnchor(direction), calendar: calendar,
+                                 workWeekConfig: workWeekConfig, spanLength: spanLength,
+                                 hiddenCalendarIDs: hiddenCalendarIDs, compactMode: compactMode,
+                                 hourHeight: hourHeight)
+        page.viewMode = viewMode
+        page.dayBuckets = page.visibleDayStarts.map { DayBucket(dayStart: $0, events: []) }
+        return page
+    }
+
+    func showPage(_ page: WeekViewState) {
+        // Swap the already rendered page in one transaction, retaining the scroll position.
+        if gridTopHour == nil { gridTopHour = CGFloat(visibleHours.lowerBound) }
+        weekAnchor = page.weekAnchor
+        eventsByID = page.eventsByID
+        dayBuckets = page.dayBuckets
+        dayLayouts = page.dayLayouts
+        allDayEvents = page.allDayEvents
+    }
+
+    func goToToday() {
+        overviewResetID += 1
+        weekAnchor = .now
+    }
+
+    func fitHoursIfNeeded(viewport: CGFloat) {
+        guard gridTopHour == nil, viewport > 20 else { return }
+        // Leave room for the last tick label. Keep the full day scrollable.
+        let hours = max(1, visibleHours.upperBound - visibleHours.lowerBound)
+        hourHeight = min(180, max(20, (viewport - 18) / CGFloat(hours)))
+    }
+
+    func setHourHeight(_ value: CGFloat) {
+        if gridTopHour == nil { gridTopHour = CGFloat(visibleHours.lowerBound) }
+        hourHeight = min(180, max(20, value))
+    }
+
+    func openDetail(eventID: String) {
+        selectedEvent = eventsByID[eventID]
+    }
+
+    func overlapPresentation(for event: CalendarEvent) -> (hidden: Bool, count: Int) {
+        let day = calendar.startOfDay(for: event.start)
+        guard let entry = dayLayouts[day]?.first(where: { $0.event.id == event.id }),
+              entry.columnsInCluster > 4 else { return (false, 0) }
+        return (entry.column > 3, entry.column == 3 ? entry.columnsInCluster - 3 : 0)
+    }
+
+    func openOverlapList(containing event: CalendarEvent) {
+        let day = calendar.startOfDay(for: event.start)
+        selectedOverlapEvents = dayBuckets.first(where: { $0.dayStart == day })?.events.filter {
+            $0.start < event.end && event.start < $0.end
+        }.sorted { $0.start < $1.start } ?? []
+    }
+
+    func presentCreateEditor(start: Date, end: Date, title: String = "") {
+        editorContext = EditorContext(mode: .create(start: start, end: end, title: title))
+    }
+
+    func presentCreateAtNextHour(reminder: Bool = false) {
+        let nextHour = calendar.component(.hour, from: Date()) + 1
+        let anchorDay = calendar.startOfDay(for: weekAnchor)
+        let start = calendar.date(byAdding: .hour, value: nextHour, to: anchorDay) ?? anchorDay
+        presentCreateEditor(start: start, end: calendar.date(byAdding: .hour, value: 1, to: start) ?? start)
+        editorContext?.reminderOnly = reminder
+    }
+
+    func dismissEditor() {
+        editorContext = nil
+    }
+
+    func clearWriteFailure() {
+        writeFailure = nil
+    }
+
+    func handle(_ deepLink: DeepLink, using client: any EventStoreClient) async {
+        switch deepLink {
+        case .create:
+            selectedEvent = nil
+            goToToday()
+            presentCreateAtNextHour()
+        case let .day(date):
+            // Widget date links navigate within the user's saved calendar view.
+            overviewResetID += 1
+            weekAnchor = date
+            await loadEvents(using: client)
+        case let .event(id):
+            guard let event = await client.event(id: id), !hiddenCalendarIDs.contains(event.calendarID) else {
+                deepLinkError = "This event no longer exists."
+                return
+            }
+            overviewResetID += 1
+            weekAnchor = event.start
+            selectedEvent = event
+        }
+    }
+
+    func clearDeepLinkError() {
+        deepLinkError = nil
+    }
+
+    func saveDraft(_ event: CalendarEvent, span: EventSpan, using client: any EventStoreClient) async {
+        do {
+            let savedID = try await client.save(event, span: span)
+            writeFailure = nil
+            failedDraft = nil
+            if !(client is MockEventStoreClient) {
+                await SpotlightDonor.shared.refresh(using: client, hidden: hiddenCalendarIDs, adding: savedID)
+            }
+            WidgetCenter.shared.reloadAllTimelines()
+        } catch {
+            writeFailure = .write
+            failedDraft = event
+            failedDraftSpan = span
+            return
+        }
+        editorContext = nil
+        await loadEvents(using: client)
+    }
+
+    func deleteSelected(span: EventSpan, using client: any EventStoreClient) async {
+        guard let event = selectedEvent else { return }
+        await delete(event, span: span, using: client)
+    }
+
+    func delete(_ event: CalendarEvent, span: EventSpan, using client: any EventStoreClient) async {
+        let id = event.id
+        do {
+            try await client.delete(event, span: span)
+            if !(client is MockEventStoreClient) {
+                await SpotlightDonor.shared.refresh(using: client, hidden: hiddenCalendarIDs, removing: id)
+            }
+        } catch EventStoreError.unsafeOccurrenceDeletion {
+            if selectedEvent?.id == id { selectedEvent = nil }
+            writeFailure = .unsafeOccurrenceDeletion
+            return
+        } catch {
+            writeFailure = .write
+            return
+        }
+        writeFailure = nil
+        if selectedEvent?.id == id { selectedEvent = nil }
+        WidgetCenter.shared.reloadAllTimelines()
+        await loadEvents(using: client)
+    }
+
+    func beginDrag(eventID: String, blockStart: Date) {
+        guard let original = eventsByID[eventID], original.calendarAllowsModifications else { return }
+        pendingDrag = PendingDrag(original: original, blockStart: blockStart)
+    }
+
+    func updateDrag(byMinutes minutes: Int, byDays days: Int = 0) {
+        guard pendingDrag != nil else { return }
+        let snapped = Int((Double(minutes) / 15).rounded()) * 15
+        pendingDrag?.minuteOffset = snapped
+        pendingDrag?.dayOffset = days
+        if let drag = pendingDrag { pendingDrag?.isOutside = dragTarget(drag) == nil }
+    }
+
+    private func dragTarget(_ drag: PendingDrag) -> Date? {
+        if viewMode == .day {
+            let target = drag.blockStart.addingTimeInterval(Double(drag.minuteOffset) * 60)
+            return drag.dayOffset == 0 && calendar.isDate(target, inSameDayAs: drag.blockStart) ? target : nil
+        }
+        let days = visibleDayStarts
+        guard let index = days.firstIndex(where: { calendar.isDate($0, inSameDayAs: drag.blockStart) }),
+              days.indices.contains(index + drag.dayOffset) else { return nil }
+        let destination = days[index + drag.dayOffset]
+        let time = calendar.dateComponents([.hour, .minute], from: drag.blockStart)
+        let minutes = (time.hour ?? 0) * 60 + (time.minute ?? 0) + drag.minuteOffset
+        guard (0..<1440).contains(minutes),
+              let target = calendar.date(bySettingHour: minutes / 60, minute: minutes % 60,
+                                         second: calendar.component(.second, from: drag.blockStart),
+                                         of: destination, matchingPolicy: .strict),
+              calendar.isDate(target, inSameDayAs: destination) else { return nil }
+        return target
+    }
+
+    func cancelDrag() {
+        pendingDrag = nil
+    }
+
+    func commitDrag(using client: any EventStoreClient) async {
+        guard let drag = pendingDrag else { return }
+        guard !drag.isOutside else {
+            pendingDrag = nil
+            return
+        }
+        pendingDrag = nil
+        let original = drag.original
+        guard drag.minuteOffset != 0 || drag.dayOffset != 0, let target = dragTarget(drag) else { return }
+        let start = original.start.addingTimeInterval(target.timeIntervalSince(drag.blockStart))
+        if !original.recurrenceRules.isEmpty || original.hasCustomRecurrence {
+            pendingRecurringDrag = RecurringMove(event: original, start: start)
+            return
+        }
+        await saveDraggedEvent(original, to: start, span: .thisEventOnly, using: client)
+    }
+
+    func confirmRecurringDrag(_ move: RecurringMove, span: EventSpan, using client: any EventStoreClient) async {
+        cancelRecurringDrag()
+        await saveDraggedEvent(move.event, to: move.start, span: span, using: client)
+    }
+
+    func cancelRecurringDrag() {
+        pendingRecurringDrag = nil
+    }
+
+    private func saveDraggedEvent(
+        _ original: CalendarEvent, to start: Date,
+        span: EventSpan,
+        using client: any EventStoreClient
+    ) async {
+        do {
+            try await client.move(original, to: start, span: span)
+        } catch {
+            await loadEvents(using: client)
+            writeFailure = .move(error as? MoveRejection)
+            return
+        }
+        writeFailure = nil
+        WidgetCenter.shared.reloadAllTimelines()
+        await loadEvents(using: client)
+    }
+}

@@ -1,0 +1,43 @@
+# macOS
+.DS_Store
+
+# Xcode build artifacts
+build/
+_build/
+DerivedData/
+*.xcuserstate
+*.moved-aside
+*.hmap
+*.ipa
+*.dSYM.zip
+*.dSYM
+
+# Xcode user-specific data
+xcuserdata/
+*.xcscmblueprint
+*.xccheckout
+
+# Shared schemes are intentionally NOT ignored — xcshareddata/xcschemes/ must be
+# committed or `xcodebuild -scheme Weekspan` fails on a clean checkout, which is
+# what CI and IMPLEMENTATION_PLAN_R2.md §8 depend on.
+
+# SwiftPM
+.build/
+.swiftpm/
+Packages/
+*.xcodeproj/xcuserdata/
+*.xcworkspace/xcuserdata/
+
+# Keep Package.resolved committed at the app root so iOS app builds pin
+# transitive deps. Allow it explicitly.
+!Package.resolved
+
+# OMC HUD state
+.omc/
+
+
+.claude/
+/AGENTS.md
+/CLAUDE.md
+/.Codex/
+/src/LocalSigning.xcconfig

@@ -1,0 +1,82 @@
+﻿import Foundation
+
+extension Calendar {
+    public func monthGridDayStarts(containing date: Date) -> [Date] {
+        guard let month = dateInterval(of: .month, for: date),
+              let firstWeek = dateInterval(of: .weekOfYear, for: month.start) else { return [] }
+        return (0..<42).compactMap {
+            self.date(byAdding: .day, value: $0, to: firstWeek.start).map(startOfDay(for:))
+        }
+    }
+
+    /// Reconcile older independent span and switch settings. Prefer the selected
+    /// days, then local workdays, then Saturday before Sunday for a Mon–Sat week.
+    public func spanWeekdays(length: Int, selected: Set<Int>) -> Set<Int> {
+        let count = min(7, max(5, length))
+        if selected.count == count, selected.isSubset(of: 1...7) { return selected }
+        let reference = Date(timeIntervalSince1970: 1_704_067_200)
+        let workdays = Set((0..<7).compactMap { offset -> Int? in
+            guard let day = date(byAdding: .day, value: offset, to: reference),
+                  !isDateInWeekend(day) else { return nil }
+            return component(.weekday, from: day)
+        })
+        let order = [2, 3, 4, 5, 6, 7, 1]
+        let priority = order.filter(workdays.contains) + order.filter { !workdays.contains($0) }
+        let choices = priority.filter(selected.contains) + priority.filter { !selected.contains($0) }
+        return Set(choices.prefix(count))
+    }
+
+    public func spanDayStarts(
+        containing date: Date,
+        length requestedLength: Int,
+        workdayWeekdays: Set<Int>
+    ) -> [Date] {
+        guard let week = dateInterval(of: .weekOfYear, for: date) else { return [] }
+        let length = min(7, max(5, requestedLength))
+        let weekDays = (0..<7).compactMap { offset in
+            self.date(byAdding: .day, value: offset, to: week.start).map(startOfDay(for:))
+        }
+        let selected = spanWeekdays(length: length, selected: workdayWeekdays)
+        return weekDays.filter { selected.contains(component(.weekday, from: $0)) }
+    }
+
+    /// Day-start dates for each workday in the week containing `date`.
+    ///
+    /// Returned in calendar order (Sunday = 1 through Saturday = 7), filtered
+    /// to the days marked work in `config`. Suitable for column ordering in
+    /// the multi-day grid.
+    public func workWeekDayStarts(containing date: Date, config: WorkWeekConfig) -> [Date] {
+        guard let weekRange = dateInterval(of: .weekOfYear, for: date) else { return [] }
+        let weekStart = weekRange.start
+        return (0..<7).compactMap { offset -> Date? in
+            guard let day = self.date(byAdding: .day, value: offset, to: weekStart) else { return nil }
+            let weekday = component(.weekday, from: day)
+            guard config.workdayWeekdays.contains(weekday) else { return nil }
+            return startOfDay(for: day)
+        }
+    }
+
+    /// Start of the first workday in the week containing `date`.
+    public func workWeekStart(for date: Date, config: WorkWeekConfig) -> Date {
+        workWeekDayStarts(containing: date, config: config).first ?? startOfDay(for: date)
+    }
+
+    /// Date interval spanning the first workday's start through the end of the
+    /// last workday in the week containing `date`. Excludes weekend days that
+    /// were not selected, but the interval is contiguous in time and so will
+    /// include any non-work day that falls between two work days.
+    public func workWeekInterval(containing date: Date, config: WorkWeekConfig) -> DateInterval {
+        let starts = workWeekDayStarts(containing: date, config: config)
+        guard let first = starts.first, let last = starts.last else {
+            let dayStart = startOfDay(for: date)
+            return DateInterval(start: dayStart, duration: 86_400)
+        }
+        let lastEnd = self.date(byAdding: .day, value: 1, to: last) ?? last.addingTimeInterval(86_400)
+        return DateInterval(start: first, end: lastEnd)
+    }
+
+    /// Same week containing `date`, advanced by `weeks`. Negative goes back.
+    public func shiftWeek(_ weeks: Int, of date: Date) -> Date {
+        self.date(byAdding: .weekOfYear, value: weeks, to: date) ?? date
+    }
+}

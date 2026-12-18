@@ -1,0 +1,2 @@
+// Configure signing locally for device builds.
+#include? "LocalSigning.xcconfig"

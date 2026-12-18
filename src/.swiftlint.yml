@@ -1,0 +1,68 @@
+﻿# Paths are relative to this file, which is also the directory §8.1 lints from.
+# Both Swift-bearing targets are named explicitly: a bare `included: .` would
+# also sweep Weekspan.xcodeproj and any future sibling.
+included:
+  - Weekspan
+  - WeekspanWidgets
+
+excluded:
+  - Weekspan/WeekViewKit/.build
+  - Weekspan/WeekViewKit/.swiftpm
+
+disabled_rules:
+  - todo
+  - trailing_comma
+
+opt_in_rules:
+  - empty_count
+  - explicit_init
+  - first_where
+  - last_where
+  - sorted_first_last
+  - toggle_bool
+  # `unused_import` is deliberately absent: it only runs under `swiftlint
+  # analyze`, which needs a compiler log CI does not produce.
+
+line_length:
+  warning: 140
+  error: 200
+  ignores_comments: true
+  ignores_urls: true
+
+# Single letters are idiomatic Swift in tight local scopes — comparator pairs
+# (a, b), loop elements (e), formatters (f). The rule's value is its case and
+# max-length checks, which stay on.
+identifier_name:
+  min_length: 1
+
+type_name:
+  min_length: 3
+
+# The EventKit mapping layer is a chain of exhaustive `switch`es over Apple's
+# enums. Branch count there measures the API's surface, not the code's
+# tangledness, and R-DATA-2 adds more fields to it.
+cyclomatic_complexity:
+  warning: 20
+  error: 30
+
+# A labelled 3-tuple local to one function reads better than a named type.
+large_tuple: 3
+
+file_length:
+  warning: 600
+  error: 1000
+
+function_body_length:
+  warning: 80
+  error: 160
+
+nesting:
+  type_level: 3
+
+custom_rules:
+  no_hex_color_outside_design:
+    included: ".*\\.swift"
+    excluded: "WeekViewKit/Sources/WeekViewKit/Design/"
+    regex: '"#?[0-9A-Fa-f]{6,8}"'
+    message: "Hex colours belong in WeekViewKit/Design."
+    severity: error

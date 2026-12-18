@@ -1,0 +1,34 @@
+# macOS
+.DS_Store
+
+# Xcode build artifacts
+build/
+DerivedData/
+*.xcuserstate
+*.moved-aside
+*.hmap
+*.ipa
+*.dSYM.zip
+*.dSYM
+
+# Xcode user-specific data
+xcuserdata/
+*.xcscmblueprint
+*.xccheckout
+
+# SwiftPM
+.build/
+.swiftpm/
+Packages/
+*.xcodeproj/xcuserdata/
+*.xcworkspace/xcuserdata/
+
+# Keep Package.resolved committed at the app root so iOS app builds pin
+# transitive deps. Allow it explicitly.
+!Package.resolved
+
+# OMC HUD state
+.omc/
+
+# Claude Code worktrees / scripts that shouldn't be committed
+.claude/

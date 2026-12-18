@@ -1,0 +1,126 @@
+en|English
+Home|User guide|Getting started|Widgets|Support|Privacy policy
+Your week,|at a glance.|Choose the days and hours you want to see. Swipe between weeks or pinch to explore a busy afternoon. Free, ad-free and no sign-up required.
+Week|3 Days|Month
+Choose your calendars and add an event.|See meetings and all-day events on your Home Screen.|Find missing events and contact the support team.
+Allow full access to Calendars so Weekspan can display your events. Choose which calendars to show in Settings.|Select Week, then set your weekdays and start and end hours in Settings. Swipe sideways to change weeks. Pinch to zoom or scroll vertically to see the whole day.|Tap +, enter a title and time, check the calendar and save. To edit one occurrence, open it, tap Edit and choose this event only when prompted.
+Open Weekspan once. Touch and hold the Home Screen, tap Edit, then Add Widget. Search for Weekspan and choose a size.|Medium and large agenda widgets show up to two rows of all-day titles per day. Tap a title for details or +N to see the day.|To keep titles off the Lock Screen, remove event widgets and turn off Next Event Countdown.
+Missing events?|Check full access in Settings → Privacy & Security → Calendars. Check calendar visibility in Weekspan and sync in Apple Calendar. Reopen Weekspan. Widgets may take time to refresh.|Why are past forecasts blank?|Only previously saved forecasts for the selected city can appear.
+Email support|Include your device model, OS and app versions, and steps using fictional events. Omit real schedules, calendar exports, invitation links and account details.
+Calendars and reminders|Local data|Optional weather|Your choices|Privacy questions
+Weekspan uses Apple’s calendar store to show and edit events. It sends no calendar content to a Weekspan server or weather service. Your provider may sync changes and notify participants. Saving a reminder requests separate Reminders access and writes to your default list. You can decline. No advertising or tracking.
+Widgets cache titles, times, colors and identifiers locally. Spotlight and Live Activities may show titles and times, including on the Lock Screen. The system delivers calendar alerts. Reopening after revoking access clears the widget cache and requests removal of search results and activities. System updates can take time.
+Weather is off by default. No GPS is needed. Open-Meteo receives city queries, language and sometimes a city ID. MET Norway receives city coordinates rounded to two decimals. Both see your IP address and may keep logs. Calendar data stays separate.
+Turn weather off to clear the city and forecast. Change permissions in device settings. Deleting the app removes its local preferences. Calendar events remain with your provider. Email support receives what you send, so please omit private information.
+zh-Hant|繁體中文
+首頁|使用手冊|快速上手|桌面小工具|支援|隱私權政策
+這一週，|一眼看清。|選好常用的星期與時段，左右滑動看下一週，兩指縮放看清每一筆行程。免費、無廣告，不必另開帳號。
+週|3 天|月
+設定要顯示的行事曆並新增行程。|在主畫面查看會議和全天行程。|找回消失的行程，或寫信給我們。
+允許 Weekspan 完整取用行事曆，才能顯示現有行程。在設定中勾選要顯示的行事曆。|選擇週檢視，在設定中調整星期、每日開始與結束時間。左右滑動切換週次，兩指縮放時間刻度，上下捲動查看整天。|點選 ＋，輸入標題和時間，確認行事曆後儲存。若只要修改一次重複行程，請開啟該行程並點「編輯」，儲存時選擇只儲存此行程。
+先開啟 Weekspan。長按主畫面，點「編輯」與「加入小工具」，搜尋 Weekspan 並選擇大小。|中型與大型議程小工具每天最多顯示兩列全天行程。點選標題查看詳細資訊，點選 +N 查看當天的行程。|不想在鎖定畫面顯示標題，請移除顯示行程的小工具並關閉「下個行程倒數」。
+看不到行程？|在「設定」→「隱私權與安全性」→「行事曆」確認完整取用權限。檢查 Weekspan 的顯示設定與 Apple 行事曆同步狀態，再重新開啟 Weekspan。小工具可能稍後才更新。|為什麼過去的日期沒有天氣？|過去的日期只顯示先前為該城市儲存的預報。
+聯絡萊姆小編|請提供裝置型號、系統和 App 版本，並以虛構行程描述操作步驟。請勿寄送真實行程、行事曆匯出檔、邀請連結或帳號資料。
+行事曆與提醒事項|本機資料|選用天氣服務|你的選擇|隱私問題
+Weekspan 透過 Apple 行事曆資料庫顯示和編輯行程，不會將行事曆內容傳送至 Weekspan 伺服器或天氣服務。帳號服務商可能同步變更並通知參與者。儲存提醒事項時會另行要求權限並寫入預設列表，你可以拒絕。無廣告，不追蹤使用者。
+小工具會在裝置上快取標題、時間、顏色和識別碼。Spotlight 和即時動態可能顯示標題和時間，包括在鎖定畫面上。系統負責行程通知。撤銷權限後重新開啟 App 會清除小工具快取並要求系統移除搜尋結果與即時動態。系統更新可能需要一些時間。
+天氣預設關閉，不需要 GPS。Open-Meteo 會收到城市查詢文字、語言，有時也會收到城市識別碼。MET Norway 會收到經緯度四捨五入至小數點後兩位的城市座標。兩者都能看到 IP 位址且可能保留紀錄，不會收到行事曆內容。
+關閉天氣可清除城市和預報。可在裝置設定中變更權限。刪除 App 可移除本機偏好設定，不會刪除帳號中的行程。客服會收到來信內容，請勿附上私人資料。
+zh-Hans|简体中文
+首页|使用手册|快速入门|小组件|支持|隐私政策
+这一周，|一目了然。|自选星期和时段，左右轻扫切换周次，双指缩放查看日程。免费、无广告，无需注册。
+周|3 天|月
+选择日历并添加日程。|在主屏幕上查看会议和全天日程。|查找缺失的日程或联系支持团队。
+允许 Weekspan 完全访问日历，以便显示已有日程。在设置中选择要显示的日历。|选择周视图，在设置中调整显示的星期和每天的起止时间。左右轻扫切换周次，双指缩放，上下滚动查看全天。|轻点 ＋，输入标题和时间，确认日历后存储。若只想修改重复日程中的一次，打开该日程并轻点编辑，按提示选择仅存储此日程。
+先打开 Weekspan。长按主屏幕，轻点编辑和添加小组件，搜索 Weekspan 并选择尺寸。|中号和大号议程小组件每天最多显示两行全天日程。轻点标题查看详情，轻点 +N 查看当天的日程。|如不希望锁定屏幕显示标题，请移除日程小组件并关闭下个日程倒计时。
+日程不见了？|在设置 → 隐私与安全性 → 日历中确认完全访问权限。检查 Weekspan 的显示设置和 Apple 日历的同步状态，然后重新打开 Weekspan。小组件更新可能稍有延迟。|为什么过去的日期没有天气？|过去的日期仅显示之前为该城市保存的预报。
+联系支持团队|请提供设备型号、系统和应用版本，用虚构日程描述操作步骤。请勿发送真实日程、日历导出文件、邀请链接或账号信息。
+日历与提醒事项|本地数据|可选天气服务|你的选择|隐私问题
+Weekspan 使用 Apple 日历数据库显示和编辑日程，不会将日历内容发送到 Weekspan 服务器或天气服务。服务提供商可能同步更改并通知参与者。保存提醒事项时会单独请求权限并写入默认列表，你可以拒绝。无广告，不跟踪用户。
+小组件会在本地缓存标题、时间、颜色和标识符。聚焦搜索和实时活动可能显示标题和时间，包括在锁定屏幕上。系统负责日程通知。撤销权限后重新打开应用会清除小组件缓存，并请求系统移除搜索结果和实时活动。系统更新可能需要一些时间。
+天气默认关闭，无需 GPS。Open-Meteo 会收到城市查询文字、语言，有时还会收到城市标识符。MET Norway 会收到经纬度四舍五入至小数点后两位的城市坐标。两者都能看到 IP 地址且可能保留日志，不会收到日历内容。
+关闭天气可清除城市和预报。可在设备设置中更改权限。删除应用可移除本地偏好设置，不会删除账号中的日程。客服会收到邮件内容，请勿附上私人信息。
+ja|日本語
+ホーム|使い方|はじめに|ウィジェット|サポート|プライバシーポリシー
+今週の予定を|ひと目で。|表示する曜日と時間帯を選び、左右にスワイプして週を移動。ピンチ操作で予定を拡大できます。無料、広告なし、登録不要です。
+週|3日間|月
+カレンダーを選び、予定を追加します。|ホーム画面に会議や終日の予定を表示します。|予定が表示されないときの対処法とお問い合わせ先です。
+予定を表示するにはカレンダーへのフルアクセスを許可し、設定で表示するカレンダーを選びます。|週表示を選び、設定で曜日と開始・終了時刻を調整します。左右にスワイプして週を移動し、ピンチで拡大・縮小、上下にスクロールして一日を確認できます。|＋をタップし、タイトルと時間を入力してカレンダーを確認し、保存します。繰り返し予定の一回分だけを変更するには、その予定を開いて編集し、保存時にこの予定のみを選びます。
+Weekspan を一度開きます。ホーム画面を長押しし、編集からウィジェットを追加して、Weekspan を検索しサイズを選びます。|中・大サイズの予定一覧では終日の予定を一日につき最大2行表示します。タイトルで詳細を、+N でその日の予定を開きます。|ロック画面にタイトルを表示したくない場合は、予定のウィジェットを削除し、次の予定のカウントダウンをオフにします。
+予定が表示されませんか？|設定 → プライバシーとセキュリティ → カレンダーでフルアクセスを確認します。Weekspan の表示設定と Apple カレンダーの同期を確認し、Weekspan を開き直します。ウィジェットの更新には時間がかかる場合があります。|過去の天気が空欄なのはなぜですか？|選択した都市で以前保存した予報だけを表示します。
+メールで問い合わせる|機種、OS とアプリのバージョン、架空の予定を使った再現手順をお知らせください。実際の予定、書き出したカレンダー、招待リンク、アカウント情報は送らないでください。
+カレンダーとリマインダー|端末内のデータ|任意の天気機能|データの管理|プライバシーに関するお問い合わせ
+Weekspan は Apple のカレンダーを使って予定を表示・編集します。予定の内容は Weekspan のサーバーや天気サービスに送信しません。プロバイダが変更を同期し参加者に通知する場合があります。リマインダーの保存には別途許可を求め、デフォルトリストに追加します。許可は拒否できます。広告やトラッキングはありません。
+ウィジェットはタイトル、時刻、色、識別子を端末に保存します。Spotlight やライブアクティビティによりロック画面などにタイトルや時刻が表示される場合があります。予定の通知はシステムが配信します。アクセスを取り消してアプリを再度開くとキャッシュを消去し、検索結果とライブアクティビティの削除を要求します。反映には時間がかかる場合があります。
+天気は初期設定でオフで、GPS は不要です。Open-Meteo に都市の検索語と言語、場合により都市 ID を送信します。MET Norway に小数点以下2桁に丸めた都市の緯度・経度を送信します。両社は IP アドレスを確認でき、ログを保存する場合があります。予定の内容は送信しません。
+天気をオフにすると都市と予報を消去します。アクセス権は端末の設定で変更できます。アプリを削除すると端末内の設定は消えますが、予定はプロバイダに残ります。メールの内容はサポートに届くため、個人情報は含めないでください。
+ko|한국어
+홈|사용 설명서|시작하기|위젯|지원|개인정보 처리방침
+이번 주 일정을|한눈에.|원하는 요일과 시간대를 선택하세요. 좌우로 쓸어 주를 바꾸고 두 손가락으로 일정을 확대할 수 있습니다. 가입과 광고 없이 무료로 사용하세요.
+주|3일|월
+캘린더를 선택하고 일정을 추가하세요.|홈 화면에서 회의와 종일 일정을 확인하세요.|누락된 일정을 찾거나 지원팀에 문의하세요.
+일정을 보려면 캘린더에 대한 전체 접근을 허용하고 설정에서 표시할 캘린더를 선택하세요.|주 보기를 선택한 뒤 설정에서 요일과 시작 및 종료 시간을 조정하세요. 좌우로 쓸어 주를 바꾸고 두 손가락으로 확대하거나 위아래로 스크롤해 하루 전체를 확인하세요.|＋를 탭하고 제목과 시간을 입력한 뒤 캘린더를 확인하고 저장하세요. 반복 일정 중 하나만 변경하려면 해당 일정을 열고 편집한 뒤 저장할 때 이 일정만 선택하세요.
+Weekspan을 한 번 여세요. 홈 화면을 길게 누르고 편집에서 위젯 추가를 탭하세요. Weekspan을 검색한 후 크기를 선택하세요.|중간 및 큰 일정 위젯은 하루에 최대 두 줄의 종일 일정을 표시합니다. 제목을 탭하면 세부 사항이, +N을 탭하면 해당 날짜의 일정이 열립니다.|잠금 화면에 제목을 숨기려면 일정 위젯을 제거하고 다음 일정 카운트다운을 끄세요.
+일정이 보이지 않나요?|설정 → 개인정보 보호 및 보안 → 캘린더에서 전체 접근을 확인하세요. Weekspan의 표시 설정과 Apple 캘린더의 동기화를 확인한 후 앱을 다시 여세요. 위젯 업데이트에는 시간이 걸릴 수 있습니다.|과거 날씨가 비어 있나요?|선택한 도시에 대해 이전에 저장한 예보만 표시합니다.
+이메일 문의|기기 모델, OS 및 앱 버전과 가상 일정을 사용한 재현 단계를 알려 주세요. 실제 일정, 캘린더 내보내기 파일, 초대 링크 및 계정 정보는 보내지 마세요.
+캘린더 및 미리 알림|기기에 저장되는 데이터|선택적 날씨 기능|데이터 관리|개인정보 문의
+Weekspan은 Apple 캘린더 저장소를 사용해 일정을 표시하고 편집합니다. 일정 내용은 Weekspan 서버나 날씨 서비스로 전송되지 않습니다. 계정 제공업체는 변경 사항을 동기화하고 참가자에게 알릴 수 있습니다. 미리 알림을 기본 목록에 저장할 때 별도 권한을 요청하며 거부할 수 있습니다. 광고나 추적은 없습니다.
+위젯은 제목, 시간, 색상 및 식별자를 기기에 저장합니다. Spotlight와 실시간 현황은 잠금 화면 등에 제목과 시간을 표시할 수 있습니다. 일정 알림은 시스템이 전달합니다. 권한을 취소하고 앱을 다시 열면 위젯 캐시를 지우고 검색 결과와 실시간 현황 삭제를 요청합니다. 적용에는 시간이 걸릴 수 있습니다.
+날씨는 기본적으로 꺼져 있으며 GPS가 필요 없습니다. Open-Meteo는 도시 검색어, 언어 및 경우에 따라 도시 ID를 받습니다. MET Norway는 소수점 둘째 자리까지 반올림한 도시 좌표를 받습니다. 두 서비스는 IP 주소를 볼 수 있고 로그를 보관할 수 있습니다. 일정 내용은 전송되지 않습니다.
+날씨를 끄면 도시와 예보가 삭제됩니다. 권한은 기기 설정에서 변경하세요. 앱 삭제 시 로컬 설정은 삭제되지만 일정은 제공업체에 남습니다. 이메일 내용은 지원팀에 전달되므로 개인정보를 제외하세요.
+de|Deutsch
+Startseite|Handbuch|Erste Schritte|Widgets|Hilfe|Datenschutzerklärung
+Deine Woche|im Blick.|Wähle Wochentage und Uhrzeiten. Wische zur nächsten Woche oder zoome mit zwei Fingern. Kostenlos, ohne Werbung und ohne Anmeldung.
+Woche|3 Tage|Monat
+Kalender auswählen und Termine anlegen.|Besprechungen und ganztägige Termine auf dem Home-Bildschirm sehen.|Fehlende Termine finden und Hilfe erhalten.
+Erlaube vollen Kalenderzugriff, damit Termine angezeigt werden. Wähle in den Einstellungen die sichtbaren Kalender.|Wähle die Wochenansicht und stelle Wochentage sowie Anfangs- und Endzeit ein. Wische seitwärts zum Wochenwechsel, zoome mit zwei Fingern oder scrolle durch den Tag.|Tippe auf +, gib Titel und Uhrzeit ein, prüfe den Kalender und speichere. Um nur einen Serientermin zu ändern, öffne ihn, tippe auf Bearbeiten und wähle beim Speichern nur diesen Termin.
+Öffne Weekspan einmal. Halte den Home-Bildschirm gedrückt und tippe auf Bearbeiten und Widget hinzufügen. Suche Weekspan und wähle eine Größe.|Mittlere und große Agenda-Widgets zeigen pro Tag bis zu zwei Zeilen mit ganztägigen Terminen. Tippe auf einen Titel für Details oder auf +N für den Tag.|Entferne Terminwidgets und deaktiviere den Countdown zum nächsten Termin, um Titel auf dem Sperrbildschirm auszublenden.
+Fehlen Termine?|Prüfe unter Einstellungen → Datenschutz & Sicherheit → Kalender den Vollzugriff. Prüfe die Kalenderauswahl und die Synchronisierung in Apple Kalender. Öffne Weekspan erneut. Widgets können sich verzögert aktualisieren.|Fehlen frühere Wetterdaten?|Für vergangene Tage erscheinen nur zuvor gespeicherte Vorhersagen für die gewählte Stadt.
+Hilfe per E-Mail|Nenne Gerätemodell, System- und App-Version sowie Schritte mit erfundenen Terminen. Lass echte Termine, Kalenderexporte, Einladungslinks und Kontodaten weg.
+Kalender und Erinnerungen|Lokale Daten|Optionales Wetter|Deine Möglichkeiten|Fragen zum Datenschutz
+Weekspan nutzt Apples Kalenderspeicher zur Anzeige und Bearbeitung. Kalenderinhalte gehen weder an einen Weekspan-Server noch an Wetterdienste. Dein Anbieter kann Änderungen synchronisieren und Teilnehmer benachrichtigen. Für Erinnerungen in der Standardliste wird separat um Zugriff gebeten. Du kannst ablehnen. Keine Werbung oder Nachverfolgung.
+Widgets speichern Titel, Zeiten, Farben und Kennungen lokal. Spotlight und Live-Aktivitäten können Titel und Zeiten auch auf dem Sperrbildschirm anzeigen. Das System sendet Terminhinweise. Öffnest du die App nach dem Entzug der Rechte, leert sie den Widget-Cache und fordert die Entfernung von Suchergebnissen und Aktivitäten an. Das kann dauern.
+Wetter ist anfangs deaktiviert und benötigt kein GPS. Open-Meteo erhält Suchbegriffe für Städte, Sprache und gelegentlich eine Stadt-ID. MET Norway erhält auf zwei Dezimalstellen gerundete Stadtkoordinaten. Beide sehen deine IP-Adresse und können Protokolle speichern. Kalenderinhalte bleiben getrennt.
+Schalte das Wetter aus, um Stadt und Vorhersage zu löschen. Ändere Zugriffsrechte in den Geräteeinstellungen. Das Löschen der App entfernt lokale Einstellungen. Termine bleiben beim Anbieter. Der Support erhält deine E-Mail. Bitte sende keine privaten Informationen.
+es|Español
+Inicio|Guía de uso|Primeros pasos|Widgets|Ayuda|Política de privacidad
+Tu semana|de un vistazo.|Elige los días y las horas que quieres ver. Desliza para cambiar de semana o amplía con dos dedos. Gratis, sin anuncios ni registro.
+Semana|3 días|Mes
+Elige tus calendarios y añade un evento.|Consulta reuniones y eventos de todo el día en la pantalla de inicio.|Encuentra eventos que faltan y contacta con el equipo.
+Permite el acceso completo a Calendarios para ver tus eventos. Elige los calendarios visibles en los ajustes.|Selecciona la vista semanal y ajusta los días y las horas de inicio y fin. Desliza horizontalmente para cambiar de semana, amplía con dos dedos o desplázate en vertical para ver todo el día.|Toca +, introduce título y hora, comprueba el calendario y guarda. Para cambiar una sola fecha de una serie, abre el evento, toca Editar y elige guardar solo ese evento cuando se te pregunte.
+Abre Weekspan una vez. Mantén pulsada la pantalla de inicio, toca Editar y Añadir widget. Busca Weekspan y elige un tamaño.|Los widgets de agenda medianos y grandes muestran hasta dos líneas de eventos de todo el día por fecha. Toca un título para ver los detalles o +N para abrir el día.|Para ocultar los títulos en la pantalla bloqueada, quita los widgets de eventos y desactiva la cuenta atrás del próximo evento.
+¿Faltan eventos?|Comprueba el acceso completo en Ajustes → Privacidad y seguridad → Calendarios. Revisa los calendarios visibles y la sincronización en Calendario de Apple. Vuelve a abrir Weekspan. Los widgets pueden tardar en actualizarse.|¿Faltan previsiones anteriores?|Solo se muestran las previsiones guardadas previamente para la ciudad elegida.
+Ayuda por correo|Indica el modelo, las versiones del sistema y la app y los pasos con eventos ficticios. Omite agendas reales, calendarios exportados, enlaces de invitación y datos de cuenta.
+Calendarios y recordatorios|Datos locales|Tiempo opcional|Tus opciones|Consultas de privacidad
+Weekspan usa los calendarios de Apple para mostrar y editar eventos. No envía su contenido a servidores de Weekspan ni a servicios meteorológicos. Tu proveedor puede sincronizar los cambios y avisar a los participantes. Guardar un recordatorio en la lista predeterminada requiere un permiso aparte que puedes rechazar. Sin anuncios ni seguimiento.
+Los widgets guardan títulos, horas, colores e identificadores localmente. Spotlight y las actividades en directo pueden mostrar títulos y horas incluso en la pantalla bloqueada. El sistema envía las alertas. Al abrir la app tras revocar el acceso, se borra la caché de widgets y se solicita eliminar los resultados de búsqueda y las actividades. Puede tardar.
+El tiempo está desactivado inicialmente y no necesita GPS. Open-Meteo recibe búsquedas de ciudades, idioma y a veces un identificador de ciudad. MET Norway recibe las coordenadas de la ciudad redondeadas a dos decimales. Ambos ven tu IP y pueden guardar registros. No reciben datos del calendario.
+Desactiva el tiempo para borrar la ciudad y la previsión. Cambia los permisos en los ajustes del dispositivo. Al eliminar la app se borran las preferencias locales. Los eventos permanecen con tu proveedor. El equipo recibe tu correo, así que evita incluir datos privados.
+fr|Français
+Accueil|Guide|Premiers pas|Widgets|Assistance|Politique de confidentialité
+Votre semaine|en un regard.|Choisissez les jours et les heures à afficher. Balayez pour changer de semaine ou zoomez avec deux doigts. Gratuit, sans publicité ni inscription.
+Semaine|3 jours|Mois
+Choisissez vos calendriers et ajoutez un évènement.|Consultez vos réunions et journées entières sur l’écran d’accueil.|Retrouvez les évènements manquants et contactez notre équipe.
+Autorisez l’accès complet aux calendriers pour afficher vos évènements. Choisissez les calendriers visibles dans les réglages.|Choisissez la vue par semaine et réglez les jours et les heures de début et de fin. Balayez horizontalement pour changer de semaine, zoomez avec deux doigts ou faites défiler la journée.|Touchez +, saisissez le titre et l’heure, vérifiez le calendrier et enregistrez. Pour modifier une seule occurrence, ouvrez-la, touchez Modifier et choisissez de n’enregistrer que cet évènement.
+Ouvrez Weekspan une fois. Appuyez longuement sur l’écran d’accueil, touchez Modifier puis Ajouter un widget. Recherchez Weekspan et choisissez une taille.|Les widgets d’agenda moyens et grands affichent jusqu’à deux lignes par date pour les évènements sur toute la journée. Touchez un titre pour les détails ou +N pour ouvrir la journée.|Pour masquer les titres sur l’écran verrouillé, retirez les widgets d’évènements et désactivez le compte à rebours du prochain évènement.
+Il manque des évènements ?|Vérifiez l’accès complet dans Réglages → Confidentialité et sécurité → Calendriers. Vérifiez les calendriers visibles et la synchronisation dans Calendrier d’Apple. Rouvrez Weekspan. Les widgets peuvent prendre du temps à se mettre à jour.|Pourquoi la météo passée manque-t-elle ?|Seules les prévisions déjà enregistrées pour la ville choisie sont disponibles.
+Assistance par e-mail|Indiquez le modèle, les versions du système et de l’app et les étapes avec des évènements fictifs. Évitez les agendas réels, exports, liens d’invitation et données de compte.
+Calendriers et rappels|Données locales|Météo facultative|Vos choix|Questions de confidentialité
+Weekspan utilise les calendriers Apple pour afficher et modifier les évènements. Leur contenu ne part ni vers un serveur Weekspan ni vers les services météo. Votre fournisseur peut synchroniser les changements et prévenir les participants. L’ajout d’un rappel à la liste par défaut nécessite une autorisation distincte que vous pouvez refuser. Aucune publicité ni aucun suivi.
+Les widgets conservent titres, horaires, couleurs et identifiants en local. Spotlight et les activités en direct peuvent afficher titres et horaires, même sur l’écran verrouillé. Le système envoie les alertes. Après révocation de l’accès, rouvrir l’app vide le cache des widgets et demande le retrait des résultats de recherche et des activités. Cela peut prendre du temps.
+La météo est désactivée par défaut et ne requiert pas de GPS. Open-Meteo reçoit les recherches de villes, la langue et parfois un identifiant de ville. MET Norway reçoit les coordonnées de la ville arrondies à deux décimales. Les deux voient votre adresse IP et peuvent conserver des journaux. Aucun contenu du calendrier ne leur est transmis.
+Désactivez la météo pour effacer la ville et les prévisions. Modifiez les autorisations dans les réglages de l’appareil. Supprimer l’app efface les préférences locales. Les évènements restent chez votre fournisseur. L’assistance reçoit votre message, évitez les informations privées.
+pt-BR|Português (Brasil)
+Início|Guia de uso|Primeiros passos|Widgets|Suporte|Política de privacidade
+Sua semana|em um olhar.|Escolha os dias e horários que quer ver. Deslize para mudar de semana ou amplie com dois dedos. Grátis, sem anúncios e sem cadastro.
+Semana|3 dias|Mês
+Escolha seus calendários e adicione um evento.|Veja reuniões e eventos de dia inteiro na Tela de Início.|Encontre eventos ausentes e fale com a equipe.
+Permita acesso total aos calendários para ver os eventos. Escolha quais calendários exibir nos ajustes.|Escolha a visualização semanal e ajuste os dias e horários de início e fim. Deslize para os lados para mudar de semana, amplie com dois dedos ou role para ver o dia inteiro.|Toque em +, digite o título e a hora, confira o calendário e salve. Para mudar só uma ocorrência, abra o evento, toque em Editar e escolha salvar apenas esse evento.
+Abra o Weekspan uma vez. Mantenha a Tela de Início pressionada, toque em Editar e Adicionar Widget. Busque Weekspan e escolha um tamanho.|Os widgets de agenda médios e grandes mostram até duas linhas de eventos de dia inteiro por data. Toque no título para ver detalhes ou em +N para abrir o dia.|Para ocultar títulos na Tela Bloqueada, remova os widgets de eventos e desative a contagem regressiva para o próximo evento.
+Faltam eventos?|Confira o acesso total em Ajustes → Privacidade e Segurança → Calendários. Confira os calendários visíveis e a sincronização no Calendário da Apple. Reabra o Weekspan. Os widgets podem demorar para atualizar.|Por que faltam previsões anteriores?|Só aparecem previsões salvas anteriormente para a cidade escolhida.
+Suporte por e-mail|Informe o modelo, as versões do sistema e do app e os passos com eventos fictícios. Não envie agendas reais, calendários exportados, links de convite ou dados da conta.
+Calendários e lembretes|Dados locais|Clima opcional|Suas escolhas|Dúvidas sobre privacidade
+O Weekspan usa os calendários da Apple para exibir e editar eventos. Não envia o conteúdo a servidores do Weekspan nem aos serviços de clima. O provedor pode sincronizar alterações e avisar participantes. Salvar um lembrete na lista padrão exige uma permissão separada que você pode recusar. Sem anúncios ou rastreamento.
+Os widgets armazenam títulos, horários, cores e identificadores localmente. Spotlight e Atividades ao Vivo podem mostrar títulos e horários até na Tela Bloqueada. O sistema envia alertas. Após revogar o acesso, reabrir o app limpa o cache dos widgets e solicita a remoção dos resultados de busca e das atividades. Isso pode levar tempo.
+O clima vem desativado e não precisa de GPS. Open-Meteo recebe buscas de cidades, idioma e às vezes um identificador da cidade. MET Norway recebe as coordenadas da cidade arredondadas para duas casas decimais. Ambos veem seu IP e podem manter registros. Não recebem dados do calendário.
+Desative o clima para apagar a cidade e a previsão. Altere as permissões nos ajustes do dispositivo. Apagar o app remove as preferências locais. Os eventos ficam com seu provedor. O suporte recebe sua mensagem, portanto evite dados privados.
