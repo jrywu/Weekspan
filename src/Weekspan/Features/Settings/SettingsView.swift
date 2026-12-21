@@ -20,6 +20,14 @@ struct SettingsView: View {
     @AppStorage("integration.liveActivityEnabled", store: AppGroup.defaults)
     private var liveActivityEnabled = false
 
+    private var privacyURL: URL {
+        let site = URL(string: "https://jrywu.github.io/Weekspan/")!
+        let languages = AppLanguage.allCases.filter { $0 != .system }.map(\.rawValue)
+        let language = Bundle.preferredLocalizations(from: languages, forPreferences: [locale.identifier]).first ?? "en"
+        let base = language == "en" ? site : site.appendingPathComponent(language)
+        return base.appendingPathComponent("privacy", isDirectory: true)
+    }
+
     var body: some View {
         NavigationStack {
             Form {
@@ -154,6 +162,7 @@ struct SettingsView: View {
 
                 Section("About") {
                     LabeledContent("App", value: "Weekspan")
+                    Link("Privacy Policy", destination: privacyURL)
                     LabeledContent("Version", value: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "–")
                 }
             }

@@ -1,126 +1,207 @@
 en|English
-Home|User guide|Getting started|Widgets|Support|Privacy policy
-Your week,|at a glance.|Choose the days and hours you want to see. Swipe between weeks or pinch to explore a busy afternoon. Free, ad-free and no sign-up required.
+Home|User guide|Getting started|Widgets|Support|Privacy policy|Calendars and colors
+Your week,|at a glance.|Choose the days and hours you want to see. Swipe between weeks or pinch to explore a busy afternoon. Free, ad-free and no sign-up required.|View beta on TestFlight|You can install the beta once Apple approves it for testing.
 Week|3 Days|Month
-Choose your calendars and add an event.|See meetings and all-day events on your Home Screen.|Find missing events and contact the support team.
-Allow full access to Calendars so Weekspan can display your events. Choose which calendars to show in Settings.|Select Week, then set your weekdays and start and end hours in Settings. Swipe sideways to change weeks. Pinch to zoom or scroll vertically to see the whole day.|Tap +, enter a title and time, check the calendar and save. To edit one occurrence, open it, tap Edit and choose this event only when prompted.
+See meetings and all-day events on your Home Screen.|Find missing events and contact the support team.
+Allow full calendar access so Weekspan can show your events.|Choose Week from the view menu. Tap Today to find the current week.|Tap +, enter a title and time, check the calendar and save.
+Choose a view|Open the view menu or use the iPad sidebar. Day gives overlapping events more room. Choose 3 Days to compare nearby dates, Week to plan your schedule, or Agenda for a list. Use Year to find a month. The Month shortcut switches back to your previous view when you tap it again.
+Set your work week|In Settings, open Days in Week View. Choose Monday–Friday, Monday–Saturday or Every Day. For a Tuesday–Saturday schedule, choose Custom, select those five days and tap Done. Week needs five to seven days. Choose 3 Days for a shorter view.
+Navigate the time grid|In Settings → Time Grid, set the start and end hours. For example, 8 AM to 6 PM sets the initial scale in Day, 3 Days and Week. Scroll down to see a 7 PM event. Spread two fingers to enlarge a busy hour or pinch to see more hours. Swipe sideways to change dates without losing your place.
+Edit a repeating event|Open the occurrence you want to change and tap Edit. When you save, choose this event only to leave the rest unchanged. To change the schedule from that date onward, choose future events if offered. Earlier occurrences stay unchanged.
+Show or hide a calendar|Open Weekspan Settings and find the account that owns the calendar. If two calendars have the same name, check the account heading. Use the switch on the right to show or hide events in Weekspan. Hiding a calendar keeps its events intact.
+Choose where new events go|In Settings, tap Default Calendar. Choose a calendar you can write to, or select System Default to follow your device’s setting. You can still choose a different calendar when creating an event.
+Change a calendar’s color|Tap the calendar name or palette icon in Settings. Pick a swatch or tap Custom Color, then tap Done. This changes the calendar’s system color. Other apps can show the new color, and it may sync to other devices.
+Seeing ⓘ instead of a palette?|Some third-party calendars, including some Exchange calendars, only allow color changes in Apple Calendar. Tap the calendar name, then Open Apple Calendar. Tap Calendars, tap ⓘ beside the calendar, choose Color and tap Done. If Color is missing, the account may restrict changes.
 Open Weekspan once. Touch and hold the Home Screen, tap Edit, then Add Widget. Search for Weekspan and choose a size.|Medium and large agenda widgets show up to two rows of all-day titles per day. Tap a title for details or +N to see the day.|To keep titles off the Lock Screen, remove event widgets and turn off Next Event Countdown.
+Large shown · Extra Large on iPad|Medium shown · Large also available|Small only|Lock Screen widgets|Rectangular|Circular
 Missing events?|Check full access in Settings → Privacy & Security → Calendars. Check calendar visibility in Weekspan and sync in Apple Calendar. Reopen Weekspan. Widgets may take time to refresh.|Why are past forecasts blank?|Only previously saved forecasts for the selected city can appear.
 Email support|Include your device model, OS and app versions, and steps using fictional events. Omit real schedules, calendar exports, invitation links and account details.
 Calendars and reminders|Local data|Optional weather|Your choices|Privacy questions
-Weekspan uses Apple’s calendar store to show and edit events. It sends no calendar content to a Weekspan server or weather service. Your provider may sync changes and notify participants. Saving a reminder requests separate Reminders access and writes to your default list. You can decline. No advertising or tracking.
+Weekspan is a viewer for the calendars you already use on your iPhone or iPad. It reads events and saves your changes through EventKit, Apple’s system calendar framework.|Weekspan sends no calendar content to a Weekspan server or weather service. Your provider may sync changes and notify participants. Saving a reminder requests separate Reminders access and writes to your default list. You can decline. No advertising or tracking.
 Widgets cache titles, times, colors and identifiers locally. Spotlight and Live Activities may show titles and times, including on the Lock Screen. The system delivers calendar alerts. Reopening after revoking access clears the widget cache and requests removal of search results and activities. System updates can take time.
 Weather is off by default. No GPS is needed. Open-Meteo receives city queries, language and sometimes a city ID. MET Norway receives city coordinates rounded to two decimals. Both see your IP address and may keep logs. Calendar data stays separate.
 Turn weather off to clear the city and forecast. Change permissions in device settings. Deleting the app removes its local preferences. Calendar events remain with your provider. Email support receives what you send, so please omit private information.
 zh-Hant|繁體中文
-首頁|使用手冊|快速上手|桌面小工具|支援|隱私權政策
-這一週，|一眼看清。|選好常用的星期與時段，左右滑動看下一週，兩指縮放看清每一筆行程。免費、無廣告，不必另開帳號。
+首頁|使用手冊|快速上手|桌面小工具|支援|隱私權政策|行事曆與顏色
+這一週，|一眼看清。|選好常用的星期與時段，左右滑動看下一週，兩指縮放看清每一筆行程。免費、無廣告，不必另開帳號。|前往 TestFlight 查看測試版|Apple 審核通過後，即可安裝測試版。
 週|3 天|月
-設定要顯示的行事曆並新增行程。|在主畫面查看會議和全天行程。|找回消失的行程，或寫信給我們。
-允許 Weekspan 完整取用行事曆，才能顯示現有行程。在設定中勾選要顯示的行事曆。|選擇週檢視，在設定中調整星期、每日開始與結束時間。左右滑動切換週次，兩指縮放時間刻度，上下捲動查看整天。|點選 ＋，輸入標題和時間，確認行事曆後儲存。若只要修改一次重複行程，請開啟該行程並點「編輯」，儲存時選擇只儲存此行程。
+在主畫面查看會議和全天行程。|找回消失的行程，或寫信給我們。
+允許 Weekspan 完整取用行事曆，以顯示現有行程。|從檢視選單選擇「週」，點「今天」回到本週。|點 ＋，輸入標題和時間，確認行事曆後儲存。
+選擇檢視方式|打開檢視選單，或使用 iPad 側邊欄。行程重疊時，用日檢視看得更清楚。用「3 天」比較相鄰日期，用週檢視安排一週，或用議程清單瀏覽行程。年檢視方便找月份。點月檢視捷徑後，再點一次即可回到原來的檢視。
+設定工作週|在「設定」打開「週檢視天數」，選擇週一至週五、週一至週六或每天。若週二至週六上班，選「自訂」，勾選這五天，再點「完成」。週檢視需選五至七天。若只想看三天，請切換到「3 天」。
+瀏覽時間格線|在「設定」的「時間格線」調整起訖時間。例如設定上午 8 時至下午 6 時，日、3 天和週檢視一開始會顯示這段時間。向下捲動仍能看到晚上 7 時的行程。兩指張開可放大行程密集的時段，捏合可看到更多時段。左右滑動可切換日期並保留目前時段。
+修改重複行程|打開要更改的那一次行程，點「編輯」。儲存時選擇只儲存此行程，其他日期就不受影響。若要從這次起一併修改，請在有提供時選擇儲存到將來行程。先前的行程會保留原樣。
+顯示或隱藏行事曆|打開 Weekspan「設定」，找到行事曆所屬的帳號。若有同名的行事曆，請先確認上方的帳號名稱。使用右側開關選擇要在 Weekspan 顯示的行事曆。隱藏行事曆不會刪除行程。
+選擇新行程的儲存位置|在「設定」點選「預設行事曆」，選擇可新增行程的行事曆，或選擇「系統預設」以沿用裝置設定。新增個別行程時仍可改選其他行事曆。
+更改行事曆顏色|在「設定」點選行事曆名稱或調色盤圖示。選擇色票或點選「自訂顏色」，再點「完成」。這會更改系統的行事曆顏色，其他 App 也可能顯示新顏色，並可能同步到其他裝置。
+看到 ⓘ 而非調色盤？|部分第三方行事曆（包括部分 Exchange 行事曆）只能在 Apple「行事曆」中更改顏色。點選行事曆名稱，再點「打開 Apple 行事曆」。點選「行事曆」，再點該行事曆旁的 ⓘ，選擇「顏色」後點「完成」。若沒有「顏色」選項，可能是帳號限制。
 先開啟 Weekspan。長按主畫面，點「編輯」與「加入小工具」，搜尋 Weekspan 並選擇大小。|中型與大型議程小工具每天最多顯示兩列全天行程。點選標題查看詳細資訊，點選 +N 查看當天的行程。|不想在鎖定畫面顯示標題，請移除顯示行程的小工具並關閉「下個行程倒數」。
+圖示為大型，iPad 另有特大型|圖示為中型，另有大型|僅提供小型|鎖定畫面小工具|長方形|圓形
 看不到行程？|在「設定」→「隱私權與安全性」→「行事曆」確認完整取用權限。檢查 Weekspan 的顯示設定與 Apple 行事曆同步狀態，再重新開啟 Weekspan。小工具可能稍後才更新。|為什麼過去的日期沒有天氣？|過去的日期只顯示先前為該城市儲存的預報。
 聯絡萊姆小編|請提供裝置型號、系統和 App 版本，並以虛構行程描述操作步驟。請勿寄送真實行程、行事曆匯出檔、邀請連結或帳號資料。
 行事曆與提醒事項|本機資料|選用天氣服務|你的選擇|隱私問題
-Weekspan 透過 Apple 行事曆資料庫顯示和編輯行程，不會將行事曆內容傳送至 Weekspan 伺服器或天氣服務。帳號服務商可能同步變更並通知參與者。儲存提醒事項時會另行要求權限並寫入預設列表，你可以拒絕。無廣告，不追蹤使用者。
+Weekspan 讓你查看 iPhone 或 iPad 上現有的行事曆。行程的讀取與變更都透過 Apple 的系統行事曆框架 EventKit 完成。|不會將行事曆內容傳送至 Weekspan 伺服器或天氣服務。帳號服務商可能同步變更並通知參與者。儲存提醒事項時會另行要求權限並寫入預設列表，你可以拒絕。無廣告，不追蹤使用者。
 小工具會在裝置上快取標題、時間、顏色和識別碼。Spotlight 和即時動態可能顯示標題和時間，包括在鎖定畫面上。系統負責行程通知。撤銷權限後重新開啟 App 會清除小工具快取並要求系統移除搜尋結果與即時動態。系統更新可能需要一些時間。
 天氣預設關閉，不需要 GPS。Open-Meteo 會收到城市查詢文字、語言，有時也會收到城市識別碼。MET Norway 會收到經緯度四捨五入至小數點後兩位的城市座標。兩者都能看到 IP 位址且可能保留紀錄，不會收到行事曆內容。
 關閉天氣可清除城市和預報。可在裝置設定中變更權限。刪除 App 可移除本機偏好設定，不會刪除帳號中的行程。客服會收到來信內容，請勿附上私人資料。
 zh-Hans|简体中文
-首页|使用手册|快速入门|小组件|支持|隐私政策
-这一周，|一目了然。|自选星期和时段，左右轻扫切换周次，双指缩放查看日程。免费、无广告，无需注册。
+首页|使用手册|快速入门|小组件|支持|隐私政策|日历和颜色
+这一周，|一目了然。|自选星期和时段，左右轻扫切换周次，双指缩放查看日程。免费、无广告，无需注册。|前往 TestFlight 查看测试版|Apple 审核通过后，即可安装测试版。
 周|3 天|月
-选择日历并添加日程。|在主屏幕上查看会议和全天日程。|查找缺失的日程或联系支持团队。
-允许 Weekspan 完全访问日历，以便显示已有日程。在设置中选择要显示的日历。|选择周视图，在设置中调整显示的星期和每天的起止时间。左右轻扫切换周次，双指缩放，上下滚动查看全天。|轻点 ＋，输入标题和时间，确认日历后存储。若只想修改重复日程中的一次，打开该日程并轻点编辑，按提示选择仅存储此日程。
+在主屏幕上查看会议和全天日程。|查找缺失的日程或联系支持团队。
+允许 Weekspan 完全访问日历，以显示已有日程。|从视图菜单中选择“周”，轻点“今天”返回本周。|轻点 ＋，输入标题和时间，确认日历后存储。
+选择视图|打开视图菜单或使用 iPad 边栏。日程重叠时，日视图能留出更多空间。用“3 天”比较相邻日期，用周视图安排一周，或用议程列表浏览日程。年视图方便查找月份。轻点月视图快捷按钮后，再点一次即可返回之前的视图。
+设置工作周|在“设置”中打开“周视图天数”，选择周一至周五、周一至周六或每天。如果周二至周六上班，选择“自定义”，选中这五天，再轻点“完成”。周视图需要选择五至七天。只想看三天时，请切换到“3 天”。
+浏览时间网格|在“设置”的时间网格中调整起止时间。例如设为上午 8 点至下午 6 点，日、3 天和周视图会先显示这一时段。向下滚动仍可看到晚上 7 点的日程。双指张开放大繁忙时段，捏合查看更多时段。左右轻扫可切换日期并保留当前时段。
+编辑重复日程|打开要修改的那一次日程，轻点“编辑”。存储时选择仅存储此日程，其他日期就不受影响。若要从这次起一并修改，请在有该选项时选择存储到将来的日程。之前的日程保持不变。
+显示或隐藏日历|打开 Weekspan 的“设置”，找到日历所属的账户。如果有同名日历，请先核对上方的账户名称。使用右侧开关选择要在 Weekspan 显示的日历。隐藏日历不会删除日程。
+选择新日程的保存位置|在“设置”中轻点“默认日历”，选择可以添加日程的日历，或选择“系统默认”以沿用设备设置。添加日程时仍可另选日历。
+更改日历颜色|在“设置”中轻点日历名称或调色板图标。选择色块或轻点“自定义颜色”，然后轻点“完成”。这会更改系统日历颜色，其他 App 也可能显示新颜色，并可能同步到其他设备。
+看到 ⓘ 而非调色板？|部分第三方日历（包括部分 Exchange 日历）只能在 Apple“日历”中更改颜色。轻点日历名称，再轻点“打开 Apple 日历”。轻点“日历”，再轻点该日历旁的 ⓘ，选择“颜色”后轻点“完成”。如果没有“颜色”选项，可能是账户限制。
 先打开 Weekspan。长按主屏幕，轻点编辑和添加小组件，搜索 Weekspan 并选择尺寸。|中号和大号议程小组件每天最多显示两行全天日程。轻点标题查看详情，轻点 +N 查看当天的日程。|如不希望锁定屏幕显示标题，请移除日程小组件并关闭下个日程倒计时。
+图中为大型，iPad 另有特大型|图中为中型，另有大型|仅提供小型|锁定屏幕小组件|矩形|圆形
 日程不见了？|在设置 → 隐私与安全性 → 日历中确认完全访问权限。检查 Weekspan 的显示设置和 Apple 日历的同步状态，然后重新打开 Weekspan。小组件更新可能稍有延迟。|为什么过去的日期没有天气？|过去的日期仅显示之前为该城市保存的预报。
 联系支持团队|请提供设备型号、系统和应用版本，用虚构日程描述操作步骤。请勿发送真实日程、日历导出文件、邀请链接或账号信息。
 日历与提醒事项|本地数据|可选天气服务|你的选择|隐私问题
-Weekspan 使用 Apple 日历数据库显示和编辑日程，不会将日历内容发送到 Weekspan 服务器或天气服务。服务提供商可能同步更改并通知参与者。保存提醒事项时会单独请求权限并写入默认列表，你可以拒绝。无广告，不跟踪用户。
+Weekspan 让你查看 iPhone 或 iPad 上已有的日历。日程的读取和更改都通过 Apple 的系统日历框架 EventKit 完成。|不会将日历内容发送到 Weekspan 服务器或天气服务。服务提供商可能同步更改并通知参与者。保存提醒事项时会单独请求权限并写入默认列表，你可以拒绝。无广告，不跟踪用户。
 小组件会在本地缓存标题、时间、颜色和标识符。聚焦搜索和实时活动可能显示标题和时间，包括在锁定屏幕上。系统负责日程通知。撤销权限后重新打开应用会清除小组件缓存，并请求系统移除搜索结果和实时活动。系统更新可能需要一些时间。
 天气默认关闭，无需 GPS。Open-Meteo 会收到城市查询文字、语言，有时还会收到城市标识符。MET Norway 会收到经纬度四舍五入至小数点后两位的城市坐标。两者都能看到 IP 地址且可能保留日志，不会收到日历内容。
 关闭天气可清除城市和预报。可在设备设置中更改权限。删除应用可移除本地偏好设置，不会删除账号中的日程。客服会收到邮件内容，请勿附上私人信息。
 ja|日本語
-ホーム|使い方|はじめに|ウィジェット|サポート|プライバシーポリシー
-今週の予定を|ひと目で。|表示する曜日と時間帯を選び、左右にスワイプして週を移動。ピンチ操作で予定を拡大できます。無料、広告なし、登録不要です。
+ホーム|使い方|はじめに|ウィジェット|サポート|プライバシーポリシー|カレンダーと色
+今週の予定を|ひと目で。|表示する曜日と時間帯を選び、左右にスワイプして週を移動。ピンチ操作で予定を拡大できます。無料、広告なし、登録不要です。|TestFlight でベータ版を見る|Apple の審査が完了し、承認されるとベータ版をインストールできます。
 週|3日間|月
-カレンダーを選び、予定を追加します。|ホーム画面に会議や終日の予定を表示します。|予定が表示されないときの対処法とお問い合わせ先です。
-予定を表示するにはカレンダーへのフルアクセスを許可し、設定で表示するカレンダーを選びます。|週表示を選び、設定で曜日と開始・終了時刻を調整します。左右にスワイプして週を移動し、ピンチで拡大・縮小、上下にスクロールして一日を確認できます。|＋をタップし、タイトルと時間を入力してカレンダーを確認し、保存します。繰り返し予定の一回分だけを変更するには、その予定を開いて編集し、保存時にこの予定のみを選びます。
+ホーム画面に会議や終日の予定を表示します。|予定が表示されないときの対処法とお問い合わせ先です。
+予定を表示するためにカレンダーへのフルアクセスを許可します。|表示メニューで「週」を選び、「今日」をタップして今週を表示します。|＋をタップし、タイトルと時刻を入力してカレンダーを確認し、保存します。
+表示を選ぶ|表示メニューまたは iPad のサイドバーを使います。予定が重なる日は日表示で広く確認できます。前後の日を比べるには3日表示、週の計画には週表示、一覧にはアジェンダが便利です。年表示で月を探せます。月表示のショートカットをもう一度タップすると元の表示に戻ります。
+勤務する曜日を選ぶ|設定の週表示の日数で、月〜金、月〜土、毎日から選びます。火〜土が勤務日なら「カスタム」でその5日を選び「完了」をタップします。週表示では5〜7日を選べます。短い期間には3日表示を使います。
+時間軸を操作する|設定で開始と終了を8時〜18時にすると、日・3日・週表示がこの範囲で開きます。下にスクロールすると19時の予定も確認できます。2本指を広げて混み合った時間を拡大し、つまんで広い範囲を表示します。左右にスワイプすると時間帯を保って日付を移動できます。
+繰り返しの予定を編集する|変更したい回を開き「編集」をタップします。保存時にこの予定のみを選ぶと、ほかの回は変わりません。以降の予定も変更したい場合は、選択肢があれば今後の予定に保存します。それ以前の回はそのままです。
+カレンダーの表示と非表示|Weekspan の「設定」でカレンダーのアカウントを探します。同名のカレンダーがある場合は、見出しのアカウント名を確認してください。右側のスイッチで表示を切り替えます。非表示にしても予定は削除されません。
+新しい予定の保存先|「設定」の「デフォルトカレンダー」で、予定を追加できるカレンダーを選びます。端末の設定に従うには「システムのデフォルト」を選びます。予定の作成時に別のカレンダーも選べます。
+カレンダーの色を変更する|「設定」でカレンダー名またはパレットのアイコンをタップします。色見本か「カスタムカラー」で色を選び、「完了」をタップします。システムのカレンダーの色が変わり、ほかのアプリや端末にも反映されることがあります。
+パレットの代わりに ⓘ が表示されたら|Exchange など一部の外部カレンダーは、Apple の「カレンダー」でのみ色を変更できます。カレンダー名をタップし、「Appleのカレンダーを開く」を選びます。「カレンダー」をタップし、対象の横の ⓘ から「カラー」を選び、「完了」をタップします。色の項目がない場合は、アカウントで変更が制限されている可能性があります。
 Weekspan を一度開きます。ホーム画面を長押しし、編集からウィジェットを追加して、Weekspan を検索しサイズを選びます。|中・大サイズの予定一覧では終日の予定を一日につき最大2行表示します。タイトルで詳細を、+N でその日の予定を開きます。|ロック画面にタイトルを表示したくない場合は、予定のウィジェットを削除し、次の予定のカウントダウンをオフにします。
+表示は大。iPad では特大も選べます|表示は中。大も選べます|小のみ|ロック画面のウィジェット|長方形|円形
 予定が表示されませんか？|設定 → プライバシーとセキュリティ → カレンダーでフルアクセスを確認します。Weekspan の表示設定と Apple カレンダーの同期を確認し、Weekspan を開き直します。ウィジェットの更新には時間がかかる場合があります。|過去の天気が空欄なのはなぜですか？|選択した都市で以前保存した予報だけを表示します。
 メールで問い合わせる|機種、OS とアプリのバージョン、架空の予定を使った再現手順をお知らせください。実際の予定、書き出したカレンダー、招待リンク、アカウント情報は送らないでください。
 カレンダーとリマインダー|端末内のデータ|任意の天気機能|データの管理|プライバシーに関するお問い合わせ
-Weekspan は Apple のカレンダーを使って予定を表示・編集します。予定の内容は Weekspan のサーバーや天気サービスに送信しません。プロバイダが変更を同期し参加者に通知する場合があります。リマインダーの保存には別途許可を求め、デフォルトリストに追加します。許可は拒否できます。広告やトラッキングはありません。
+Weekspan は iPhone や iPad でお使いのカレンダーを表示するアプリです。予定の読み込みや変更の保存には Apple のカレンダーフレームワーク EventKit を使用します。|予定の内容は Weekspan のサーバーや天気サービスに送信しません。プロバイダが変更を同期し参加者に通知する場合があります。リマインダーの保存には別途許可を求め、デフォルトリストに追加します。許可は拒否できます。広告やトラッキングはありません。
 ウィジェットはタイトル、時刻、色、識別子を端末に保存します。Spotlight やライブアクティビティによりロック画面などにタイトルや時刻が表示される場合があります。予定の通知はシステムが配信します。アクセスを取り消してアプリを再度開くとキャッシュを消去し、検索結果とライブアクティビティの削除を要求します。反映には時間がかかる場合があります。
 天気は初期設定でオフで、GPS は不要です。Open-Meteo に都市の検索語と言語、場合により都市 ID を送信します。MET Norway に小数点以下2桁に丸めた都市の緯度・経度を送信します。両社は IP アドレスを確認でき、ログを保存する場合があります。予定の内容は送信しません。
 天気をオフにすると都市と予報を消去します。アクセス権は端末の設定で変更できます。アプリを削除すると端末内の設定は消えますが、予定はプロバイダに残ります。メールの内容はサポートに届くため、個人情報は含めないでください。
 ko|한국어
-홈|사용 설명서|시작하기|위젯|지원|개인정보 처리방침
-이번 주 일정을|한눈에.|원하는 요일과 시간대를 선택하세요. 좌우로 쓸어 주를 바꾸고 두 손가락으로 일정을 확대할 수 있습니다. 가입과 광고 없이 무료로 사용하세요.
+홈|사용 설명서|시작하기|위젯|지원|개인정보 처리방침|캘린더 및 색상
+이번 주 일정을|한눈에.|원하는 요일과 시간대를 선택하세요. 좌우로 쓸어 주를 바꾸고 두 손가락으로 일정을 확대할 수 있습니다. 가입과 광고 없이 무료로 사용하세요.|TestFlight에서 베타 보기|Apple의 승인이 완료되면 베타 버전을 설치할 수 있습니다.
 주|3일|월
-캘린더를 선택하고 일정을 추가하세요.|홈 화면에서 회의와 종일 일정을 확인하세요.|누락된 일정을 찾거나 지원팀에 문의하세요.
-일정을 보려면 캘린더에 대한 전체 접근을 허용하고 설정에서 표시할 캘린더를 선택하세요.|주 보기를 선택한 뒤 설정에서 요일과 시작 및 종료 시간을 조정하세요. 좌우로 쓸어 주를 바꾸고 두 손가락으로 확대하거나 위아래로 스크롤해 하루 전체를 확인하세요.|＋를 탭하고 제목과 시간을 입력한 뒤 캘린더를 확인하고 저장하세요. 반복 일정 중 하나만 변경하려면 해당 일정을 열고 편집한 뒤 저장할 때 이 일정만 선택하세요.
+홈 화면에서 회의와 종일 일정을 확인하세요.|누락된 일정을 찾거나 지원팀에 문의하세요.
+기존 일정을 보려면 캘린더에 대한 전체 접근을 허용하세요.|보기 메뉴에서 주 보기를 선택하고 ‘오늘’을 탭해 이번 주로 이동하세요.|＋를 탭하고 제목과 시간을 입력한 뒤 캘린더를 확인하고 저장하세요.
+보기 선택하기|보기 메뉴나 iPad 사이드바를 사용하세요. 일정이 겹치면 일 보기에서 넓게 볼 수 있습니다. 가까운 날짜를 비교할 때는 3일 보기, 한 주를 계획할 때는 주 보기, 목록을 볼 때는 일정 보기를 선택하세요. 연 보기에서 원하는 달을 찾을 수 있습니다. 월 보기 단축 버튼을 다시 탭하면 이전 보기로 돌아갑니다.
+근무 요일 설정하기|설정에서 주 보기에 표시할 일수를 열고 월~금, 월~토 또는 매일을 선택하세요. 화~토 근무라면 사용자 설정에서 해당 요일을 선택하고 ‘완료’를 탭하세요. 주 보기에서는 5~7일을 선택할 수 있습니다. 더 짧게 보려면 3일 보기를 사용하세요.
+시간대 살펴보기|설정에서 시작과 종료를 오전 8시와 오후 6시로 정하면 일, 3일, 주 보기가 이 범위로 열립니다. 아래로 스크롤하면 오후 7시 일정도 보입니다. 두 손가락을 벌려 바쁜 시간을 확대하거나 오므려 더 많은 시간을 보세요. 좌우로 쓸면 같은 시간대를 유지한 채 날짜가 바뀝니다.
+반복 일정 편집하기|변경할 회차를 열고 ‘편집’을 탭하세요. 저장할 때 이 일정만 선택하면 다른 회차는 그대로 유지됩니다. 해당 날짜부터 변경하려면 이후 일정에 저장하는 옵션이 있을 때 선택하세요. 이전 일정은 바뀌지 않습니다.
+캘린더 표시 또는 숨기기|Weekspan 설정에서 캘린더가 속한 계정을 찾으세요. 이름이 같은 캘린더가 있으면 위에 표시된 계정 이름을 확인하세요. 오른쪽 스위치로 표시 여부를 바꿀 수 있습니다. 숨겨도 일정은 삭제되지 않습니다.
+새 일정을 저장할 위치|설정에서 ‘기본 캘린더’를 탭하고 일정을 추가할 수 있는 캘린더를 선택하세요. 기기 설정을 따르려면 ‘시스템 기본값’을 선택하세요. 일정을 만들 때 다른 캘린더를 선택할 수도 있습니다.
+캘린더 색상 변경|설정에서 캘린더 이름이나 팔레트 아이콘을 탭하세요. 색상표나 ‘사용자 설정 색상’에서 색상을 선택하고 ‘완료’를 탭하세요. 시스템 캘린더 색상이 바뀌며 다른 앱과 기기에도 반영될 수 있습니다.
+팔레트 대신 ⓘ가 보이나요?|일부 Exchange 캘린더를 비롯한 일부 타사 캘린더는 Apple 캘린더에서만 색상을 변경할 수 있습니다. 캘린더 이름을 탭하고 ‘Apple 캘린더 열기’를 선택하세요. ‘캘린더’를 탭한 다음 해당 캘린더 옆의 ⓘ를 탭하고 색상을 선택한 후 ‘완료’를 탭하세요. 색상 항목이 없으면 계정에서 변경을 제한할 수 있습니다.
 Weekspan을 한 번 여세요. 홈 화면을 길게 누르고 편집에서 위젯 추가를 탭하세요. Weekspan을 검색한 후 크기를 선택하세요.|중간 및 큰 일정 위젯은 하루에 최대 두 줄의 종일 일정을 표시합니다. 제목을 탭하면 세부 사항이, +N을 탭하면 해당 날짜의 일정이 열립니다.|잠금 화면에 제목을 숨기려면 일정 위젯을 제거하고 다음 일정 카운트다운을 끄세요.
+큰 크기 예시 · iPad에서는 특대 크기도 지원|중간 크기 예시 · 큰 크기도 지원|작은 크기만 지원|잠금 화면 위젯|직사각형|원형
 일정이 보이지 않나요?|설정 → 개인정보 보호 및 보안 → 캘린더에서 전체 접근을 확인하세요. Weekspan의 표시 설정과 Apple 캘린더의 동기화를 확인한 후 앱을 다시 여세요. 위젯 업데이트에는 시간이 걸릴 수 있습니다.|과거 날씨가 비어 있나요?|선택한 도시에 대해 이전에 저장한 예보만 표시합니다.
 이메일 문의|기기 모델, OS 및 앱 버전과 가상 일정을 사용한 재현 단계를 알려 주세요. 실제 일정, 캘린더 내보내기 파일, 초대 링크 및 계정 정보는 보내지 마세요.
 캘린더 및 미리 알림|기기에 저장되는 데이터|선택적 날씨 기능|데이터 관리|개인정보 문의
-Weekspan은 Apple 캘린더 저장소를 사용해 일정을 표시하고 편집합니다. 일정 내용은 Weekspan 서버나 날씨 서비스로 전송되지 않습니다. 계정 제공업체는 변경 사항을 동기화하고 참가자에게 알릴 수 있습니다. 미리 알림을 기본 목록에 저장할 때 별도 권한을 요청하며 거부할 수 있습니다. 광고나 추적은 없습니다.
+Weekspan은 iPhone이나 iPad에서 이미 사용 중인 캘린더를 보여 주는 앱입니다. 일정은 Apple의 캘린더 프레임워크인 EventKit을 통해 읽고 변경 사항을 저장합니다.|일정 내용은 Weekspan 서버나 날씨 서비스로 전송되지 않습니다. 계정 제공업체는 변경 사항을 동기화하고 참가자에게 알릴 수 있습니다. 미리 알림을 기본 목록에 저장할 때 별도 권한을 요청하며 거부할 수 있습니다. 광고나 추적은 없습니다.
 위젯은 제목, 시간, 색상 및 식별자를 기기에 저장합니다. Spotlight와 실시간 현황은 잠금 화면 등에 제목과 시간을 표시할 수 있습니다. 일정 알림은 시스템이 전달합니다. 권한을 취소하고 앱을 다시 열면 위젯 캐시를 지우고 검색 결과와 실시간 현황 삭제를 요청합니다. 적용에는 시간이 걸릴 수 있습니다.
 날씨는 기본적으로 꺼져 있으며 GPS가 필요 없습니다. Open-Meteo는 도시 검색어, 언어 및 경우에 따라 도시 ID를 받습니다. MET Norway는 소수점 둘째 자리까지 반올림한 도시 좌표를 받습니다. 두 서비스는 IP 주소를 볼 수 있고 로그를 보관할 수 있습니다. 일정 내용은 전송되지 않습니다.
 날씨를 끄면 도시와 예보가 삭제됩니다. 권한은 기기 설정에서 변경하세요. 앱 삭제 시 로컬 설정은 삭제되지만 일정은 제공업체에 남습니다. 이메일 내용은 지원팀에 전달되므로 개인정보를 제외하세요.
 de|Deutsch
-Startseite|Handbuch|Erste Schritte|Widgets|Hilfe|Datenschutzerklärung
-Deine Woche|im Blick.|Wähle Wochentage und Uhrzeiten. Wische zur nächsten Woche oder zoome mit zwei Fingern. Kostenlos, ohne Werbung und ohne Anmeldung.
+Startseite|Handbuch|Erste Schritte|Widgets|Hilfe|Datenschutzerklärung|Kalender und Farben
+Deine Woche|im Blick.|Wähle Wochentage und Uhrzeiten. Wische zur nächsten Woche oder zoome mit zwei Fingern. Kostenlos, ohne Werbung und ohne Anmeldung.|Beta in TestFlight ansehen|Sobald Apple die Beta freigibt, kannst du sie installieren.
 Woche|3 Tage|Monat
-Kalender auswählen und Termine anlegen.|Besprechungen und ganztägige Termine auf dem Home-Bildschirm sehen.|Fehlende Termine finden und Hilfe erhalten.
-Erlaube vollen Kalenderzugriff, damit Termine angezeigt werden. Wähle in den Einstellungen die sichtbaren Kalender.|Wähle die Wochenansicht und stelle Wochentage sowie Anfangs- und Endzeit ein. Wische seitwärts zum Wochenwechsel, zoome mit zwei Fingern oder scrolle durch den Tag.|Tippe auf +, gib Titel und Uhrzeit ein, prüfe den Kalender und speichere. Um nur einen Serientermin zu ändern, öffne ihn, tippe auf Bearbeiten und wähle beim Speichern nur diesen Termin.
+Besprechungen und ganztägige Termine auf dem Home-Bildschirm sehen.|Fehlende Termine finden und Hilfe erhalten.
+Erlaube vollen Kalenderzugriff, damit Weekspan deine Termine anzeigt.|Wähle im Ansichtsmenü „Woche“. Tippe auf „Heute“, um zur aktuellen Woche zu springen.|Tippe auf +, gib Titel und Uhrzeit ein, prüfe den Kalender und speichere.
+Ansicht wählen|Öffne das Ansichtsmenü oder die iPad-Seitenleiste. In der Tagesansicht haben gleichzeitige Termine mehr Platz. Vergleiche drei Tage, plane eine Woche oder nutze die Agenda als Liste. In der Jahresansicht findest du einen Monat. Tippe erneut auf die Taste für die Monatsansicht, um zur vorherigen Ansicht zurückzukehren.
+Arbeitswoche einstellen|Wähle in den Einstellungen für die Wochenansicht Montag bis Freitag, Montag bis Samstag oder jeden Tag. Arbeitest du von Dienstag bis Samstag, wähle diese fünf Tage unter „Benutzerdefiniert“ und tippe auf „Fertig“. Die Wochenansicht zeigt fünf bis sieben Tage. Für einen kürzeren Zeitraum gibt es die Dreitagesansicht.
+Zeitraster nutzen|Wenn du in den Einstellungen 8 bis 18 Uhr wählst, öffnen sich Tages-, Dreitages- und Wochenansicht mit diesem Ausschnitt. Scrolle nach unten für einen Termin um 19 Uhr. Ziehe zwei Finger auseinander, um eine Stunde zu vergrößern, oder zusammen, um mehr Stunden zu sehen. Wische seitwärts, um beim Datumswechsel die Uhrzeit im Blick zu behalten.
+Serientermin bearbeiten|Öffne den gewünschten Termin und tippe auf „Bearbeiten“. Speichere nur diesen Termin, damit die anderen unverändert bleiben. Für Änderungen ab diesem Datum wähle, sofern angeboten, die Option für künftige Termine. Frühere Termine bleiben erhalten.
+Kalender ein- oder ausblenden|Suche in den Weekspan-Einstellungen das Konto des Kalenders. Bei gleichnamigen Kalendern hilft die Kontoüberschrift. Mit dem Schalter rechts blendest du Termine in Weekspan ein oder aus. Die Termine bleiben erhalten.
+Speicherort für neue Termine|Tippe in den Einstellungen auf „Standardkalender“. Wähle einen Kalender mit Schreibzugriff oder „Systemstandard“, um die Geräteeinstellung zu übernehmen. Beim Erstellen eines Termins kannst du einen anderen Kalender wählen.
+Kalenderfarbe ändern|Tippe in den Einstellungen auf den Kalendernamen oder die Farbpalette. Wähle ein Farbfeld oder „Eigene Farbe“ und tippe auf „Fertig“. Die Farbe ändert sich systemweit und kann auch in anderen Apps und auf anderen Geräten erscheinen.
+ⓘ statt Farbpalette?|Bei manchen Drittanbieter-Kalendern, etwa bestimmten Exchange-Kalendern, lässt sich die Farbe nur in Apple Kalender ändern. Tippe auf den Kalendernamen und „Apple Kalender öffnen“. Tippe auf „Kalender“, dann auf ⓘ neben dem Kalender. Wähle die Farbe und tippe auf „Fertig“. Fehlt die Farboption, kann das Konto Änderungen einschränken.
 Öffne Weekspan einmal. Halte den Home-Bildschirm gedrückt und tippe auf Bearbeiten und Widget hinzufügen. Suche Weekspan und wähle eine Größe.|Mittlere und große Agenda-Widgets zeigen pro Tag bis zu zwei Zeilen mit ganztägigen Terminen. Tippe auf einen Titel für Details oder auf +N für den Tag.|Entferne Terminwidgets und deaktiviere den Countdown zum nächsten Termin, um Titel auf dem Sperrbildschirm auszublenden.
+Abgebildet in Groß · Auf dem iPad auch Extragroß|Abgebildet in Mittel · Auch in Groß verfügbar|Nur Klein|Widgets für den Sperrbildschirm|Rechteckig|Rund
 Fehlen Termine?|Prüfe unter Einstellungen → Datenschutz & Sicherheit → Kalender den Vollzugriff. Prüfe die Kalenderauswahl und die Synchronisierung in Apple Kalender. Öffne Weekspan erneut. Widgets können sich verzögert aktualisieren.|Fehlen frühere Wetterdaten?|Für vergangene Tage erscheinen nur zuvor gespeicherte Vorhersagen für die gewählte Stadt.
 Hilfe per E-Mail|Nenne Gerätemodell, System- und App-Version sowie Schritte mit erfundenen Terminen. Lass echte Termine, Kalenderexporte, Einladungslinks und Kontodaten weg.
 Kalender und Erinnerungen|Lokale Daten|Optionales Wetter|Deine Möglichkeiten|Fragen zum Datenschutz
-Weekspan nutzt Apples Kalenderspeicher zur Anzeige und Bearbeitung. Kalenderinhalte gehen weder an einen Weekspan-Server noch an Wetterdienste. Dein Anbieter kann Änderungen synchronisieren und Teilnehmer benachrichtigen. Für Erinnerungen in der Standardliste wird separat um Zugriff gebeten. Du kannst ablehnen. Keine Werbung oder Nachverfolgung.
+Weekspan zeigt deine vorhandenen Kalender auf dem iPhone oder iPad an. Die App liest Termine und speichert deine Änderungen über EventKit, Apples Kalenderframework.|Kalenderinhalte gehen weder an einen Weekspan-Server noch an Wetterdienste. Dein Anbieter kann Änderungen synchronisieren und Teilnehmer benachrichtigen. Für Erinnerungen in der Standardliste wird separat um Zugriff gebeten. Du kannst ablehnen. Keine Werbung oder Nachverfolgung.
 Widgets speichern Titel, Zeiten, Farben und Kennungen lokal. Spotlight und Live-Aktivitäten können Titel und Zeiten auch auf dem Sperrbildschirm anzeigen. Das System sendet Terminhinweise. Öffnest du die App nach dem Entzug der Rechte, leert sie den Widget-Cache und fordert die Entfernung von Suchergebnissen und Aktivitäten an. Das kann dauern.
 Wetter ist anfangs deaktiviert und benötigt kein GPS. Open-Meteo erhält Suchbegriffe für Städte, Sprache und gelegentlich eine Stadt-ID. MET Norway erhält auf zwei Dezimalstellen gerundete Stadtkoordinaten. Beide sehen deine IP-Adresse und können Protokolle speichern. Kalenderinhalte bleiben getrennt.
 Schalte das Wetter aus, um Stadt und Vorhersage zu löschen. Ändere Zugriffsrechte in den Geräteeinstellungen. Das Löschen der App entfernt lokale Einstellungen. Termine bleiben beim Anbieter. Der Support erhält deine E-Mail. Bitte sende keine privaten Informationen.
 es|Español
-Inicio|Guía de uso|Primeros pasos|Widgets|Ayuda|Política de privacidad
-Tu semana|de un vistazo.|Elige los días y las horas que quieres ver. Desliza para cambiar de semana o amplía con dos dedos. Gratis, sin anuncios ni registro.
+Inicio|Guía de uso|Primeros pasos|Widgets|Ayuda|Política de privacidad|Calendarios y colores
+Tu semana|de un vistazo.|Elige los días y las horas que quieres ver. Desliza para cambiar de semana o amplía con dos dedos. Gratis, sin anuncios ni registro.|Ver beta en TestFlight|Podrás instalar la beta cuando Apple la apruebe.
 Semana|3 días|Mes
-Elige tus calendarios y añade un evento.|Consulta reuniones y eventos de todo el día en la pantalla de inicio.|Encuentra eventos que faltan y contacta con el equipo.
-Permite el acceso completo a Calendarios para ver tus eventos. Elige los calendarios visibles en los ajustes.|Selecciona la vista semanal y ajusta los días y las horas de inicio y fin. Desliza horizontalmente para cambiar de semana, amplía con dos dedos o desplázate en vertical para ver todo el día.|Toca +, introduce título y hora, comprueba el calendario y guarda. Para cambiar una sola fecha de una serie, abre el evento, toca Editar y elige guardar solo ese evento cuando se te pregunte.
+Consulta reuniones y eventos de todo el día en la pantalla de inicio.|Encuentra eventos que faltan y contacta con el equipo.
+Permite el acceso completo a Calendarios para ver tus eventos.|Elige Semana en el menú de vistas. Toca Hoy para volver a la semana actual.|Toca +, introduce el título y la hora, comprueba el calendario y guarda.
+Elegir una vista|Abre el menú de vistas o la barra lateral del iPad. Día ofrece más espacio para eventos simultáneos. Usa 3 días para comparar fechas, Semana para planificar o Agenda para ver una lista. Busca un mes en Año. Toca de nuevo el acceso directo a Mes para volver a la vista anterior.
+Configurar la semana laboral|En los ajustes de la vista semanal, elige de lunes a viernes, de lunes a sábado o todos los días. Si trabajas de martes a sábado, personaliza la selección, marca esos cinco días y toca Listo. Semana admite de cinco a siete días. Para un periodo más corto, usa 3 días.
+Recorrer la cuadrícula horaria|Si eliges de 8:00 a 18:00 en los ajustes, Día, 3 días y Semana se abren con ese intervalo. Desplázate hacia abajo para ver un evento a las 19:00. Separa dos dedos para ampliar una hora o júntalos para ver más horas. Desliza a los lados para cambiar de fecha sin perder la franja horaria.
+Editar un evento periódico|Abre la fecha que quieras cambiar y toca Editar. Al guardar, elige solo este evento para dejar los demás como están. Para aplicar el cambio desde esa fecha, elige los eventos futuros si aparece esa opción. Los anteriores se conservan.
+Mostrar u ocultar un calendario|En los ajustes de Weekspan, busca la cuenta del calendario. Si hay varios con el mismo nombre, comprueba el encabezado de la cuenta. Usa el interruptor de la derecha para mostrar u ocultar sus eventos en Weekspan. Al ocultarlos se conservan los eventos.
+Dónde guardar los eventos nuevos|En Ajustes, toca «Calendario predeterminado». Elige un calendario en el que puedas añadir eventos o «Predeterminado del sistema» para usar el ajuste del dispositivo. Puedes elegir otro calendario al crear un evento.
+Cambiar el color de un calendario|En Ajustes, toca el nombre del calendario o la paleta. Elige una muestra o toca «Color personalizado» y después «Listo». El color cambia en el sistema y puede aparecer en otras apps y sincronizarse con otros dispositivos.
+¿Ves ⓘ en lugar de la paleta?|Algunos calendarios de terceros, incluidos algunos de Exchange, solo permiten cambiar el color en Calendario de Apple. Toca el nombre del calendario y «Abrir Calendario de Apple». Toca «Calendarios» y luego ⓘ junto al calendario. Elige el color y toca «Listo». Si falta la opción de color, es posible que la cuenta restrinja los cambios.
 Abre Weekspan una vez. Mantén pulsada la pantalla de inicio, toca Editar y Añadir widget. Busca Weekspan y elige un tamaño.|Los widgets de agenda medianos y grandes muestran hasta dos líneas de eventos de todo el día por fecha. Toca un título para ver los detalles o +N para abrir el día.|Para ocultar los títulos en la pantalla bloqueada, quita los widgets de eventos y desactiva la cuenta atrás del próximo evento.
+Se muestra el tamaño grande · También extragrande en iPad|Se muestra el tamaño mediano · También disponible en grande|Solo pequeño|Widgets de la pantalla de bloqueo|Rectangular|Circular
 ¿Faltan eventos?|Comprueba el acceso completo en Ajustes → Privacidad y seguridad → Calendarios. Revisa los calendarios visibles y la sincronización en Calendario de Apple. Vuelve a abrir Weekspan. Los widgets pueden tardar en actualizarse.|¿Faltan previsiones anteriores?|Solo se muestran las previsiones guardadas previamente para la ciudad elegida.
 Ayuda por correo|Indica el modelo, las versiones del sistema y la app y los pasos con eventos ficticios. Omite agendas reales, calendarios exportados, enlaces de invitación y datos de cuenta.
 Calendarios y recordatorios|Datos locales|Tiempo opcional|Tus opciones|Consultas de privacidad
-Weekspan usa los calendarios de Apple para mostrar y editar eventos. No envía su contenido a servidores de Weekspan ni a servicios meteorológicos. Tu proveedor puede sincronizar los cambios y avisar a los participantes. Guardar un recordatorio en la lista predeterminada requiere un permiso aparte que puedes rechazar. Sin anuncios ni seguimiento.
+Weekspan es un visor de los calendarios que ya usas en el iPhone o el iPad. Lee los eventos y guarda tus cambios a través de EventKit, el sistema de Apple para acceder a los calendarios.|No envía su contenido a servidores de Weekspan ni a servicios meteorológicos. Tu proveedor puede sincronizar los cambios y avisar a los participantes. Guardar un recordatorio en la lista predeterminada requiere un permiso aparte que puedes rechazar. Sin anuncios ni seguimiento.
 Los widgets guardan títulos, horas, colores e identificadores localmente. Spotlight y las actividades en directo pueden mostrar títulos y horas incluso en la pantalla bloqueada. El sistema envía las alertas. Al abrir la app tras revocar el acceso, se borra la caché de widgets y se solicita eliminar los resultados de búsqueda y las actividades. Puede tardar.
 El tiempo está desactivado inicialmente y no necesita GPS. Open-Meteo recibe búsquedas de ciudades, idioma y a veces un identificador de ciudad. MET Norway recibe las coordenadas de la ciudad redondeadas a dos decimales. Ambos ven tu IP y pueden guardar registros. No reciben datos del calendario.
 Desactiva el tiempo para borrar la ciudad y la previsión. Cambia los permisos en los ajustes del dispositivo. Al eliminar la app se borran las preferencias locales. Los eventos permanecen con tu proveedor. El equipo recibe tu correo, así que evita incluir datos privados.
 fr|Français
-Accueil|Guide|Premiers pas|Widgets|Assistance|Politique de confidentialité
-Votre semaine|en un regard.|Choisissez les jours et les heures à afficher. Balayez pour changer de semaine ou zoomez avec deux doigts. Gratuit, sans publicité ni inscription.
+Accueil|Guide|Premiers pas|Widgets|Assistance|Politique de confidentialité|Calendriers et couleurs
+Votre semaine|en un regard.|Choisissez les jours et les heures à afficher. Balayez pour changer de semaine ou zoomez avec deux doigts. Gratuit, sans publicité ni inscription.|Voir la bêta sur TestFlight|Vous pourrez installer la bêta dès qu’Apple l’aura approuvée.
 Semaine|3 jours|Mois
-Choisissez vos calendriers et ajoutez un évènement.|Consultez vos réunions et journées entières sur l’écran d’accueil.|Retrouvez les évènements manquants et contactez notre équipe.
-Autorisez l’accès complet aux calendriers pour afficher vos évènements. Choisissez les calendriers visibles dans les réglages.|Choisissez la vue par semaine et réglez les jours et les heures de début et de fin. Balayez horizontalement pour changer de semaine, zoomez avec deux doigts ou faites défiler la journée.|Touchez +, saisissez le titre et l’heure, vérifiez le calendrier et enregistrez. Pour modifier une seule occurrence, ouvrez-la, touchez Modifier et choisissez de n’enregistrer que cet évènement.
+Consultez vos réunions et journées entières sur l’écran d’accueil.|Retrouvez les évènements manquants et contactez notre équipe.
+Autorisez l’accès complet aux calendriers pour voir vos évènements.|Choisissez Semaine dans le menu des vues. Touchez Aujourd’hui pour revenir à la semaine en cours.|Touchez +, saisissez le titre et l’heure, vérifiez le calendrier et enregistrez.
+Choisir une vue|Utilisez le menu des vues ou la barre latérale de l’iPad. Jour donne plus de place aux évènements simultanés. Choisissez 3 jours pour comparer des dates, Semaine pour planifier ou Agenda pour voir une liste. Repérez un mois dans Année. Touchez à nouveau le raccourci Mois pour retrouver la vue précédente.
+Définir la semaine de travail|Dans les réglages de la vue Semaine, choisissez du lundi au vendredi, du lundi au samedi ou tous les jours. Si vous travaillez du mardi au samedi, personnalisez la sélection, cochez ces cinq jours et touchez Terminé. Semaine accepte cinq à sept jours. Pour une période plus courte, utilisez 3 jours.
+Parcourir la grille horaire|Si vous choisissez de 8 h à 18 h dans les réglages, les vues Jour, 3 jours et Semaine s’ouvrent sur cette plage. Faites défiler vers le bas pour voir un évènement à 19 h. Écartez deux doigts pour agrandir une heure ou pincez pour en voir davantage. Balayez horizontalement pour changer de date en gardant la même plage horaire.
+Modifier un évènement récurrent|Ouvrez l’occurrence à modifier et touchez Modifier. À l’enregistrement, choisissez cet évènement uniquement pour conserver les autres. Pour appliquer la modification à partir de cette date, choisissez les évènements futurs si cette option est proposée. Les évènements passés restent inchangés.
+Afficher ou masquer un calendrier|Dans les réglages de Weekspan, repérez le compte du calendrier. Si plusieurs calendriers portent le même nom, vérifiez le nom du compte au-dessus de la liste. Utilisez le bouton à droite pour afficher ou masquer les évènements dans Weekspan sans les supprimer.
+Où enregistrer les nouveaux évènements|Dans les réglages, touchez « Calendrier par défaut ». Choisissez un calendrier où vous pouvez ajouter des évènements ou « Par défaut du système » pour suivre le réglage de l’appareil. Vous pouvez choisir un autre calendrier à la création d’un évènement.
+Changer la couleur d’un calendrier|Dans les réglages, touchez le nom du calendrier ou la palette. Choisissez une teinte ou « Couleur personnalisée », puis touchez « Terminé ». La couleur change au niveau du système et peut apparaître dans d’autres apps et se synchroniser avec d’autres appareils.
+Vous voyez ⓘ à la place de la palette ?|Pour certains calendriers tiers, dont certains calendriers Exchange, seul Calendrier d’Apple permet de changer la couleur. Touchez le nom du calendrier puis « Ouvrir Calendrier d’Apple ». Touchez « Calendriers », puis ⓘ à côté du calendrier. Choisissez la couleur et touchez « Terminé ». Si cette option manque, le compte peut limiter les modifications.
 Ouvrez Weekspan une fois. Appuyez longuement sur l’écran d’accueil, touchez Modifier puis Ajouter un widget. Recherchez Weekspan et choisissez une taille.|Les widgets d’agenda moyens et grands affichent jusqu’à deux lignes par date pour les évènements sur toute la journée. Touchez un titre pour les détails ou +N pour ouvrir la journée.|Pour masquer les titres sur l’écran verrouillé, retirez les widgets d’évènements et désactivez le compte à rebours du prochain évènement.
+Grand format illustré · Très grand aussi sur iPad|Format moyen illustré · Grand format également disponible|Petit format uniquement|Widgets de l’écran verrouillé|Rectangulaire|Circulaire
 Il manque des évènements ?|Vérifiez l’accès complet dans Réglages → Confidentialité et sécurité → Calendriers. Vérifiez les calendriers visibles et la synchronisation dans Calendrier d’Apple. Rouvrez Weekspan. Les widgets peuvent prendre du temps à se mettre à jour.|Pourquoi la météo passée manque-t-elle ?|Seules les prévisions déjà enregistrées pour la ville choisie sont disponibles.
 Assistance par e-mail|Indiquez le modèle, les versions du système et de l’app et les étapes avec des évènements fictifs. Évitez les agendas réels, exports, liens d’invitation et données de compte.
 Calendriers et rappels|Données locales|Météo facultative|Vos choix|Questions de confidentialité
-Weekspan utilise les calendriers Apple pour afficher et modifier les évènements. Leur contenu ne part ni vers un serveur Weekspan ni vers les services météo. Votre fournisseur peut synchroniser les changements et prévenir les participants. L’ajout d’un rappel à la liste par défaut nécessite une autorisation distincte que vous pouvez refuser. Aucune publicité ni aucun suivi.
+Weekspan affiche les calendriers que vous utilisez déjà sur votre iPhone ou iPad. L’app lit les évènements et enregistre vos modifications via EventKit, le framework de calendrier d’Apple.|Le contenu de vos calendriers ne part ni vers un serveur Weekspan ni vers les services météo. Votre fournisseur peut synchroniser les changements et prévenir les participants. L’ajout d’un rappel à la liste par défaut nécessite une autorisation distincte que vous pouvez refuser. Aucune publicité ni aucun suivi.
 Les widgets conservent titres, horaires, couleurs et identifiants en local. Spotlight et les activités en direct peuvent afficher titres et horaires, même sur l’écran verrouillé. Le système envoie les alertes. Après révocation de l’accès, rouvrir l’app vide le cache des widgets et demande le retrait des résultats de recherche et des activités. Cela peut prendre du temps.
 La météo est désactivée par défaut et ne requiert pas de GPS. Open-Meteo reçoit les recherches de villes, la langue et parfois un identifiant de ville. MET Norway reçoit les coordonnées de la ville arrondies à deux décimales. Les deux voient votre adresse IP et peuvent conserver des journaux. Aucun contenu du calendrier ne leur est transmis.
 Désactivez la météo pour effacer la ville et les prévisions. Modifiez les autorisations dans les réglages de l’appareil. Supprimer l’app efface les préférences locales. Les évènements restent chez votre fournisseur. L’assistance reçoit votre message, évitez les informations privées.
 pt-BR|Português (Brasil)
-Início|Guia de uso|Primeiros passos|Widgets|Suporte|Política de privacidade
-Sua semana|em um olhar.|Escolha os dias e horários que quer ver. Deslize para mudar de semana ou amplie com dois dedos. Grátis, sem anúncios e sem cadastro.
+Início|Guia de uso|Primeiros passos|Widgets|Suporte|Política de privacidade|Calendários e cores
+Sua semana|em um olhar.|Escolha os dias e horários que quer ver. Deslize para mudar de semana ou amplie com dois dedos. Grátis, sem anúncios e sem cadastro.|Ver beta no TestFlight|Você poderá instalar a versão beta assim que a Apple aprovar o teste.
 Semana|3 dias|Mês
-Escolha seus calendários e adicione um evento.|Veja reuniões e eventos de dia inteiro na Tela de Início.|Encontre eventos ausentes e fale com a equipe.
-Permita acesso total aos calendários para ver os eventos. Escolha quais calendários exibir nos ajustes.|Escolha a visualização semanal e ajuste os dias e horários de início e fim. Deslize para os lados para mudar de semana, amplie com dois dedos ou role para ver o dia inteiro.|Toque em +, digite o título e a hora, confira o calendário e salve. Para mudar só uma ocorrência, abra o evento, toque em Editar e escolha salvar apenas esse evento.
+Veja reuniões e eventos de dia inteiro na Tela de Início.|Encontre eventos ausentes e fale com a equipe.
+Permita acesso total aos calendários para ver seus eventos.|Escolha Semana no menu de visualizações. Toque em Hoje para voltar à semana atual.|Toque em +, digite o título e a hora, confira o calendário e salve.
+Escolher uma visualização|Use o menu de visualizações ou a barra lateral do iPad. Dia dá mais espaço a eventos simultâneos. Use 3 dias para comparar datas, Semana para planejar ou Agenda para ver uma lista. Localize um mês em Ano. Toque novamente no atalho de Mês para voltar à visualização anterior.
+Definir a semana de trabalho|Nos ajustes da visualização semanal, escolha de segunda a sexta, de segunda a sábado ou todos os dias. Se você trabalha de terça a sábado, personalize a seleção, marque esses cinco dias e toque em Concluído. Semana aceita de cinco a sete dias. Para um período menor, use 3 dias.
+Navegar na grade de horários|Se você escolher das 8h às 18h nos ajustes, Dia, 3 dias e Semana abrem nesse intervalo. Role para baixo para ver um evento às 19h. Afaste dois dedos para ampliar uma hora ou aproxime-os para ver mais horas. Deslize para os lados para mudar de data mantendo o horário em tela.
+Editar um evento recorrente|Abra a ocorrência que deseja alterar e toque em Editar. Ao salvar, escolha apenas esse evento para manter os demais. Para alterar a partir dessa data, escolha os eventos futuros se a opção estiver disponível. Os anteriores permanecem iguais.
+Mostrar ou ocultar um calendário|Nos ajustes do Weekspan, procure a conta do calendário. Se houver calendários com o mesmo nome, confira o nome da conta acima da lista. Use o interruptor à direita para mostrar ou ocultar eventos no Weekspan sem apagá-los.
+Onde salvar novos eventos|Nos ajustes, toque em “Calendário padrão”. Escolha um calendário que permita adicionar eventos ou “Padrão do sistema” para seguir o ajuste do dispositivo. Você ainda pode escolher outro calendário ao criar um evento.
+Alterar a cor de um calendário|Nos ajustes, toque no nome do calendário ou na paleta. Escolha uma amostra ou “Cor personalizada” e toque em “Concluído”. A cor muda no sistema e pode aparecer em outros apps e ser sincronizada com outros dispositivos.
+Aparece ⓘ em vez da paleta?|Alguns calendários de terceiros, incluindo alguns do Exchange, só permitem alterar a cor no Calendário da Apple. Toque no nome do calendário e em “Abrir Calendário da Apple”. Toque em “Calendários” e em ⓘ ao lado do calendário. Escolha a cor e toque em “Concluído”. Se a opção de cor não aparecer, a conta pode restringir alterações.
 Abra o Weekspan uma vez. Mantenha a Tela de Início pressionada, toque em Editar e Adicionar Widget. Busque Weekspan e escolha um tamanho.|Os widgets de agenda médios e grandes mostram até duas linhas de eventos de dia inteiro por data. Toque no título para ver detalhes ou em +N para abrir o dia.|Para ocultar títulos na Tela Bloqueada, remova os widgets de eventos e desative a contagem regressiva para o próximo evento.
+Exemplo grande · Também extragrande no iPad|Exemplo médio · Também disponível em tamanho grande|Apenas pequeno|Widgets da Tela Bloqueada|Retangular|Circular
 Faltam eventos?|Confira o acesso total em Ajustes → Privacidade e Segurança → Calendários. Confira os calendários visíveis e a sincronização no Calendário da Apple. Reabra o Weekspan. Os widgets podem demorar para atualizar.|Por que faltam previsões anteriores?|Só aparecem previsões salvas anteriormente para a cidade escolhida.
 Suporte por e-mail|Informe o modelo, as versões do sistema e do app e os passos com eventos fictícios. Não envie agendas reais, calendários exportados, links de convite ou dados da conta.
 Calendários e lembretes|Dados locais|Clima opcional|Suas escolhas|Dúvidas sobre privacidade
-O Weekspan usa os calendários da Apple para exibir e editar eventos. Não envia o conteúdo a servidores do Weekspan nem aos serviços de clima. O provedor pode sincronizar alterações e avisar participantes. Salvar um lembrete na lista padrão exige uma permissão separada que você pode recusar. Sem anúncios ou rastreamento.
+O Weekspan exibe os calendários que você já usa no iPhone ou iPad. O app lê os eventos e salva suas alterações por meio do EventKit, o framework de calendário da Apple.|Não envia o conteúdo a servidores do Weekspan nem aos serviços de clima. O provedor pode sincronizar alterações e avisar participantes. Salvar um lembrete na lista padrão exige uma permissão separada que você pode recusar. Sem anúncios ou rastreamento.
 Os widgets armazenam títulos, horários, cores e identificadores localmente. Spotlight e Atividades ao Vivo podem mostrar títulos e horários até na Tela Bloqueada. O sistema envia alertas. Após revogar o acesso, reabrir o app limpa o cache dos widgets e solicita a remoção dos resultados de busca e das atividades. Isso pode levar tempo.
 O clima vem desativado e não precisa de GPS. Open-Meteo recebe buscas de cidades, idioma e às vezes um identificador da cidade. MET Norway recebe as coordenadas da cidade arredondadas para duas casas decimais. Ambos veem seu IP e podem manter registros. Não recebem dados do calendário.
 Desative o clima para apagar a cidade e a previsão. Altere as permissões nos ajustes do dispositivo. Apagar o app remove as preferências locais. Os eventos ficam com seu provedor. O suporte recebe sua mensagem, portanto evite dados privados.

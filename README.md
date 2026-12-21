@@ -6,7 +6,7 @@ Open `src/Weekspan.xcodeproj` in Xcode, select the Weekspan scheme and run on an
 
 Run the shared tests with `swift test --package-path src/Weekspan/WeekViewKit --parallel`.
 
-See the [Weekspan website](docs/index.html), [privacy policy](docs/privacy/index.html) and [support page](docs/support/index.html).
+See the [Weekspan website](https://jrywu.github.io/Weekspan/), [privacy policy](https://jrywu.github.io/Weekspan/privacy/) and [support page](https://jrywu.github.io/Weekspan/support/).
 
 ## Dependencies and services
 
