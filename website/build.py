@@ -14,7 +14,7 @@ lines=Path(__file__).with_name('content.txt').read_text().splitlines()
 data={}
 for i in range(0,len(lines),23):
  fields=[list(map(escape,line.split('|'))) for line in lines[i:i+23]]
- assert list(map(len,fields))==[2,7,5,3,2,12]+[2]*8+[3,6,4,2,5,2,1,1,1],i
+ assert list(map(len,fields))==[2,7,5,3,2,12]+[2]*8+[3,6,4,2,4,2,1,1,1],i
  data[fields[0][0]]=fields
 def folder(code):return root if code=='en' else root/code
 assert len(data)==9
@@ -220,7 +220,6 @@ for lang,fields in data.items():
     content=f'<p class="note">{policy[0][0]}</p>'
     content+=''.join(f'<h2>{topics[i]}</h2><p>{s[-1]}</p>' for i,s in enumerate(policy))
     content=content.replace('Open-Meteo','<a href="https://open-meteo.com/en/terms">Open-Meteo</a>').replace('MET Norway','<a href="https://api.met.no/doc/TermsOfService">MET Norway</a>')
-    content+=f'<div class="note">{topics[4]} · {mail("Privacy")}</div>'
    article='<article><small>Weekspan · iPhone &amp; iPad</small><h1>'+titles[n]+'</h1>'+content+'</article>'
    if n in (1,7,6,3):
     sidebar='<aside>'+''.join(a(i,True) for i in (1,7,6,3))+'</aside>'
