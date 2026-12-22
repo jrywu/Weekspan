@@ -16,7 +16,7 @@ Check each of the six view selectors on a phone and a wide screen. Verify that t
 
 The Settings page reads settings.txt. Each language block has two lines. The first contains the locale and three instructions for choosing weekdays. The second contains notes on the default view, language, weather, theme, countdown and version. Labels and presets come from the app’s translations. Capture settings.png, presets.png and custom.png on both devices for every language. Start with Monday–Friday, open Custom, turn Saturday on and Monday off. Verify the result shows Tuesday through Saturday and the enabled Done button.
 
-Before publishing, review each translation and compare permissions, weather disclosures and retention with the current release. Test the language menu from a subpage, narrow screens, light and dark themes, and both email subjects. Use fictional examples only. Support email links identify the product, topic and language. Keep user correspondence and private attachments out of public issues.
+Before publishing, review each translation and compare permissions, weather disclosures and retention with the current release. Test the language menu from a subpage, narrow screens, light and dark themes, and the support email subject. Use fictional examples only. Support email links identify the product, topic and language. Keep user correspondence and private attachments out of public issues.
 
 ## Screenshots
 
