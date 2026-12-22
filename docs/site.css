@@ -43,7 +43,12 @@ h1,h2,article,aside,.card,.pill {overflow-wrap:anywhere}
 .hero,.manual,.cards {display:grid}
 .hero {grid-template-columns:46fr 54fr;gap:3%;align-items:center;padding:3.5rem 0 4rem}
 .hero>div,article {min-width:0}
-.hero h1 {font-size:clamp(2.8rem,5.6vw,4.85rem);line-height:1.09;letter-spacing:-.035em;margin:.26em 0 .35em;font-weight:720}
+/* Sized so a headline line of about 9.6 ems fits the column. keep-all stops Chinese and Japanese breaking inside words. */
+.hero h1 {font-size:clamp(1.8rem,4.1vw,3.3rem);line-height:1.09;letter-spacing:-.035em;margin:.26em 0 .35em;font-weight:720;word-break:keep-all}
+/* A block balances each headline line on its own. The underline follows the text, where a background would fill the block. */
+.hero h1 mark {display:block;background:none;text-decoration:underline .31em var(--lime);text-underline-offset:-.13em;text-decoration-skip-ink:none}
+@media (prefers-color-scheme:dark) {.hero h1 mark {text-decoration:none}}
+.hero h1:lang(fr) {font-size:clamp(1.7rem,3.9vw,3.2rem)}
 mark {background:linear-gradient(transparent 69%,var(--lime) 69% 95%,transparent 95%);color:inherit}
 @media (prefers-color-scheme:dark) {mark {background:none;color:var(--lime)}}
 .hero p {color:var(--muted);font-size:1.16rem;max-width:24em;margin:0 0 2rem}
@@ -111,7 +116,8 @@ footer span {margin-right:auto}
 @media (max-width:760px) {
   .hero,.cards {grid-template-columns:minmax(0,1fr)}
   .hero {gap:2.5rem;padding:2.5rem 0}
-  .hero h1 {font-size:clamp(2.65rem,11vw,4rem)}
+  .hero h1 {font-size:clamp(1.8rem,9.2vw,3.3rem)}
+  .hero h1:lang(fr) {font-size:clamp(1.7rem,8.7vw,3.2rem)}
   .hero p {max-width:32em;margin-bottom:1.4rem}
   .devices {width:min(100%,480px);margin:auto}
   .brand {font-size:1.2rem;gap:.45rem}
@@ -231,5 +237,3 @@ article .week-heading {margin-top:.75rem}
   .steps>li.shot {grid-template-columns:minmax(0,1fr) 5rem}
   .steps figcaption {font-size:.72rem}
 }
-.hero h1:is(:lang(ja),:lang(zh)) {font-size:clamp(2.3rem,4.6vw,4rem)}
-@media (max-width:760px) {.hero h1:is(:lang(ja),:lang(zh)) {font-size:clamp(2.3rem,10vw,3.4rem)}}
