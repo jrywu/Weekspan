@@ -1,6 +1,6 @@
 en|English
 Home|User guide|Getting started|Widgets|Support|Privacy policy|Calendars and colors
-Your week,|at a glance.|Choose the days and hours you want to see. Swipe between weeks or pinch to explore a busy afternoon. Free, ad-free and no sign-up required.|View beta on TestFlight|You can install the beta once Apple approves it for testing.
+Your week,|at a glance.|Plan all seven days side by side on your iPhone using the events you already have in Apple Calendar. Choose a workweek grid or a daily agenda for your Home Screen. Free, with no ads or sign-up.|View beta on TestFlight|You can install the beta once Apple approves it for testing.
 Week|3 Days|Month
 See meetings and all-day events on your Home Screen.|Find missing events and contact the support team.
 Allow full calendar access so Weekspan can show your events.|Choose Week from the view menu. Tap Today to find the current week.|Tap +, enter a title and time, check the calendar and save.
@@ -23,7 +23,7 @@ Weather is off by default. No GPS is needed. Open-Meteo receives city queries, l
 Turn weather off to clear the city and forecast. Change permissions in device settings. Deleting the app removes its local preferences. Calendar events remain with your provider. Email support receives what you send, so please omit private information.
 zh-Hant|繁體中文
 首頁|使用手冊|快速上手|桌面小工具|支援|隱私權政策|行事曆與顏色
-這一週，|一眼看清。|選好常用的星期與時段，左右滑動看下一週，兩指縮放看清每一筆行程。免費、無廣告，不必另開帳號。|前往 TestFlight 查看測試版|Apple 審核通過後，即可安裝測試版。
+這一週，|一眼看清。|在 iPhone 上並排查看 Apple「行事曆」裡七天的行程，輕鬆規劃整週。主畫面小工具可選工作週時段表或每日行程清單。免費、無廣告，不必註冊。|前往 TestFlight 查看測試版|Apple 審核通過後，即可安裝測試版。
 週|3 天|月
 在主畫面查看會議和全天行程。|找回消失的行程，或寫信給我們。
 允許 Weekspan 完整取用行事曆，以顯示現有行程。|從檢視選單選擇「週」，點「今天」回到本週。|點 ＋，輸入標題和時間，確認行事曆後儲存。
@@ -46,7 +46,7 @@ Weekspan 讓你查看 iPhone 或 iPad 上現有的行事曆。行程的讀取與
 關閉天氣可清除城市和預報。可在裝置設定中變更權限。刪除 App 可移除本機偏好設定，不會刪除帳號中的行程。客服會收到來信內容，請勿附上私人資料。
 zh-Hans|简体中文
 首页|使用手册|快速入门|小组件|支持|隐私政策|日历和颜色
-这一周，|一目了然。|自选星期和时段，左右轻扫切换周次，双指缩放查看日程。免费、无广告，无需注册。|前往 TestFlight 查看测试版|Apple 审核通过后，即可安装测试版。
+这一周，|一目了然。|在 iPhone 上并排查看 Apple 日历中七天的日程，轻松规划整周。主屏幕小组件可选工作周时间表或每日议程。免费、无广告，无需注册。|前往 TestFlight 查看测试版|Apple 审核通过后，即可安装测试版。
 周|3 天|月
 在主屏幕上查看会议和全天日程。|查找缺失的日程或联系支持团队。
 允许 Weekspan 完全访问日历，以显示已有日程。|从视图菜单中选择“周”，轻点“今天”返回本周。|轻点 ＋，输入标题和时间，确认日历后存储。
@@ -69,7 +69,7 @@ Weekspan 让你查看 iPhone 或 iPad 上已有的日历。日程的读取和更
 关闭天气可清除城市和预报。可在设备设置中更改权限。删除应用可移除本地偏好设置，不会删除账号中的日程。客服会收到邮件内容，请勿附上私人信息。
 ja|日本語
 ホーム|使い方|はじめに|ウィジェット|サポート|プライバシーポリシー|カレンダーと色
-今週の予定を|ひと目で。|表示する曜日と時間帯を選び、左右にスワイプして週を移動。ピンチ操作で予定を拡大できます。無料、広告なし、登録不要です。|TestFlight でベータ版を見る|Apple の審査が完了し、承認されるとベータ版をインストールできます。
+今週の予定を|ひと目で。|Appleのカレンダーの予定をiPhoneで7日分横に並べて、1週間を計画できます。ホーム画面のウィジェットは平日の時間割と日別の予定リストから選べます。無料、広告なし、登録不要です。|TestFlight でベータ版を見る|Apple の審査が完了し、承認されるとベータ版をインストールできます。
 週|3日間|月
 ホーム画面に会議や終日の予定を表示します。|予定が表示されないときの対処法とお問い合わせ先です。
 予定を表示するためにカレンダーへのフルアクセスを許可します。|表示メニューで「週」を選び、「今日」をタップして今週を表示します。|＋をタップし、タイトルと時刻を入力してカレンダーを確認し、保存します。
@@ -92,7 +92,7 @@ Weekspan は iPhone や iPad でお使いのカレンダーを表示するアプ
 天気をオフにすると都市と予報を消去します。アクセス権は端末の設定で変更できます。アプリを削除すると端末内の設定は消えますが、予定はプロバイダに残ります。メールの内容はサポートに届くため、個人情報は含めないでください。
 ko|한국어
 홈|사용 설명서|시작하기|위젯|지원|개인정보 처리방침|캘린더 및 색상
-이번 주 일정을|한눈에.|원하는 요일과 시간대를 선택하세요. 좌우로 쓸어 주를 바꾸고 두 손가락으로 일정을 확대할 수 있습니다. 가입과 광고 없이 무료로 사용하세요.|TestFlight에서 베타 보기|Apple의 승인이 완료되면 베타 버전을 설치할 수 있습니다.
+이번 주 일정을|한눈에.|iPhone에서 Apple 캘린더의 일정을 7일간 나란히 보며 한 주를 계획하세요. 홈 화면 위젯은 평일 시간표와 날짜별 일정 목록 중에서 선택할 수 있어요. 무료이며 광고나 회원 가입이 없어요.|TestFlight에서 베타 보기|Apple의 승인이 완료되면 베타 버전을 설치할 수 있습니다.
 주|3일|월
 홈 화면에서 회의와 종일 일정을 확인하세요.|누락된 일정을 찾거나 지원팀에 문의하세요.
 기존 일정을 보려면 캘린더에 대한 전체 접근을 허용하세요.|보기 메뉴에서 주 보기를 선택하고 ‘오늘’을 탭해 이번 주로 이동하세요.|＋를 탭하고 제목과 시간을 입력한 뒤 캘린더를 확인하고 저장하세요.
@@ -115,7 +115,7 @@ Weekspan은 iPhone이나 iPad에서 이미 사용 중인 캘린더를 보여 주
 날씨를 끄면 도시와 예보가 삭제됩니다. 권한은 기기 설정에서 변경하세요. 앱 삭제 시 로컬 설정은 삭제되지만 일정은 제공업체에 남습니다. 이메일 내용은 지원팀에 전달되므로 개인정보를 제외하세요.
 de|Deutsch
 Startseite|Handbuch|Erste Schritte|Widgets|Hilfe|Datenschutzerklärung|Kalender und Farben
-Deine Woche|im Blick.|Wähle Wochentage und Uhrzeiten. Wische zur nächsten Woche oder zoome mit zwei Fingern. Kostenlos, ohne Werbung und ohne Anmeldung.|Beta in TestFlight ansehen|Sobald Apple die Beta freigibt, kannst du sie installieren.
+Deine Woche|im Blick.|Plane deine Woche auf dem iPhone mit allen sieben Tagen aus Apple Kalender nebeneinander. Wähle fürs Widget ein Wochenraster für Arbeitstage oder eine Tagesliste. Kostenlos, ohne Werbung und Anmeldung.|Beta in TestFlight ansehen|Sobald Apple die Beta freigibt, kannst du sie installieren.
 Woche|3 Tage|Monat
 Besprechungen und ganztägige Termine auf dem Home-Bildschirm sehen.|Fehlende Termine finden und Hilfe erhalten.
 Erlaube vollen Kalenderzugriff, damit Weekspan deine Termine anzeigt.|Wähle im Ansichtsmenü „Woche“. Tippe auf „Heute“, um zur aktuellen Woche zu springen.|Tippe auf +, gib Titel und Uhrzeit ein, prüfe den Kalender und speichere.
@@ -138,7 +138,7 @@ Wetter ist anfangs deaktiviert und benötigt kein GPS. Open-Meteo erhält Suchbe
 Schalte das Wetter aus, um Stadt und Vorhersage zu löschen. Ändere Zugriffsrechte in den Geräteeinstellungen. Das Löschen der App entfernt lokale Einstellungen. Termine bleiben beim Anbieter. Der Support erhält deine E-Mail. Bitte sende keine privaten Informationen.
 es|Español
 Inicio|Guía de uso|Primeros pasos|Widgets|Ayuda|Política de privacidad|Calendarios y colores
-Tu semana|de un vistazo.|Elige los días y las horas que quieres ver. Desliza para cambiar de semana o amplía con dos dedos. Gratis, sin anuncios ni registro.|Ver beta en TestFlight|Podrás instalar la beta cuando Apple la apruebe.
+Tu semana|de un vistazo.|Planifica la semana en el iPhone con los siete días de Calendario de Apple en columnas. Elige un widget con la semana laboral o una agenda por días. Gratis, sin anuncios ni registro.|Ver beta en TestFlight|Podrás instalar la beta cuando Apple la apruebe.
 Semana|3 días|Mes
 Consulta reuniones y eventos de todo el día en la pantalla de inicio.|Encuentra eventos que faltan y contacta con el equipo.
 Permite el acceso completo a Calendarios para ver tus eventos.|Elige Semana en el menú de vistas. Toca Hoy para volver a la semana actual.|Toca +, introduce el título y la hora, comprueba el calendario y guarda.
@@ -161,7 +161,7 @@ El tiempo está desactivado inicialmente y no necesita GPS. Open-Meteo recibe b�
 Desactiva el tiempo para borrar la ciudad y la previsión. Cambia los permisos en los ajustes del dispositivo. Al eliminar la app se borran las preferencias locales. Los eventos permanecen con tu proveedor. El equipo recibe tu correo, así que evita incluir datos privados.
 fr|Français
 Accueil|Guide|Premiers pas|Widgets|Assistance|Politique de confidentialité|Calendriers et couleurs
-Votre semaine|en un regard.|Choisissez les jours et les heures à afficher. Balayez pour changer de semaine ou zoomez avec deux doigts. Gratuit, sans publicité ni inscription.|Voir la bêta sur TestFlight|Vous pourrez installer la bêta dès qu’Apple l’aura approuvée.
+Votre semaine|en un regard.|Planifiez votre semaine sur iPhone avec les sept jours du calendrier Apple côte à côte. Choisissez un widget avec la grille des jours ouvrés ou un agenda par jour. Gratuit, sans publicité ni inscription.|Voir la bêta sur TestFlight|Vous pourrez installer la bêta dès qu’Apple l’aura approuvée.
 Semaine|3 jours|Mois
 Consultez vos réunions et journées entières sur l’écran d’accueil.|Retrouvez les évènements manquants et contactez notre équipe.
 Autorisez l’accès complet aux calendriers pour voir vos évènements.|Choisissez Semaine dans le menu des vues. Touchez Aujourd’hui pour revenir à la semaine en cours.|Touchez +, saisissez le titre et l’heure, vérifiez le calendrier et enregistrez.
@@ -184,7 +184,7 @@ La météo est désactivée par défaut et ne requiert pas de GPS. Open-Meteo re
 Désactivez la météo pour effacer la ville et les prévisions. Modifiez les autorisations dans les réglages de l’appareil. Supprimer l’app efface les préférences locales. Les évènements restent chez votre fournisseur. L’assistance reçoit votre message, évitez les informations privées.
 pt-BR|Português (Brasil)
 Início|Guia de uso|Primeiros passos|Widgets|Suporte|Política de privacidade|Calendários e cores
-Sua semana|em um olhar.|Escolha os dias e horários que quer ver. Deslize para mudar de semana ou amplie com dois dedos. Grátis, sem anúncios e sem cadastro.|Ver beta no TestFlight|Você poderá instalar a versão beta assim que a Apple aprovar o teste.
+Sua semana|em um olhar.|Planeje a semana no iPhone com os sete dias do Calendário da Apple lado a lado. Escolha um widget com a grade da semana de trabalho ou a agenda por dia. Grátis, sem anúncios nem cadastro.|Ver beta no TestFlight|Você poderá instalar a versão beta assim que a Apple aprovar o teste.
 Semana|3 dias|Mês
 Veja reuniões e eventos de dia inteiro na Tela de Início.|Encontre eventos ausentes e fale com a equipe.
 Permita acesso total aos calendários para ver seus eventos.|Escolha Semana no menu de visualizações. Toque em Hoje para voltar à semana atual.|Toque em +, digite o título e a hora, confira o calendário e salve.
