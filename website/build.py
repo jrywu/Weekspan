@@ -214,8 +214,8 @@ for lang,fields in data.items():
      content+=f'<dt>{escape(labels[title])}</dt><dd>{shape}</dd>'
     content+='</dl>'
    if n==4:
-    content=f'<div class="note"><strong>{contact[0]}</strong><br>{mail("Support")}<p>{contact[1]}</p></div>'
-    content+=''.join(f'<h2>{faq[i]}</h2><p>{faq[i+1]}</p>' for i in [0,2])
+    content=''.join(f'<h2>{faq[i]}</h2><p>{faq[i+1]}</p>' for i in [0,2])
+    content+=f'<section><h2>{contact[0]}</h2><p>{mail("Support")}</p><p>{contact[1]}</p></section>'
    if n==5:
     content=f'<p class="note">{policy[0][0]}</p>'
     content+=''.join(f'<h2>{topics[i]}</h2><p>{s[-1]}</p>' for i,s in enumerate(policy))
