@@ -40,9 +40,9 @@ h1,h2 {line-height:1.15;letter-spacing:-.035em;text-wrap:balance}
 h1 {font-size:clamp(2rem,4vw,3.25rem);margin:.3em 0 .65em}
 :lang(ko) {word-break:keep-all}
 h1,h2,article,aside,.card,.pill {overflow-wrap:anywhere}
-.hero,.manual,.setup,.cards {display:grid}
+.hero,.manual,.cards {display:grid}
 .hero {grid-template-columns:46fr 54fr;gap:3%;align-items:center;padding:3.5rem 0 4rem}
-.hero>div,article,.setup>* {min-width:0}
+.hero>div,article {min-width:0}
 .hero h1 {font-size:clamp(2.8rem,5.6vw,4.85rem);line-height:1.09;letter-spacing:-.035em;margin:.26em 0 .35em;font-weight:720}
 mark {background:linear-gradient(transparent 69%,var(--lime) 69% 95%,transparent 95%);color:inherit}
 @media (prefers-color-scheme:dark) {mark {background:none;color:var(--lime)}}
@@ -86,7 +86,6 @@ aside a[aria-current] {background:var(--lime);color:var(--on-lime)}
 article h2 {margin:1.65em 0 .55em;font-size:1.45rem}
 article p {margin:.4rem 0 1rem}
 article .tablet {max-width:500px;margin:auto}
-.setup {grid-template-columns:minmax(0,1fr) 28%;gap:6%;align-items:center}
 ol {list-style:none;padding:0;margin:0;counter-reset:steps}
 li {position:relative;padding:.9rem 0 .9rem 2.8rem;counter-increment:steps}
 li+li {border-top:1px solid var(--line)}
@@ -130,8 +129,6 @@ footer span {margin-right:auto}
 }
 @media (max-width:580px) {
   nav>a:not(.brand),footer>a {flex:0 0 calc(50% - .4rem)}
-  .setup {grid-template-columns:minmax(0,1fr);gap:1rem}
-  .setup .phone {width:min(55%,210px);margin:auto}
   aside a {font-size:.85rem;gap:.35rem}
   article h2 {font-size:1.28rem}
   .phone img,.tablet img {border-width:3px}
@@ -212,3 +209,27 @@ article .week-heading {margin-top:.75rem}
 .week-tip + fieldset {margin-top:1.75rem}
 .view-options input[name="step"] + label {flex:auto;justify-content:center}
 @media(max-width:720px){.presets {grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.steps>li {display:grid;grid-template-columns:minmax(0,1fr);gap:1.4rem;align-items:start;padding:1.1rem 0 1.1rem 2.8rem}
+.steps>li.shot {grid-template-columns:minmax(0,1fr) 6.75rem}
+.steps>li::before {top:1.05rem}
+.steps>li:nth-child(4)::before {background:var(--sky)}
+.steps>li:nth-child(5)::before {background:var(--mint)}
+.steps>li:nth-child(6)::before {background:var(--lilac)}
+.steps h2 {margin:.15rem 0 .4rem;font-size:1.2rem}
+.steps p {margin:0}
+.steps .actions {margin-top:.9rem}
+.steps figure {margin:0}
+.steps figcaption {margin-top:.45rem;font-size:.8rem;color:var(--muted);text-align:center}
+.further {list-style:none;padding:0;margin:.7rem 0 0;display:flex;flex-wrap:wrap;gap:.6rem}
+.further li {padding:0;border:0;counter-increment:none}
+.further li::before {display:none}
+.further a {display:inline-flex;align-items:center;gap:.45rem;padding:.5rem .9rem;border:1px solid var(--line);border-radius:2rem;background:var(--surface);text-decoration:none;color:inherit;font-weight:600;font-size:.93rem}
+.further a:hover {background:var(--lime);color:var(--on-lime);border-color:transparent}
+@media (max-width:580px) {
+  .steps>li {padding-left:2.5rem;gap:1rem}
+  .steps>li.shot {grid-template-columns:minmax(0,1fr) 5rem}
+  .steps figcaption {font-size:.72rem}
+}
+.hero h1:is(:lang(ja),:lang(zh)) {font-size:clamp(2.3rem,4.6vw,4rem)}
+@media (max-width:760px) {.hero h1:is(:lang(ja),:lang(zh)) {font-size:clamp(2.3rem,10vw,3.4rem)}}
