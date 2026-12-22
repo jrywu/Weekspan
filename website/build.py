@@ -34,7 +34,7 @@ devices=icon('M3 4h8v16H3zM14 3h7v18h-7M6 17h2')
 layout_copy={}
 for block in Path(__file__).with_name('layouts.txt').read_text().strip().split('\n\n'):
  rows=[list(map(escape,line.split('|'))) for line in block.splitlines()]
- assert list(map(len,rows))==[3,2,6,13,4],rows[0]
+ assert list(map(len,rows))==[3,2,6,14,4],rows[0]
  layout_copy[rows[0][0]]=rows
 assert layout_copy.keys()==data.keys()
 
@@ -55,7 +55,8 @@ controls=[
  icon('M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6'),
  icon('M10 2h4l1 3 2 1 3-1 2 4-2 2v2l2 2-2 4-3-1-2 1-1 3h-4l-1-3-2-1-3 1-2-4 2-2v-2L2 9l2-4 3 1 2-1zM16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0'),
  icon('M12 3v18M3 12h18'),
- '<span class="now-key">● ─</span>',
+ '<span class="today-key" aria-hidden="true">18</span>',
+ '<span class="now-key" aria-hidden="true"><span>11:16</span></span>',
  icon('M3 11V9q0-3 3-3h14l-3-3m3 3-3 3m4 4v2q0 3-3 3H4l3 3m-3-3 3-3')+icon('M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6v6l4 2')+icon('M12 20V9m4-4a4 4 0 1 1-8 0 4 4 0 1 1 8 0M8 16a9 3 0 1 0 8 0'),
  '+2',
  icon('M12 2a10 10 0 1 0 0 20c4 0-1-6 4-6h2q4 0 4-5c0-5-5-9-10-9zM6 12h1m1-4h1m3-2h1m3 3h1')+icon('M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 11v6m0-10v.1')
@@ -76,7 +77,7 @@ def illustrated_guide(lang,image,labels):
  for model,note in zip(('iPhone','iPad'),device_notes):
   html+=f'<p><strong>{model}</strong> · {note}</p>'
  html+=f'<h2>{key}</h2><dl class="legend">'
- keys=['Calendar Views','Calendar Views','Calendar Views','Today','Month','Inbox','Search','Settings','Add event','Today','Repeat',None,'Calendar Color']
+ keys=['Calendar Views','Calendar Views','Calendar Views','Today','Month','Inbox','Search','Settings','Add event','Today','Now','Repeat',None,'Calendar Color']
  for symbol,hint,key in zip(controls,hints,keys):
   accessible=f'<span class="sr-only">{escape(labels[key])}</span>' if key and symbol else ''
   html+=f'<dt>{accessible}{symbol or escape(labels["Today"])}</dt><dd>{hint}</dd>'

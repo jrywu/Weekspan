@@ -186,7 +186,12 @@ footer span {margin-right:auto}
 .legend dt,.legend dd {border-bottom:1px solid var(--line);margin:0;padding:.85rem 0}
 .legend dt {display:flex;align-items:center;justify-content:center;gap:.3rem;font-weight:650;padding-right:1rem}
 .legend dt svg {width:1.4rem;height:1.4rem}
-.now-key {color:#e44b50}
+/* Today's date and the current time, in the red of the app's default light theme. */
+.today-key,.now-key span {display:grid;place-items:center;background:#d92125;color:white;font-weight:600;line-height:1}
+.today-key {width:1.65rem;height:1.65rem;border-radius:50%;font-size:.92rem}
+.now-key {display:flex;align-items:center}
+.now-key span {height:1.2rem;padding:0 .25rem;border-radius:1rem;font-size:.72rem;font-variant-numeric:tabular-nums}
+.now-key::after {content:"";width:.9rem;height:2px;background:#d92125}
 @media(max-width:600px) {
   .view-options label {flex:1 0 29%;justify-content:center;font-size:.84rem;padding:.45rem .35rem}
   .pair {grid-template-columns:1fr;gap:1.4rem}
