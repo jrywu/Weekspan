@@ -6,9 +6,9 @@ Run `python3 website/build.py` with Python 3.10 or newer from the project root a
 
 Each language block in content.txt has 23 lines. The first nineteen contain pipe-separated fields for language, navigation, homepage, screenshot labels, widget and support summaries, setup, view selection, work week, time grid, recurring events, calendar visibility, default calendar, color selection, restricted calendars, widgets, widget sizes and Lock Screen shapes, troubleshooting, contact and privacy headings. The final four lines cover privacy. The first pairs the EventKit introduction with the calendar and reminder disclosure, separated by a pipe.
 
-The homepage row ends with the TestFlight button label and availability note. Keep the public invitation URL in build.py. Update the availability note in all nine languages after beta approval.
+The homepage row ends with the TestFlight button label and the note for the free public beta. Keep the public invitation URL and the TestFlight App Store URL in build.py. When the app reaches the App Store, replace the button label and note in all nine languages.
 
-Getting Started is a standalone first-run walkthrough at the existing quick-start URL. The user guide covers views, settings, calendars and widgets. Keep the setup steps short and put examples and exceptions in the guide.
+Getting Started is a standalone first-run walkthrough at the existing quick-start URL. Its row holds six steps as pairs of a title and text: install the beta, allow full calendar access, choose days, choose hours, add an event and go further. build.py links the first TestFlight mention to the App Store, adds the beta button to step one and the widget, calendar and guide links to step six. The days, hours and event steps reuse presets.png, settings.png and span.png from each locale. Use the app’s localized labels for every button and menu. The user guide covers views, settings, calendars and widgets. Keep the setup steps short and put examples and exceptions in the guide.
 
 The illustrated view selector reads layouts.txt and uses the app’s localized labels. Each block contains a locale and two headings, two device notes, six view descriptions in the order used by the app, the symbol explanations in the order of the controls in build.py, and four time grid notes. Keep the sentences aligned across locales.
 

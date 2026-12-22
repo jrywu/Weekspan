@@ -6,6 +6,7 @@ from os.path import relpath
 root=Path(__file__).resolve().parent.parent/'docs'
 store_name='Weekspan – Weekly Planner'
 beta_url='https://testflight.apple.com/join/jzJQZP6R'
+testflight_url='https://apps.apple.com/app/testflight/id899247664'
 root.mkdir(exist_ok=True)
 (root/'.nojekyll').touch()
 paths=['index.html','pages/index.html','pages/quick-start.html','pages/widgets.html','support/index.html','privacy/index.html','pages/calendars.html','pages/settings.html']
@@ -13,7 +14,7 @@ lines=Path(__file__).with_name('content.txt').read_text().splitlines()
 data={}
 for i in range(0,len(lines),23):
  fields=[list(map(escape,line.split('|'))) for line in lines[i:i+23]]
- assert list(map(len,fields))==[2,7,5,3,2,3]+[2]*8+[3,6,4,2,5,2,1,1,1],i
+ assert list(map(len,fields))==[2,7,5,3,2,12]+[2]*8+[3,6,4,2,5,2,1,1,1],i
  data[fields[0][0]]=fields
 def folder(code):return root if code=='en' else root/code
 assert len(data)==9
@@ -160,7 +161,7 @@ for lang,fields in data.items():
   def image(device,view,label):
    src=link(root/'images'/lang/device/(view+'.png'))
    w,h=(1320,2868) if device=='phone' else (2064,2752)
-   loading=' loading="lazy"' if (n==1 and view!="span") or (n==7 and view!="presets") else ""
+   loading=' loading="lazy"' if (n==1 and view!="span") or (n==7 and view!="presets") or n==2 else ""
    return f'<a class="{device}" href="{src}"><img{loading} width="{w}" height="{h}" alt="Weekspan · {label}" src="{src}"></a>'
   if n==0:
    body=f'''<main><section class="hero"><div>
@@ -180,11 +181,25 @@ for lang,fields in data.items():
      content=illustrated_guide(lang,image,app_labels)+shortcut+content
    if n==7:
     content=settings_page(lang,app_labels,image,a(6),(visibility,default,color,hours))
-   if n in (2,3):
-    content='<ol>'+''.join('<li>'+p+'</li>' for p in (start if n==2 else widgets))+'</ol>'
+   if n==3:
+    content='<ol>'+''.join('<li>'+p+'</li>' for p in widgets)+'</ol>'
    if n==2:
-    content='<div class="setup">'+content+image("phone","span","iPhone · "+views[0])+'</div>'
-    content+=f'<div class="actions"><a class="pill" href="{url(1)}">{titles[1]} {arrow}</a></div>'
+    # Six first-run steps as title and text pairs. Screenshots reuse the per-locale captures.
+    shots={2:('presets',app_labels['Days in Week View']),3:('settings',app_labels['Settings']),4:('span',app_labels['Week'])}
+    content='<ol class="steps">'
+    for i in range(6):
+     title,text=start[2*i:2*i+2]
+     if i==0:text=text.replace('TestFlight',f'<a href="{testflight_url}">TestFlight</a>',1)
+     extra=''
+     if i==0:extra=f'<div class="actions"><a class="pill" href="{beta_url}">{hero[3]} {arrow}</a></div>'
+     if i==5:extra='<ul class="further">'+''.join(f'<li><a href="{url(k)}">{symbols[k]}{titles[k]}</a></li>' for k in (3,6,1))+'</ul>'
+     shot=''
+     if i in shots:
+      mode,label=shots[i]
+      shot=f'<figure>{image("phone",mode,"iPhone · "+label)}<figcaption>{label}</figcaption></figure>'
+     cls=' class="shot"' if shot else ''
+     content+=f'<li{cls}><div><h2>{title}</h2><p>{text}</p>{extra}</div>{shot}</li>'
+    content+='</ol>'
    if n==3:
     strings=root.parent/'src'/'WeekspanWidgets'/f'{lang}.lproj'/'Localizable.strings'
     labels=dict(re.findall(r'^"([^"]+)" = "([^"]+)";',strings.read_text(),re.M))
