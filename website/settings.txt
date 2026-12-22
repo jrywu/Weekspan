@@ -2,10 +2,10 @@ en|Tap the gear, then tap the number or Custom beside Days in Week View. A check
 Choose the current layout. Weekspan remembers the last view you use.|Follow System uses the device language. Choose another language to change Weekspan independently.|Choose a city and °C or °F. Turning weather off clears the saved city and forecast.|Automatic follows light and dark mode. Select a theme to keep its colors when the system changes.|Show a countdown to your next event. If the switch is disabled, allow Live Activities for Weekspan in device Settings. This does not schedule an alert.|Check the app name and version here before contacting support.
 
 zh-Hant|點齒輪，再點「週檢視天數」旁的數字或「自訂」。勾號表示目前選項。選擇預設組合後會立即套用。|例如週二至週六上班，先選「週一至週五」，再選「自訂」。開啟週六、關閉週一，點「完成」。可選不連續的日期，但至少要選五天才能點「完成」。|關閉設定並切換到「週」查看各欄。日檢視和「3 天」不受影響。隱藏某個星期幾不會刪除當天的行程。
-選擇目前的檢視方式。Weekspan 會記住最後使用的檢視。|跟隨系統會使用裝置語言，也可以單獨指定 Weekspan 的語言。|選擇城市和 °C 或 °F。關閉天氣會清除已儲存的城市和預報。|自動會跟隨系統的淺色與深色模式。指定主題即可固定配色。|顯示下一個行程的倒數。若無法開啟，請在裝置設定中允許 Weekspan 使用即時動態。此功能不會設定提示。|聯絡支援前可在這裡查看 App 名稱和版本。
+選擇目前的檢視方式。Weekspan 會記住最後使用的檢視。|跟隨系統會使用裝置語言，也可以單獨指定 Weekspan 的語言。|選擇城市和 °C 或 °F。關閉天氣會清除已儲存的城市和預報。|自動會跟隨系統的淺色與深色模式。指定主題即可固定配色。|顯示下一個行程的倒數。若無法開啟，請在裝置設定中允許 Weekspan 使用即時動態。此功能不會設定提示。|聯絡我們前可在這裡查看 App 名稱和版本。
 
 zh-Hans|轻点齿轮，再轻点“周视图天数”旁的数字或“自定义”。对勾表示当前选项。选择预设组合后会立即应用。|例如周二至周六上班，先选“周一至周五”，再选“自定义”。打开周六，关闭周一，轻点“完成”。日期可以不连续，但至少要选五天才能轻点“完成”。|关闭设置并切换到“周”查看各列。日视图和“3 天”不受影响。隐藏某个星期几不会删除当天的日程。
-选择当前视图。Weekspan 会记住上次使用的视图。|跟随系统会使用设备语言，也可单独设置 Weekspan 的语言。|选择城市和 °C 或 °F。关闭天气会清除已保存的城市和预报。|自动跟随系统浅色和深色模式。指定主题可固定配色。|显示下个日程的倒计时。若无法打开，请在设备设置中允许 Weekspan 使用实时活动。此功能不会设置提醒。|联系支持前可在此查看 App 名称和版本。
+选择当前视图。Weekspan 会记住上次使用的视图。|跟随系统会使用设备语言，也可单独设置 Weekspan 的语言。|选择城市和 °C 或 °F。关闭天气会清除已保存的城市和预报。|自动跟随系统浅色和深色模式。指定主题可固定配色。|显示下个日程的倒计时。若无法打开，请在设备设置中允许 Weekspan 使用实时活动。此功能不会设置提醒。|联系我们前可在此查看 App 名称和版本。
 
 ja|歯車をタップし、「週表示の日数」の数字または「カスタム」をタップします。チェックが現在の選択です。プリセットはすぐに反映されます。|火〜土にするには、まず月〜金を選び、次に「カスタム」を開きます。土曜日をオン、月曜日をオフにして「完了」をタップします。飛び飛びの曜日も選べますが、完了には5日以上が必要です。|設定を閉じて週表示で確認します。日表示と3日表示には影響しません。曜日を隠しても予定は残ります。
 現在の表示を選びます。最後に使った表示が保存されます。|端末の言語に合わせるか、Weekspan だけ別の言語を選びます。|都市と °C または °F を選びます。オフにすると保存した都市と予報が消去されます。|自動ではシステムのライト・ダークに従います。テーマを指定すると配色を固定できます。|次の予定までの時間を表示します。使えない場合は端末の設定で Weekspan のライブアクティビティを許可します。通知は設定されません。|お問い合わせの前にアプリ名とバージョンを確認できます。

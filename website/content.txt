@@ -22,7 +22,7 @@ Widgets cache titles, times, colors and identifiers locally. Spotlight and Live 
 Weather is off by default. No GPS is needed. Open-Meteo receives city queries, language and sometimes a city ID. MET Norway receives city coordinates rounded to two decimals. Both see your IP address and may keep logs. Calendar data stays separate.
 Turn weather off to clear the city and forecast. Change permissions in device settings. Deleting the app removes its local preferences. Calendar events remain with your provider. Email support receives what you send, so please omit private information.
 zh-Hant|繁體中文
-首頁|使用手冊|快速上手|桌面小工具|支援|隱私權政策|行事曆與顏色
+首頁|使用手冊|快速上手|桌面小工具|常見問題|隱私權政策|行事曆與顏色
 只看上班的日子，|只留需要的時段。|一週任選五到七天，就算是週二到週六也行，再設定你在意的時段。Weekspan 在 iPhone 和 iPad 上顯示 Apple「行事曆」裡的現有行程。免費、無廣告，不需帳號。|在 TestFlight 免費加入測試版|iPhone 與 iPad 適用的免費公開測試版。請先安裝 Apple 的 TestFlight App。
 週|3 天|月
 在主畫面查看會議和全天行程。|找回消失的行程，或寫信給我們。
@@ -45,10 +45,10 @@ Weekspan 讓你查看 iPhone 或 iPad 上現有的行事曆。行程的讀取與
 天氣預設關閉，不需要 GPS。Open-Meteo 會收到城市查詢文字、語言，有時也會收到城市識別碼。MET Norway 會收到經緯度四捨五入至小數點後兩位的城市座標。兩者都能看到 IP 位址且可能保留紀錄，不會收到行事曆內容。
 關閉天氣可清除城市和預報。可在裝置設定中變更權限。刪除 App 可移除本機偏好設定，不會刪除帳號中的行程。客服會收到來信內容，請勿附上私人資料。
 zh-Hans|简体中文
-首页|使用手册|快速入门|小组件|支持|隐私政策|日历和颜色
+首页|使用手册|快速入门|小组件|常见问题|隐私政策|日历和颜色
 只看上班的日子，|只留需要的时段。|一周任选五到七天，即使是周二到周六也可以，再设定你关心的时段。Weekspan 在 iPhone 和 iPad 上显示 Apple 日历中的现有日程。免费、无广告，无需账号。|在 TestFlight 免费加入测试版|适用于 iPhone 和 iPad 的免费公开测试版。请先安装 Apple 的 TestFlight App。
 周|3 天|月
-在主屏幕上查看会议和全天日程。|查找缺失的日程或联系支持团队。
+在主屏幕上查看会议和全天日程。|查找缺失的日程或联系我们。
 安装测试版|先从 App Store 安装 TestFlight，再在 iPhone 或 iPad 上打开测试版链接并安装 Weekspan。|允许完全访问日历|Weekspan 请求权限时，轻点“继续”并允许完全访问，这样才能显示和编辑你的日程。设备上已有的日历（如 iCloud、Google 或 Exchange）会自动显示。如果之前拒绝了，请轻点“开启设置”，或前往“设置”→“隐私与安全性”→“日历”→ Weekspan，选择“完全访问”。|选择要看的日子|轻点齿轮图标打开“设置”，再轻点“周视图天数”。选择“周一至周五”、“周一至周六”或“每天”；也可以轻点“自定义”，挑选五到七天（例如周二到周六），然后轻点“完成”。|选择时段|在“设置”的“时间格线”中，设定“每日开始时间”和“每日结束时间”。时间表会以这个范围打开，滚动或双指缩放即可查看其他时段。|添加第一个日程|轻点 ＋，输入标题，设置“开始”和“结束”，确认“日历”后轻点 ✓ 保存。|更多功能|添加主屏幕小组件、管理日历和颜色，或在使用手册中了解每种视图。
 选择视图|打开视图菜单或使用 iPad 边栏。日程重叠时，日视图能留出更多空间。用“3 天”比较相邻日期，用周视图安排一周，或用议程列表浏览日程。年视图方便查找月份。轻点月视图快捷按钮后，再点一次即可返回之前的视图。
 设置工作周|在“设置”中打开“周视图天数”，选择周一至周五、周一至周六或每天。如果周二至周六上班，选择“自定义”，选中这五天，再轻点“完成”。周视图需要选择五至七天。只想看三天时，请切换到“3 天”。
@@ -61,7 +61,7 @@ zh-Hans|简体中文
 先打开 Weekspan。长按主屏幕，轻点编辑和添加小组件，搜索 Weekspan 并选择尺寸。|中号和大号议程小组件每天最多显示两行全天日程。轻点标题查看详情，轻点 +N 查看当天的日程。|如不希望锁定屏幕显示标题，请移除日程小组件并关闭下个日程倒计时。
 图中为大型，iPad 另有特大型|图中为中型，另有大型|仅提供小型|锁定屏幕小组件|矩形|圆形
 日程不见了？|在设置 → 隐私与安全性 → 日历中确认完全访问权限。检查 Weekspan 的显示设置和 Apple 日历的同步状态，然后重新打开 Weekspan。小组件更新可能稍有延迟。|为什么过去的日期没有天气？|过去的日期仅显示之前为该城市保存的预报。
-联系支持团队|请提供设备型号、系统和应用版本，用虚构日程描述操作步骤。请勿发送真实日程、日历导出文件、邀请链接或账号信息。
+联系我们|请提供设备型号、系统和应用版本，用虚构日程描述操作步骤。请勿发送真实日程、日历导出文件、邀请链接或账号信息。
 日历与提醒事项|本地数据|可选天气服务|你的选择|隐私问题
 Weekspan 让你查看 iPhone 或 iPad 上已有的日历。日程的读取和更改都通过 Apple 的系统日历框架 EventKit 完成。|不会将日历内容发送到 Weekspan 服务器或天气服务。服务提供商可能同步更改并通知参与者。保存提醒事项时会单独请求权限并写入默认列表，你可以拒绝。无广告，不跟踪用户。
 小组件会在本地缓存标题、时间、颜色和标识符。聚焦搜索和实时活动可能显示标题和时间，包括在锁定屏幕上。系统负责日程通知。撤销权限后重新打开应用会清除小组件缓存，并请求系统移除搜索结果和实时活动。系统更新可能需要一些时间。
