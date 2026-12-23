@@ -56,10 +56,12 @@ small {font-size:.87rem;font-weight:600;color:var(--muted)}
 .tag {flex-wrap:wrap;gap:.4rem 1rem}
 .tag strong {color:var(--ink)}
 .tag span {display:inline-flex;align-items:center;gap:.45rem}
-.actions {flex-wrap:wrap;gap:.85rem}
-#beta-note {display:block;margin-top:.85rem;color:var(--muted);font-weight:400;line-height:1.5}
+.actions {flex-wrap:wrap;gap:1rem}
+/* Apple asks for at least 40px of height and clear space of a quarter of the height on every side. */
+.badge,.badge img {display:block}
+.badge img {height:50px;width:auto}
+.actions .pill {min-height:50px}
 .pill {padding:.8rem 1.35rem;line-height:1.4}
-.pill:first-child {color:var(--paper);background:var(--ink);border-color:var(--ink)}
 .pill:hover {background:var(--lime);color:var(--on-lime);border-color:transparent}
 .devices {position:relative;padding:1% 7% 6% 20%;isolation:isolate}
 .devices::before {
@@ -229,7 +231,7 @@ article .week-heading {margin-top:.75rem}
 .steps>li:nth-child(6)::before {background:var(--lilac)}
 .steps h2 {margin:.15rem 0 .4rem;font-size:1.2rem}
 .steps p {margin:0}
-.steps .actions {margin-top:.9rem}
+.steps .actions {margin-top:1rem}
 .steps figure {margin:0}
 .steps figcaption {margin-top:.45rem;font-size:.8rem;color:var(--muted);text-align:center}
 .further {list-style:none;padding:0;margin:.7rem 0 0;display:flex;flex-wrap:wrap;gap:.6rem}
