@@ -3,10 +3,13 @@ import re
 from html import escape
 from urllib.parse import quote
 from os.path import relpath
+import sys
+# The public App Store page, in the form https://apps.apple.com/app/id<number>.
+APP_STORE_URL='https://apps.apple.com/app/id6850118020'
+if not re.fullmatch(r'https://apps\.apple\.com/app/id[0-9]+',APP_STORE_URL):
+ sys.exit(f'APP_STORE_URL in website/build.py must look like https://apps.apple.com/app/id<number>, not {APP_STORE_URL!r}. Nothing was built.')
 root=Path(__file__).resolve().parent.parent/'docs'
 store_name='Weekspan – Weekly Planner'
-beta_url='https://testflight.apple.com/join/jzJQZP6R'
-testflight_url='https://apps.apple.com/app/testflight/id899247664'
 root.mkdir(exist_ok=True)
 (root/'.nojekyll').touch()
 paths=['index.html','pages/index.html','pages/quick-start.html','pages/widgets.html','support/index.html','privacy/index.html','pages/calendars.html','pages/settings.html']
@@ -14,7 +17,7 @@ lines=Path(__file__).with_name('content.txt').read_text().splitlines()
 data={}
 for i in range(0,len(lines),23):
  fields=[list(map(escape,line.split('|'))) for line in lines[i:i+23]]
- assert list(map(len,fields))==[2,7,5,3,2,12]+[2]*8+[3,6,4,2,4,2,1,1,1],i
+ assert list(map(len,fields))==[2,7,4,3,2,12]+[2]*8+[3,6,4,2,4,2,1,1,1],i
  data[fields[0][0]]=fields
 def folder(code):return root if code=='en' else root/code
 assert len(data)==9
@@ -137,6 +140,7 @@ for lang,fields in data.items():
  app_labels={key:escape(value) for key,value in re.findall(r'^"([^"]+)" = "([^"]+)";',app_strings.read_text(),re.M)}
  titles=titles+[app_labels['Settings']]
  base=folder(lang)
+ badge_width,badge_height=(round(float(v)) for v in re.search(r'width="([\d.]+)" height="([\d.]+)"',(root/'badges'/f'{lang}.svg').read_text()).groups())
  for n,path in enumerate(paths):
   file=base/path
   file.parent.mkdir(exist_ok=True,parents=True)
@@ -144,6 +148,7 @@ for lang,fields in data.items():
   def url(i):return link(base/paths[i])
   def a(i,with_icon=False):return f'<a href="{url(i)}"'+(' aria-current="page"' if i==n else '')+'>'+(symbols[i] if with_icon else '')+titles[i]+'</a>'
   def mail(topic):return f'<a href="mailto:limeimetw@gmail.com?subject={quote("[Weekspan] "+topic+" ("+lang+")")}">limeimetw@gmail.com</a>'
+  badge=f'<a class="badge" href="{APP_STORE_URL}"><img width="{badge_width}" height="{badge_height}" alt="{hero[3]}" src="{link(root/"badges"/(lang+".svg"))}"></a>'
   menu='\n'.join(f'<a lang="{k}" hreflang="{k}" href="{link(folder(k)/path)}"'+(' aria-current="page"' if k==lang else '')+'>'+v[0][1]+'</a>' for k,v in data.items())
   nav=a(2)+a(1)+a(4)+a(5)
   top=f'''<!doctype html>
@@ -169,8 +174,7 @@ for lang,fields in data.items():
 <small class="tag"><strong>{store_name}</strong><span>{devices}iPhone &amp; iPad · iOS 18+</span></small>
 <h1>{hero[0]}<br><mark>{hero[1]}</mark></h1>
 <p>{hero[2]}</p>
-<div class="actions"><a class="pill" href="{beta_url}" aria-describedby="beta-note">{hero[3]} {arrow}</a><a class="pill" href="{url(2)}">{titles[2]}</a></div>
-<small id="beta-note">{hero[4]}</small></div>
+<div class="actions">{badge}<a class="pill" href="{url(2)}">{titles[2]}</a></div></div>
 <div class="devices">{image('tablet','span','iPad · '+views[0])}{image('phone','span','iPhone · '+views[0])}</div>
 </section>{cards}</main>'''
   else:
@@ -190,9 +194,8 @@ for lang,fields in data.items():
     content='<ol class="steps">'
     for i in range(6):
      title,text=start[2*i:2*i+2]
-     if i==0:text=text.replace('TestFlight',f'<a href="{testflight_url}">TestFlight</a>',1)
      extra=''
-     if i==0:extra=f'<div class="actions"><a class="pill" href="{beta_url}">{hero[3]} {arrow}</a></div>'
+     if i==0:extra=f'<div class="actions">{badge}</div>'
      if i==5:extra='<ul class="further">'+''.join(f'<li><a href="{url(k)}">{symbols[k]}{titles[k]}</a></li>' for k in (3,6,1))+'</ul>'
      shot=''
      if i in shots:
