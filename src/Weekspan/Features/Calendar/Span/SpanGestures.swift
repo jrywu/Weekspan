@@ -42,8 +42,9 @@ private struct RangePan: UIGestureRecognizerRepresentable {
                 translationY: delta.y,
                 startX: pan.location(in: pan.view).x - delta.x
             ))
-        case .cancelled, .failed:
-            update(0, RangeNavigationAction.none)
+        case .cancelled:
+            // Keep the last position so the page slides back instead of jumping.
+            update(delta.x, RangeNavigationAction.none)
         default: break
         }
     }
@@ -52,8 +53,17 @@ private struct RangePan: UIGestureRecognizerRepresentable {
 // Render the adjacent dates inside the same vertical scroll view as the current page.
 struct RangeSlide {
     var offset: CGFloat = 0
-    var direction: Int = 0
-    var neighbor: WeekViewState?
+    let direction: Int
+    let neighbor: WeekViewState?
+    // Fixed for the whole swipe, so no date math repeats on every frame.
+    let layout: RangeSlideLayout
+
+    init(direction: Int = 0, neighbor: WeekViewState? = nil) {
+        self.direction = direction
+        self.neighbor = neighbor
+        layout = RangeSlideLayout(pageDays: neighbor?.visibleDayStarts.count ?? 1,
+                                  hiddenDays: neighbor?.hiddenDays?.visibleDayStarts.count ?? 0)
+    }
 }
 
 private struct PageTranslation: GeometryEffect {
@@ -65,16 +75,24 @@ private struct PageTranslation: GeometryEffect {
 }
 
 extension View {
+    /// Draw the hidden days and the adjacent page beside the current one, then move them together.
     func sliding<Preview: View>(_ slide: RangeSlide, @ViewBuilder preview: @escaping (WeekViewState) -> Preview) -> some View {
         overlay(alignment: .topLeading) {
             if let page = slide.neighbor {
                 GeometryReader { geometry in
+                    let width = geometry.size.width
+                    let layout = slide.layout
+                    if let hidden = page.hiddenDays {
+                        preview(hidden)
+                            .frame(width: width * layout.gap, height: geometry.size.height, alignment: .top)
+                            .offset(x: slide.direction > 0 ? width : -width * layout.gap)
+                    }
                     preview(page)
-                        .frame(width: geometry.size.width, height: geometry.size.height, alignment: .top)
-                        .offset(x: geometry.size.width * CGFloat(slide.direction))
-                        .allowsHitTesting(false)
-                        .accessibilityHidden(true)
+                        .frame(width: width, height: geometry.size.height, alignment: .top)
+                        .offset(x: width * layout.travel * CGFloat(slide.direction))
                 }
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
             }
         }
         .modifier(PageTranslation(animatableData: slide.offset))
@@ -90,6 +108,12 @@ struct RangePager<Content: View>: View {
     @State private var slide = RangeSlide()
     @State private var width: CGFloat = 1
     @State private var settling = false
+    // Loaded ahead of the swipe, so hidden days arrive with their events.
+    @State private var pages: [Int: WeekViewState] = [:]
+    // A swipe can start before the previous one has settled.
+    @State private var dragOrigin: CGFloat = 0
+    @State private var queued: RangeNavigationAction?
+    @State private var pagedAnchor: Date?
 
     var body: some View {
         content(slide)
@@ -104,37 +128,85 @@ struct RangePager<Content: View>: View {
                 }
             }
             .task(id: slide.neighbor?.weekAnchor) {
-                if let page = slide.neighbor { await page.loadEvents(using: eventStore) }
+                if let page = slide.neighbor, page.loadRevision == 0 { await page.loadPage(using: eventStore) }
             }
-            .onChange(of: state.weekAnchor) { reset() }
+            .task(id: state.loadRevision) { await loadAdjacentPages() }
+            .onChange(of: state.weekAnchor) { _, anchor in
+                // Today and links interrupt a swipe. The pager's own change has already settled.
+                if anchor != pagedAnchor { reset() }
+                pagedAnchor = nil
+            }
             .onChange(of: state.viewMode) { reset() }
+            .onChange(of: settling) { _, active in
+                guard !active, let action = queued else { return }
+                queued = nil
+                settle(action)
+            }
     }
 
     private func reset() {
-        slide = RangeSlide()
+        // An empty animation replaces one still in flight, which would otherwise shift the new page.
+        withAnimation(.linear(duration: 0)) { slide = RangeSlide() }
         settling = false
+        queued = nil
+        dragOrigin = 0
+    }
+
+    private func loadAdjacentPages() async {
+        guard state.loadRevision > 0 else { return }
+        for direction in [1, -1] {
+            let page = state.adjacentPage(direction)
+            await page.loadPage(using: eventStore)
+            guard !Task.isCancelled else { return }
+            pages[direction] = page
+        }
+    }
+
+    private func show(_ direction: Int) {
+        var page = state.adjacentPage(direction)
+        if let loaded = pages[direction], loaded.visibleDayStarts == page.visibleDayStarts,
+           loaded.weekAnchor == page.weekAnchor, loaded.hiddenCalendarIDs == page.hiddenCalendarIDs {
+            page = loaded
+            page.compactMode = state.compactMode
+            page.hiddenDays?.compactMode = state.compactMode
+        }
+        slide = RangeSlide(direction: direction, neighbor: page)
     }
 
     private func move(_ distance: CGFloat, _ action: RangeNavigationAction?) {
-        guard !settling else { return }
-        guard state.pendingDrag == nil else { reset(); return }
-        let direction = distance < 0 ? 1 : -1
-        if distance != 0, slide.direction != direction {
-            slide.direction = direction
-            slide.neighbor = state.adjacentPage(direction)
+        if settling {
+            // Continue from here once the page is in place, or repeat a finished flick.
+            dragOrigin = action == nil ? distance : 0
+            if let action { queued = action }
+            return
         }
+        guard state.pendingDrag == nil else { reset(); return }
+        let distance = distance - dragOrigin
+        let direction = distance < 0 ? 1 : -1
+        if distance != 0, slide.direction != direction { show(direction) }
         // The hour gutter stays pinned, so only the date columns travel.
         let pageWidth = state.viewMode.columnCount.map { CGFloat($0) * state.dayColumnWidth } ?? width
-        if !reduceMotion { slide.offset = min(1, max(-1, distance / max(1, pageWidth))) }
-        guard let action, let page = slide.neighbor else { return }
+        if !reduceMotion { slide.offset = slide.layout.offset(distance: distance, pageWidth: pageWidth) }
+        guard let action else { return }
+        dragOrigin = 0
+        settle(action)
+    }
+
+    private func settle(_ action: RangeNavigationAction) {
+        if slide.neighbor == nil, action != .none { show(action == .next ? 1 : -1) }
+        guard let page = slide.neighbor else { return }
         let commit = action == (slide.direction == 1 ? .next : .previous)
         settling = true
         withAnimation(reduceMotion ? nil : .smooth(duration: 0.24), completionCriteria: .removed) {
-            slide.offset = commit && !reduceMotion ? -CGFloat(slide.direction) : 0
+            slide.offset = commit && !reduceMotion ? -CGFloat(slide.direction) * slide.layout.travel : 0
         } completion: {
             guard slide.neighbor === page else { return }
-            if commit { state.showPage(page) }
-            reset()
+            if commit {
+                pagedAnchor = page.weekAnchor
+                state.showPage(page)
+            }
+            slide = RangeSlide()
+            settling = false
         }
     }
 }

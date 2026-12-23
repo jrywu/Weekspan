@@ -35,6 +35,11 @@ final class WeekViewState {
     private(set) var allDayEvents: [CalendarEvent] = []
     private(set) var isLoading: Bool = false
     @ObservationIgnored private var loadID = 0
+    // Changes after every completed load, so adjacent pages can be refreshed.
+    private(set) var loadRevision = 0
+    // On an adjacent page, the days skipped between it and the current one.
+    private(set) var hiddenDays: WeekViewState?
+    private var fixedDays: [Date]?
     private(set) var writeFailure: PresentationFailure?
     private(set) var failedDraft: CalendarEvent?
     private(set) var failedDraftSpan: EventSpan = .thisEventOnly
@@ -106,6 +111,7 @@ final class WeekViewState {
     }
 
     var visibleDayStarts: [Date] {
+        if let fixedDays { return fixedDays }
         switch viewMode {
         case .day:
             return [calendar.startOfDay(for: weekAnchor)]
@@ -209,6 +215,7 @@ final class WeekViewState {
                     + bucket.events.sorted { $0.start < $1.start }
             }
         }
+        loadRevision += 1
     }
 
     func goNext() {
@@ -242,13 +249,36 @@ final class WeekViewState {
     }
 
     func adjacentPage(_ direction: Int) -> WeekViewState {
-        let page = WeekViewState(weekAnchor: adjacentAnchor(direction), calendar: calendar,
+        let page = emptyPage()
+        page.weekAnchor = adjacentAnchor(direction)
+        page.clearBuckets()
+        let days = calendar.hiddenDayStarts(between: visibleDayStarts, and: page.visibleDayStarts)
+        if !days.isEmpty {
+            let hidden = emptyPage()
+            hidden.fixedDays = days
+            hidden.clearBuckets()
+            page.hiddenDays = hidden
+        }
+        return page
+    }
+
+    /// Load an adjacent page and the hidden days that slide past before it.
+    func loadPage(using client: any EventStoreClient) async {
+        await hiddenDays?.loadEvents(using: client)
+        await loadEvents(using: client)
+    }
+
+    private func emptyPage() -> WeekViewState {
+        let page = WeekViewState(weekAnchor: weekAnchor, calendar: calendar,
                                  workWeekConfig: workWeekConfig, spanLength: spanLength,
                                  hiddenCalendarIDs: hiddenCalendarIDs, compactMode: compactMode,
                                  hourHeight: hourHeight)
         page.viewMode = viewMode
-        page.dayBuckets = page.visibleDayStarts.map { DayBucket(dayStart: $0, events: []) }
         return page
+    }
+
+    private func clearBuckets() {
+        dayBuckets = visibleDayStarts.map { DayBucket(dayStart: $0, events: []) }
     }
 
     func showPage(_ page: WeekViewState) {

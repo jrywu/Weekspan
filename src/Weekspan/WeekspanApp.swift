@@ -109,6 +109,7 @@ private struct UITestCalendar: View {
                     attendees: [me, organizer], organiser: organizer, userParticipationStatus: status)
             }
         }
+        if arguments.contains("-EveryDay") { return everyDay(around: now) }
         if arguments.contains("-BusyWeek") {
             let days = Calendar.current.spanDayStarts(containing: now, length: 5, workdayWeekdays: [2,3,4,5,6])
             let base = 9 * 60
@@ -185,6 +186,40 @@ private struct UITestCalendar: View {
         )]
     }
 
+    // Three weeks where every date names its own events, plus one that spans each weekend.
+    private func everyDay(around now: Date) -> [CalendarEvent] {
+        let calendar = Calendar.current
+        let week = calendar.dateInterval(of: .weekOfYear, for: now)?.start ?? now
+        return (-14..<21).flatMap { offset -> [CalendarEvent] in
+            guard let day = calendar.date(byAdding: .day, value: offset, to: week),
+                  let start = calendar.date(byAdding: .hour, value: 10, to: day),
+                  let end = calendar.date(byAdding: .day, value: 1, to: day) else { return [] }
+            let name = day.formatted(.dateTime.weekday(.abbreviated).day())
+            let weekend = calendar.isDateInWeekend(day)
+            func event(_ kind: String, _ start: Date, _ end: Date, allDay: Bool = false) -> CalendarEvent {
+                CalendarEvent(id: "\(kind) \(offset)", title: "\(kind) \(name)", start: start, end: end,
+                              isAllDay: allDay, calendarID: "test",
+                              calendarColor: weekend ? ColorRGBA(red: 0.85, green: 0.43, blue: 0.21)
+                                : ColorRGBA(red: 0.09, green: 0.51, blue: 0.83))
+            }
+            var events = [event("Task", start, start.addingTimeInterval(7200))]
+            if weekend { events.append(event("Free", day, end, allDay: true)) }
+            if calendar.component(.weekday, from: day) == 6,
+               let tripEnd = calendar.date(byAdding: .day, value: 4, to: day) {
+                events.append(event("Trip", day, tripEnd, allDay: true))
+            }
+            return events
+        }
+    }
+
+    // "-Weekdays 34567" shows Tuesday to Saturday. The default is Monday to Friday.
+    private func weekdays(in arguments: [String]) -> Set<Int> {
+        guard let index = arguments.firstIndex(of: "-Weekdays"), arguments.indices.contains(index + 1) else {
+            return WorkWeekConfig.monFri.workdayWeekdays
+        }
+        return Set(arguments[index + 1].compactMap(\.wholeNumberValue))
+    }
+
     var body: some View {
         if let openedURL {
             Text(openedURL.absoluteString)
@@ -208,10 +243,12 @@ private struct UITestCalendar: View {
                 if !args.contains("-KeepLunar") {
                     preferences.showLunarDates = args.contains("-ShowLunar")
                 }
-                preferences.lastViewMode = args.contains("-BusyWeek") ? "span" : "day"
+                preferences.lastViewMode = args.contains("-BusyWeek") || args.contains("-EveryDay") ? "span" : "day"
                 preferences.hourHeight = 80
                 preferences.visibleHours = 8...18
-                preferences.spanLength = args.contains("-SevenDays") ? 7 : 5
+                let weekdays = weekdays(in: args)
+                preferences.workdayWeekdays = weekdays
+                preferences.spanLength = args.contains("-SevenDays") ? 7 : weekdays.count
                 preferences.colorSchemeName = ProcessInfo.processInfo.arguments.contains("-Dusk") ? "dusk" : nil
                 preferences.onboardingCompleted = true
                 var calendars = [
