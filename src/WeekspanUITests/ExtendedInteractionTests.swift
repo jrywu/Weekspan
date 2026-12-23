@@ -495,6 +495,49 @@ final class ExtendedInteractionTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["星球 workshop"].waitForExistence(timeout: 5))
     }
 
+    func testSwipeAcrossHiddenDays() {
+        for (weekdays, shown) in [("23456", [1, 2, 3, 4, 5]), ("234567", [1, 2, 3, 4, 5, 6]), ("34567", [2, 3, 4, 5, 6])] {
+            launch("-EveryDay", "-Weekdays", weekdays)
+            let grid = app.scrollViews.firstMatch
+            checkWeek(0, shows: shown)
+            // Too short and slow to turn the page, so the hidden days leave again.
+            let start = grid.coordinate(withNormalizedOffset: CGVector(dx: 0.6, dy: 0.5))
+            start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: -28, dy: 0)),
+                        withVelocity: 20, thenHoldForDuration: 0.3)
+            checkWeek(0, shows: shown)
+            grid.swipeLeft(velocity: .fast)
+            checkWeek(1, shows: shown)
+            let right = grid.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5))
+            let left = grid.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.5))
+            left.press(forDuration: 0.05, thenDragTo: right, withVelocity: .slow, thenHoldForDuration: 0.5)
+            checkWeek(0, shows: shown)
+            grid.swipeRight()
+            checkWeek(-1, shows: shown)
+            capture("73 Settled week \(weekdays)")
+            tap(app.buttons["Today"])
+            checkWeek(0, shows: shown)
+        }
+    }
+
+    /// Days are offsets from Sunday of the week `week` weeks from now.
+    private func checkWeek(_ week: Int, shows shown: [Int], line: UInt = #line) {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.locale = Locale(identifier: "en_US")
+        calendar.firstWeekday = 1
+        let sunday = calendar.dateInterval(of: .weekOfYear, for: .now)!.start
+        let style = Date.FormatStyle(date: .complete, time: .omitted).locale(Locale(identifier: "en_US"))
+        // Wait for the chosen days first. The hidden ones may still be sliding away.
+        for offset in shown + (0..<7).filter({ !shown.contains($0) }) {
+            let day = calendar.date(byAdding: .day, value: week * 7 + offset, to: sunday)!
+            let header = app.descendants(matching: .any)[day.formatted(style)].firstMatch
+            if shown.contains(offset) {
+                XCTAssertTrue(header.waitForExistence(timeout: 5), "Missing \(day)", line: line)
+            } else {
+                XCTAssertTrue(header.waitForNonExistence(timeout: 5), "Unexpected \(day)", line: line)
+            }
+        }
+    }
+
     func testMultiDayRetainsScrollThroughMonth() {
         launch("-BusyWeek", "-SevenDays", "-AllDayOverflow", "-ShowLunar")
         let grid = app.scrollViews.firstMatch

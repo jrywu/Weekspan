@@ -40,6 +40,21 @@ extension Calendar {
         return weekDays.filter { selected.contains(component(.weekday, from: $0)) }
     }
 
+    /// Every day after the earlier page and before the later one, in calendar
+    /// order. A day hidden between two shown days of the same page is not part of it.
+    public func hiddenDayStarts(between page: [Date], and other: [Date]) -> [Date] {
+        guard let start = page.first, let otherStart = other.first else { return [] }
+        let (earlier, later) = start < otherStart ? (page, other) : (other, page)
+        guard let last = earlier.last, let end = later.first else { return [] }
+        var days: [Date] = []
+        var next = date(byAdding: .day, value: 1, to: last).map(startOfDay(for:))
+        while let day = next, day < end {
+            days.append(day)
+            next = date(byAdding: .day, value: 1, to: day).map(startOfDay(for:))
+        }
+        return days
+    }
+
     /// Day-start dates for each workday in the week containing `date`.
     ///
     /// Returned in calendar order (Sunday = 1 through Saturday = 7), filtered

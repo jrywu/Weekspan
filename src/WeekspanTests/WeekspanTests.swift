@@ -443,6 +443,143 @@ final class WeekspanTests: XCTestCase {
         XCTAssertEqual(state.selectedEvent?.id, event.id)
     }
 
+    // 2026-03-04 is a Wednesday. Every day has one timed event, weekends an all-day one.
+    @MainActor
+    private func weekFixture(weekdays: Set<Int>) async throws -> (WeekViewState, MockEventStoreClient) {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .current
+        calendar.locale = Locale(identifier: "en_US")
+        calendar.firstWeekday = 1
+        let anchor = try XCTUnwrap(calendar.date(from: DateComponents(year: 2026, month: 3, day: 4)))
+        let events = (-14...14).flatMap { offset -> [CalendarEvent] in
+            let day = calendar.date(byAdding: .day, value: offset, to: anchor)!
+            let name = String(calendar.component(.day, from: day))
+            let start = calendar.date(byAdding: .hour, value: 10, to: day)!
+            var events = [CalendarEvent(id: "t\(offset)", title: name, start: start, end: start.addingTimeInterval(7200),
+                                        calendarID: "calendar")]
+            if calendar.isDateInWeekend(day) {
+                events.append(CalendarEvent(id: "a\(offset)", title: name, start: day,
+                                            end: calendar.date(byAdding: .day, value: 1, to: day)!,
+                                            isAllDay: true, calendarID: "calendar"))
+            }
+            return events
+        }
+        let store = MockEventStoreClient()
+        await store.seed(calendars: [source], events: events)
+        let state = WeekViewState(weekAnchor: anchor, calendar: calendar,
+                                  workWeekConfig: WorkWeekConfig(workdayWeekdays: weekdays), spanLength: weekdays.count)
+        state.viewMode = .span(length: weekdays.count)
+        await state.loadEvents(using: store)
+        return (state, store)
+    }
+
+    @MainActor
+    func testAdjacentPageLoadsTheHiddenDaysBeforeIt() async throws {
+        // (chosen weekdays, hidden dates after the week, hidden dates before it)
+        let cases: [(Set<Int>, [Int], [Int])] = [
+            ([2, 3, 4, 5, 6], [7, 8], [28, 1]), ([2, 3, 4, 5, 6, 7], [8], [1]),
+            ([3, 4, 5, 6, 7], [8, 9], [1, 2]), ([2, 3, 5, 6, 7], [8], [1]),
+            ([1, 2, 3, 5, 6, 7], [], []), ([1, 2, 3, 4, 5, 6, 7], [], [])
+        ]
+        for (weekdays, after, before) in cases {
+            let (state, store) = try await weekFixture(weekdays: weekdays)
+            let chosen = state.visibleDayStarts
+            for (direction, expected) in [(1, after), (-1, before)] {
+                let page = state.adjacentPage(direction)
+                await page.loadPage(using: store)
+                let hidden = page.hiddenDays?.dayBuckets ?? []
+                XCTAssertEqual(hidden.map { state.calendar.component(.day, from: $0.dayStart) }, expected)
+                XCTAssertTrue(hidden.allSatisfy { $0.events.count == 1 })
+                XCTAssertTrue(page.dayBuckets.allSatisfy { $0.events.count == 1 })
+                XCTAssertEqual(page.visibleDayStarts.count, weekdays.count)
+            }
+            XCTAssertEqual(state.visibleDayStarts, chosen)
+        }
+    }
+
+    // The last frame of a swipe must be the settled week, and the first the original one.
+    @MainActor
+    func testSwipeStartsAndSettlesWithoutAJump() async throws {
+        for weekdays: Set<Int> in [[2, 3, 4, 5, 6], [2, 3, 4, 5, 6, 7], [3, 4, 5, 6, 7], [2, 3, 5, 6, 7]] {
+            for direction in [1, -1] {
+                let (state, store) = try await weekFixture(weekdays: weekdays)
+                state.gridTopHour = 8
+                let page = state.adjacentPage(direction)
+                await page.loadPage(using: store)
+                var slide = RangeSlide(direction: direction, neighbor: page)
+                let name = "\(weekdays.sorted()) \(direction)"
+                let resting = try await snapshot(state, store, RangeSlide())
+                let started = try await snapshot(state, store, slide)
+                XCTAssertEqual(try changedPixels(resting, started), 0, "Start \(name)")
+                slide.offset = -CGFloat(direction) * slide.layout.travel / 2
+                attach(try await snapshot(state, store, slide), "Halfway \(name)")
+                slide.offset = -CGFloat(direction) * slide.layout.travel
+                let ending = try await snapshot(state, store, slide)
+                state.showPage(page)
+                let settled = try await snapshot(state, store, RangeSlide())
+                attach(settled, "Settled \(name)")
+                let jump = try changedPixels(ending, settled)
+                XCTAssertEqual(jump, 0, "Settle \(name)")
+                if jump > 0 { attach(ending, "Last frame \(name)") }
+                XCTAssertGreaterThan(try changedPixels(resting, settled), 1000)
+            }
+        }
+    }
+
+    @MainActor
+    private func attach(_ image: UIImage, _ name: String) {
+        let shot = XCTAttachment(image: image)
+        shot.name = name
+        shot.lifetime = .keepAlways
+        add(shot)
+    }
+
+    // Text can snap to the next device pixel when a transform ends. Anything further is a jump.
+    private func changedPixels(_ first: UIImage, _ second: UIImage) throws -> Int {
+        let (left, right) = (try XCTUnwrap(first.cgImage), try XCTUnwrap(second.cgImage))
+        let (width, height) = (left.width, left.height)
+        XCTAssertEqual([width, height], [right.width, right.height])
+        func bytes(_ image: CGImage) throws -> [UInt8] {
+            var data = [UInt8](repeating: 0, count: width * height)
+            let context = try XCTUnwrap(CGContext(data: &data, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width,
+                                                  space: CGColorSpaceCreateDeviceGray(), bitmapInfo: 0))
+            context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
+            return data
+        }
+        let (old, new) = (try bytes(left), try bytes(right))
+        var changed = 0
+        for index in old.indices where old[index] != new[index] {
+            let near = new[max(0, index - 1)...min(new.count - 1, index + 1)].map(Int.init)
+            let value = Int(old[index])
+            if value < near.min()! - 48 || value > near.max()! + 48 { changed += 1 }
+        }
+        return changed
+    }
+
+    @MainActor
+    private func snapshot(_ state: WeekViewState, _ store: MockEventStoreClient, _ slide: RangeSlide) async throws -> UIImage {
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.first as? UIWindowScene)
+        // Whole-point columns after the 44-point gutter, for both 5 and 6 days.
+        let window = UIWindow(windowScene: scene)
+        window.frame = CGRect(x: 0, y: 0, width: 464, height: 700)
+        let view = FiveDayView(state: state, eventStore: store, slide: slide)
+            .environment(\.calendar, state.calendar)
+            .ignoresSafeArea()
+        // The system fades content at the window's top edge, where the app has a toolbar.
+        if #available(iOS 26, *) {
+            window.rootViewController = UIHostingController(rootView: view.scrollEdgeEffectHidden())
+        } else {
+            window.rootViewController = UIHostingController(rootView: view)
+        }
+        window.isHidden = false
+        defer { window.isHidden = true }
+        try await Task.sleep(for: .milliseconds(150))
+        window.layoutIfNeeded()
+        return UIGraphicsImageRenderer(bounds: window.bounds).image { _ in
+            window.drawHierarchy(in: window.bounds, afterScreenUpdates: true)
+        }
+    }
+
     @MainActor
     func testWidgetDatePreservesChosenView() async throws {
         let date = Date(timeIntervalSince1970: 1_800_000_000)

@@ -1,6 +1,21 @@
 ﻿import SwiftUI
 import WeekViewKit
 
+/// Follow the animated slide itself. Animating the height separately lets it drift from the columns.
+private struct AllDayRowHeight: ViewModifier, Animatable {
+    var animatableData: CGFloat
+    let layout: RangeSlideLayout
+    let current: CGFloat
+    let hidden: CGFloat
+    let next: CGFloat
+    var isVisible: Bool { max(current, hidden, next) > 0 }
+
+    func body(content: Content) -> some View {
+        content.frame(height: layout.rowHeight(offset: animatableData, current: current, hidden: hidden, next: next),
+                      alignment: .top)
+    }
+}
+
 struct FiveDayView: View {
     @Environment(\.shortCalendar) private var shortHeight
     @Bindable var state: WeekViewState
@@ -39,6 +54,7 @@ struct FiveDayView: View {
     }
 
     var body: some View {
+        let allDay = allDayRow
         VStack(spacing: 0) {
             TimelineView(.periodic(from: .now, by: 60)) { context in
                 DayHeaderRow(
@@ -51,8 +67,15 @@ struct FiveDayView: View {
             }
             .fixedSize(horizontal: false, vertical: true)
 
-            allDayStrip(state)
+            // Keep a strip without events in the layout, so an incoming one can grow in place.
+            ZStack(alignment: .top) { allDayStrip(state) }
+                .frame(maxWidth: .infinity)
+                .modifier(allDay)
                 .sliding(slide) { allDayStrip($0) }
+                .background(.background.opacity(0.6))
+                .overlay(alignment: .bottom) {
+                    if allDay.isVisible { Divider().opacity(0.5) }
+                }
                 .padding(.leading, leadingGutterWidth)
 
             ScrollView(.vertical, showsIndicators: true) {
@@ -74,7 +97,8 @@ struct FiveDayView: View {
             .onAppear { restoreGridPosition() }
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in
                 viewportHeight = height
-                if state.gridTopHour == nil { restoreGridPosition() }
+                // The all-day row can change height during a swipe without rescaling the hours.
+                if state.gridTopHour == nil, slide.neighbor == nil { restoreGridPosition() }
             }
             .onChange(of: state.visibleHours) { _, _ in
                 restoreGridPosition()
@@ -116,6 +140,15 @@ struct FiveDayView: View {
             .fixedSize(horizontal: false, vertical: true)
     }
 
+    private var allDayRow: AllDayRowHeight {
+        func height(_ page: WeekViewState?) -> CGFloat {
+            guard let page else { return 0 }
+            return AllDayStrip.height(events: page.allDayEvents, dayStarts: page.visibleDayStarts, short: shortHeight)
+        }
+        return AllDayRowHeight(animatableData: slide.offset, layout: slide.layout, current: height(state),
+                               hidden: height(slide.neighbor?.hiddenDays), next: height(slide.neighbor))
+    }
+
     @ViewBuilder
     private var gridBody: some View {
         TimelineView(.everyMinute) { context in
@@ -139,7 +172,8 @@ struct FiveDayView: View {
         let days = page.visibleDayStarts
         let today = days.firstIndex { state.calendar.isDate($0, inSameDayAs: date) }
         return ZStack(alignment: .topLeading) {
-            HourGridBackground(metrics: metrics, days: days, todayIndex: today)
+            HourGridBackground(metrics: metrics, days: days, todayIndex: today,
+                               pageDayCount: state.visibleDayStarts.count)
             if page === state {
                 doubleTapLayer
             }

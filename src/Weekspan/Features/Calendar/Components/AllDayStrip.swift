@@ -15,15 +15,28 @@ struct AllDayStrip: View {
     @Environment(\.weekspanScheme) private var scheme
     @State private var overflowEvents: [CalendarEvent] = []
 
-    private let calendar = Calendar.current
-    private let chipHeight: CGFloat = 18
-    private var maxRows: Int { shortHeight ? 1 : 3 }
+    private static let chipHeight: CGFloat = 18
+    private static let verticalPadding: CGFloat = 4
+    private var chipHeight: CGFloat { Self.chipHeight }
+    private var maxRows: Int { Self.maxRows(short: shortHeight) }
+
+    private static func maxRows(short: Bool) -> Int { short ? 1 : 3 }
+
+    static func height(events: [CalendarEvent], dayStarts: [Date], short: Bool) -> CGFloat {
+        guard !events.isEmpty else { return 0 }
+        let stack = eventsPerColumn(events, dayStarts: dayStarts).values.map(\.count).max() ?? 0
+        return rowsHeight(max(1, min(maxRows(short: short), stack))) + verticalPadding * 2
+    }
+
+    private static func rowsHeight(_ rows: Int) -> CGFloat {
+        CGFloat(rows) * (chipHeight + 2) - 2
+    }
 
     var body: some View {
         if events.isEmpty {
             EmptyView()
         } else {
-            let perColumn = eventsPerColumn()
+            let perColumn = Self.eventsPerColumn(events, dayStarts: dayStarts)
             let maxStack = perColumn.values.map(\.count).max() ?? 0
             let visibleRows = max(1, min(maxRows, maxStack))
 
@@ -69,10 +82,8 @@ struct AllDayStrip: View {
                     }
                 }
             }
-            .frame(height: CGFloat(visibleRows) * (chipHeight + 2) - 2)
-            .padding(.vertical, 4)
-            .background(.background.opacity(0.6))
-            .overlay(alignment: .bottom) { Divider().opacity(0.5) }
+            .frame(height: Self.rowsHeight(visibleRows))
+            .padding(.vertical, Self.verticalPadding)
             .sheet(isPresented: Binding(
                 get: { !overflowEvents.isEmpty },
                 set: { if !$0 { overflowEvents = [] } }
@@ -120,7 +131,8 @@ struct AllDayStrip: View {
         }
     }
 
-    private func eventsPerColumn() -> [Date: [CalendarEvent]] {
+    private static func eventsPerColumn(_ events: [CalendarEvent], dayStarts: [Date]) -> [Date: [CalendarEvent]] {
+        let calendar = Calendar.current
         var result: [Date: [CalendarEvent]] = [:]
         for day in dayStarts { result[day] = [] }
         for event in events {
