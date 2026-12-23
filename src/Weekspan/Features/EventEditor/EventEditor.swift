@@ -462,7 +462,7 @@ struct EventEditor: View {
         writableCalendars = calendars.filter(\.allowsContentModifications)
         if let original = repeatingEvent, original.isMovedOccurrence {
             writableCalendars = writableCalendars.filter { $0.id == original.calendarID }
-            baselineSignature = formSignature
+            if baselineSignature == nil { baselineSignature = formSignature }
             return
         }
         let requestedID = calendarID.isEmpty ? preferences.defaultCalendarID : calendarID
