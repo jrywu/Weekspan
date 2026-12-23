@@ -105,16 +105,18 @@ struct SeriesSaveChoices: View {
 
     var body: some View {
         if !ruleChanged {
-            Button("Save For This Event Only") { save(.thisEventOnly) }
+            Button("Save For This Event Only") {
+                save(event.isMovedOccurrence ? .movedOccurrence(original: event) : .thisEventOnly)
+            }
         }
         if !event.isDetached {
             Button("This and Future Events") { save(.futureEvents) }
-        } else if let next = targets?.nextID {
+        } else if !event.isMovedOccurrence, let next = targets?.nextID {
             Button("This and Future Events") {
                 save(.series(original: event, anchorID: next, entire: false))
             }
         }
-        if let targets {
+        if !event.isMovedOccurrence, let targets {
             Button("Entire Series") {
                 save(.series(original: event, anchorID: targets.firstID, entire: true))
             }

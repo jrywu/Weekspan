@@ -123,7 +123,7 @@ struct EventDetailView: View {
                 Section {
                     HStack {
                         Circle().fill(calendarSwiftColor).frame(width: 12, height: 12)
-                        if event.calendarAllowsModifications && calendars.contains(where: { $0.id == event.calendarID }) {
+                        if !event.isMovedOccurrence && event.calendarAllowsModifications && calendars.contains(where: { $0.id == event.calendarID }) {
                             Picker("Calendar", selection: Binding(
                                 get: { destination?.id ?? event.calendarID },
                                 set: { id in
@@ -213,7 +213,7 @@ struct EventDetailView: View {
             .task {
                 calendars = await store.calendars()
                 if event.calendarAllowsModifications && (event.isDetached || !event.recurrenceRules.isEmpty) {
-                    targets = await store.seriesTargets(for: event)
+                    if !event.isMovedOccurrence { targets = await store.seriesTargets(for: event) }
                     scopeLookupFinished = true
                 }
             }

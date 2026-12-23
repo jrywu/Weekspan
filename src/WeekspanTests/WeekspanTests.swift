@@ -630,6 +630,27 @@ final class WeekspanTests: XCTestCase {
     }
 
     @MainActor
+    func testSelectingMovedOccurrenceKeepsItsDisplayedDate() async throws {
+        let store = MockEventStoreClient()
+        let state = WeekViewState()
+        state.viewMode = .day
+        let moved = state.calendar.startOfDay(for: state.weekAnchor).addingTimeInterval(9 * 3600)
+        let original = try XCTUnwrap(state.calendar.date(byAdding: .day, value: -14, to: moved))
+        let event = CalendarEvent(
+            fields: EventKitFields(identifier: "synthetic-series", title: "Planning",
+                                   start: moved, end: moved.addingTimeInterval(5400),
+                                   calendarID: source.id, isDetached: true, occurrenceStart: original)
+        )
+        await store.seed(calendars: [source], events: [event])
+        await state.loadEvents(using: store)
+        let block = try XCTUnwrap(state.dayBuckets.first?.events.first)
+        XCTAssertEqual(block.start, moved)
+        state.openDetail(eventID: block.id)
+        XCTAssertEqual(state.selectedEvent?.start, moved)
+        XCTAssertEqual(state.selectedEvent?.id, event.id)
+    }
+
+    @MainActor
     func testRecurringDragPromptsBeforeAnyWrite() async throws {
         let store = MockEventStoreClient()
         let calendar = Calendar.current

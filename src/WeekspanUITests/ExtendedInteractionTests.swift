@@ -700,6 +700,26 @@ final class ExtendedInteractionTests: XCTestCase {
         XCTAssertTrue(button.waitForExistence(timeout: 5))
     }
 
+    func testMovedExceptionDetailAndEdit() {
+        launch("-MovedException")
+        tap(block())
+        let date = Date.now.formatted(Date.FormatStyle().weekday(.wide).year().month().day().locale(Locale(identifier: "en_US")))
+        XCTAssertTrue(app.staticTexts[date].waitForExistence(timeout: 5))
+        capture("Moved detail")
+        tap(app.buttons["Edit"])
+        let title = app.textFields["Title"]
+        tap(title)
+        capture("Moved editor")
+        title.typeText(" updated")
+        tap(app.buttons["Save"])
+        let only = app.buttons["Save For This Event Only"]
+        XCTAssertTrue(only.waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["Entire Series"].exists)
+        XCTAssertFalse(app.buttons["This and Future Events"].exists)
+        tap(only)
+        XCTAssertTrue(block("Planning updated").waitForExistence(timeout: 5))
+    }
+
     func testMovedOccurrenceNotesScope() {
         launch("-LinkedException")
         tap(block())

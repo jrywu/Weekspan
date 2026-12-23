@@ -10,6 +10,7 @@ public enum AccessLevel: String, Sendable, Codable, Hashable {
 
 public enum EventSpan: Sendable, Codable, Hashable {
     case thisEventOnly
+    case movedOccurrence(original: CalendarEvent)
     case futureEvents
     indirect case series(original: CalendarEvent, anchorID: String, entire: Bool)
 }
