@@ -57,6 +57,10 @@ final class WeekViewState {
         let id = UUID()
         let mode: Mode
         var reminderOnly = false
+        var editsMovedOccurrence: Bool {
+            if case .edit(let event) = mode { return event.isMovedOccurrence }
+            return false
+        }
         enum Mode {
             case create(start: Date, end: Date, title: String = "")
             case edit(CalendarEvent)

@@ -89,7 +89,9 @@ public struct EventKitFields: Sendable {
 extension CalendarEvent {
     public init(fields: EventKitFields) {
         self.init(
-            id: fields.occurrenceStart.map { CalendarEvent.occurrenceID(parentID: fields.identifier, start: $0) }
+            id: fields.isDetached && fields.recurrenceRules.isEmpty && !fields.hasCustomRecurrence
+                ? fields.identifier
+                : fields.occurrenceStart.map { CalendarEvent.occurrenceID(parentID: fields.identifier, start: $0) }
                 ?? fields.identifier,
             title: fields.title.isEmpty ? "(No title)" : fields.title,
             location: fields.location?.isEmpty == false ? fields.location : nil,
@@ -112,6 +114,7 @@ extension CalendarEvent {
             userParticipationStatus: fields.userParticipationStatus,
             travelTime: fields.travelTime,
             isDetached: fields.isDetached,
+            originalOccurrenceStart: fields.isDetached ? fields.occurrenceStart : nil,
             calendarAllowsModifications: fields.calendarAllowsModifications
         )
         nativeAlert = fields.nativeAlert

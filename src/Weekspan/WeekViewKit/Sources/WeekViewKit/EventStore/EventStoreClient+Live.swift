@@ -328,11 +328,20 @@ public actor LiveEventStoreClient: EventStoreClient {
         if case let .series(original, anchorID, entire) = span {
             return try saveSeries(event, original: original, anchorID: anchorID, entire: entire)
         }
+        if case .movedOccurrence = span { store.reset() }
         // Never redirect a save if its chosen destination disappeared while the editor was open.
         guard let destination = store.calendar(withIdentifier: event.calendarID),
               destination.allowsContentModifications else { throw EventStoreError.accessDenied }
         let target: EKEvent
-        if let existing = selectedRecord(for: event) {
+        if case let .movedOccurrence(original) = span {
+            guard authorizationStatus() == .fullAccess, original.isMovedOccurrence,
+                  original.id == event.id, original.calendarID == event.calendarID,
+                  let record = Self.resolveEditorEvent(original, in: store),
+                  record.occurrenceDate == original.originalOccurrenceStart,
+                  record.endDate == original.end, record.calendar.allowsContentModifications,
+                  record.status != .canceled else { throw EventStoreError.eventNotFound(original.id) }
+            target = record
+        } else if let existing = selectedRecord(for: event) {
             target = existing
         } else if !event.id.hasPrefix("user-") || event.isDetached || CalendarEvent.decomposeOccurrenceID(event.id) != nil {
             throw EventStoreError.eventNotFound(event.id)
@@ -434,7 +443,7 @@ extension EventSpan {
     var ekSpan: EKSpan {
         get throws {
             switch self {
-            case .thisEventOnly: return .thisEvent
+            case .thisEventOnly, .movedOccurrence: return .thisEvent
             case .futureEvents: return .futureEvents
             case .series: throw EventStoreError.accessDenied
             }
@@ -547,7 +556,7 @@ extension EventKitFields {
                 .map(Attendee.init(ekParticipant:))?.status,
             travelTime: nil,
             isDetached: ekEvent.isDetached,
-            occurrenceStart: ekEvent.hasRecurrenceRules ? ekEvent.occurrenceDate : nil,
+            occurrenceStart: ekEvent.hasRecurrenceRules || ekEvent.isDetached ? ekEvent.occurrenceDate : nil,
             calendarAllowsModifications: ekEvent.calendar?.allowsContentModifications ?? false
         )
         nativeAlert = alerts.nativeAlert

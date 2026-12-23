@@ -105,11 +105,13 @@ struct CalendarRoot: View {
                     state.editorContext = pendingEditor
                 }
             }) { event in
-                if eventStore is LiveEventStoreClient {
+                // EventKitUI can reopen a moved exception at its original slot.
+                // Keep both sheets on the snapshot selected in the grid.
+                if eventStore is LiveEventStoreClient && !event.isMovedOccurrence {
                     SystemEventDetail(original: event, allowsEditing: event.calendarAllowsModifications,
                                       allowsPreview: preferences.hiddenCalendarIDs.isEmpty)
                         .onDisappear { Task { await refreshInvitations() } }
-                } else if event.invitationStatus != nil {
+                } else if event.invitationStatus != nil && !event.isMovedOccurrence {
                     InvitationDetail(event: event, store: eventStore, hidden: preferences.hiddenCalendarIDs, refresh: refreshInvitations)
                 } else {
                     EventDetailView(
@@ -146,7 +148,7 @@ struct CalendarRoot: View {
                 }
             }
             .sheet(item: $state.editorContext) { context in
-                if !context.reminderOnly, let live = eventStore as? LiveEventStoreClient {
+                if !context.reminderOnly, !context.editsMovedOccurrence, let live = eventStore as? LiveEventStoreClient {
                     SystemEventEditor(mode: context.mode, defaultCalendarID: preferences.defaultCalendarID) { changed in
                         state.dismissEditor()
                         if changed {

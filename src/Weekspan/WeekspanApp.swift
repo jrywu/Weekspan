@@ -149,6 +149,13 @@ private struct UITestCalendar: View {
                               calendarID: "test", calendarColor: ColorRGBA(hex: "B24ABA"))
             ]
         }
+        if arguments.contains("-MovedException") {
+            let slot = Calendar.current.date(byAdding: .day, value: -14, to: start)
+            return [CalendarEvent(fields: EventKitFields(
+                identifier: "exception", title: "Planning", start: start, end: start.addingTimeInterval(3600),
+                calendarID: "test", calendarName: "Test Calendar", isDetached: true, occurrenceStart: slot
+            ))]
+        }
         if arguments.contains("-LinkedException") {
             return [-1, 0, 1].map { offset in
                 let slot = Calendar.current.date(byAdding: .day, value: offset, to: start) ?? start

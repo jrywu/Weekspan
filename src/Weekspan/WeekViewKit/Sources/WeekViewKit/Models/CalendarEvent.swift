@@ -32,6 +32,12 @@ public struct CalendarEvent: Identifiable, Hashable, Sendable, Codable {
     public var userParticipationStatus: AttendeeStatus?
     public var travelTime: TimeInterval?
     public var isDetached: Bool
+    // A detached record can have its own opaque ID and no repeat rules.
+    public private(set) var originalOccurrenceStart: Date?
+    public var isMovedOccurrence: Bool {
+        guard isDetached, let originalOccurrenceStart else { return false }
+        return originalOccurrenceStart != start
+    }
     public var calendarAllowsModifications: Bool
 
     public init(
@@ -57,6 +63,7 @@ public struct CalendarEvent: Identifiable, Hashable, Sendable, Codable {
         userParticipationStatus: AttendeeStatus? = nil,
         travelTime: TimeInterval? = nil,
         isDetached: Bool = false,
+        originalOccurrenceStart: Date? = nil,
         calendarAllowsModifications: Bool = true
     ) {
         self.id = id
@@ -81,6 +88,7 @@ public struct CalendarEvent: Identifiable, Hashable, Sendable, Codable {
         self.userParticipationStatus = userParticipationStatus
         self.travelTime = travelTime
         self.isDetached = isDetached
+        self.originalOccurrenceStart = originalOccurrenceStart
         self.calendarAllowsModifications = calendarAllowsModifications
     }
 

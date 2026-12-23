@@ -2,6 +2,20 @@
 @testable import WeekViewKit
 
 final class EventStoreMappingTests: XCTestCase {
+    func testMovedExceptionKeepsOpaqueRecordIDAndCurrentStart() {
+        let slot = Date(timeIntervalSince1970: 1_700_000_000)
+        let moved = slot.addingTimeInterval(14 * 86400)
+        let event = CalendarEvent(fields: EventKitFields(
+            identifier: "exception", title: "Workshop", start: moved,
+            end: moved.addingTimeInterval(3600), calendarID: "studio",
+            isDetached: true, occurrenceStart: slot
+        ))
+        XCTAssertEqual(event.id, "exception")
+        XCTAssertTrue(event.isMovedOccurrence)
+        XCTAssertEqual(event.originalOccurrenceStart, slot)
+        XCTAssertEqual(event.start, moved)
+    }
+
     func testFieldsRoundTripIntoCalendarEvent() {
         let start = Date(timeIntervalSince1970: 1_700_000_000)
         let end = start.addingTimeInterval(3600)
@@ -130,6 +144,7 @@ final class EventStoreMappingTests: XCTestCase {
         XCTAssertEqual(event.userParticipationStatus, .tentative)
         XCTAssertEqual(event.travelTime, 900)
         XCTAssertTrue(event.isDetached)
+        XCTAssertFalse(event.isMovedOccurrence)
     }
 
     func testTimedMultiDaySlicesCoverTwoThreeAndSevenDaysIncludingDST() throws {

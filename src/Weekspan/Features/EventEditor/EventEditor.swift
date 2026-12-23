@@ -146,7 +146,7 @@ struct EventEditor: View {
             .task {
                 await loadCalendars()
                 if let repeatingEvent {
-                    targets = await eventStore.seriesTargets(for: repeatingEvent)
+                    if !repeatingEvent.isMovedOccurrence { targets = await eventStore.seriesTargets(for: repeatingEvent) }
                     scopeLookupFinished = true
                 }
             }
@@ -460,6 +460,11 @@ struct EventEditor: View {
         let calendars = await eventStore.calendars()
         let systemDefault = await eventStore.defaultCalendar()
         writableCalendars = calendars.filter(\.allowsContentModifications)
+        if let original = repeatingEvent, original.isMovedOccurrence {
+            writableCalendars = writableCalendars.filter { $0.id == original.calendarID }
+            if baselineSignature == nil { baselineSignature = formSignature }
+            return
+        }
         let requestedID = calendarID.isEmpty ? preferences.defaultCalendarID : calendarID
         if let selected = EditorCalendarSelection.resolve(
             calendars: calendars,

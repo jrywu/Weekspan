@@ -700,6 +700,48 @@ final class ExtendedInteractionTests: XCTestCase {
         XCTAssertTrue(button.waitForExistence(timeout: 5))
     }
 
+    func testMovedExceptionDetailAndEdit() {
+        launch("-MovedException")
+        tap(block())
+        let date = Date.now.formatted(Date.FormatStyle().weekday(.wide).year().month().day().locale(Locale(identifier: "en_US")))
+        XCTAssertTrue(app.staticTexts[date].waitForExistence(timeout: 5))
+        capture("Moved detail")
+        tap(app.buttons["Edit"])
+        let title = app.textFields["Title"]
+        tap(title)
+        capture("Moved editor")
+        title.typeText(" updated")
+        tap(app.buttons["Save"])
+        let only = app.buttons["Save For This Event Only"]
+        XCTAssertTrue(only.waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["Entire Series"].exists)
+        XCTAssertFalse(app.buttons["This and Future Events"].exists)
+        tap(only)
+        XCTAssertTrue(block("Planning updated").waitForExistence(timeout: 5))
+    }
+
+    // Returning from a pushed page must not count the edits made so far as saved.
+    func testMovedExceptionKeepsChangesAfterChoosingAlert() {
+        launch("-MovedException")
+        tap(block())
+        tap(app.buttons["Edit"])
+        tap(app.buttons["Add Alert"])
+        tap(app.buttons["15 minutes before"])
+        XCTAssertTrue(app.navigationBars["Edit Event"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["15 minutes before"].waitForExistence(timeout: 5))
+        capture("Moved editor after alert")
+        tap(app.buttons["Cancel"])
+        let keep = app.buttons["Keep Editing"]
+        XCTAssertTrue(keep.waitForExistence(timeout: 5), "Closing discarded the new alert without asking")
+        tap(keep)
+        XCTAssertTrue(app.buttons["Save"].isEnabled)
+        tap(app.buttons["Save"])
+        tap(app.buttons["Save For This Event Only"])
+        XCTAssertTrue(app.textFields["Title"].waitForNonExistence(timeout: 5))
+        tap(block())
+        XCTAssertTrue(app.buttons["15 minutes before"].waitForExistence(timeout: 5))
+    }
+
     func testMovedOccurrenceNotesScope() {
         launch("-LinkedException")
         tap(block())
