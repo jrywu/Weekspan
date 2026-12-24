@@ -78,6 +78,17 @@ final class AvailabilityTests: XCTestCase {
         XCTAssertTrue(free.spokenText(locale: Locale(identifier: "en_US")).hasPrefix("Monday, December 21: Free\n"))
     }
 
+    func testDatesReadNaturally() {
+        func dates(_ language: String, days: Int = 5) -> String {
+            week(days: days).dateText(locale: Locale(identifier: language)).filter { !$0.isWhitespace }
+        }
+        XCTAssertEqual(dates("en_US"), "December21–25,2026")
+        XCTAssertEqual(dates("zh-Hans"), "2026年12月21日–25日")
+        XCTAssertEqual(dates("zh-Hant"), "2026年12月21日至25日")
+        XCTAssertEqual(dates("ja", days: 1), "2026年12月21日月曜日")
+        XCTAssertFalse(week().spokenText(locale: Locale(identifier: "zh-Hans")).contains("十二月21"))
+    }
+
     func testEveryLanguageHasItsOwnText() {
         let keys = ["Share Availability", "My Availability", "Hidden calendars aren’t included.", "No calendars to share"]
         for key in keys {

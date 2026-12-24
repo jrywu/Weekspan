@@ -26,7 +26,7 @@ struct AvailabilityPicture: View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .firstTextBaseline, spacing: 12) {
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(title).font(.system(size: 17, weight: .semibold))
+                    Text(week.dateText(locale: locale)).font(.system(size: 17, weight: .semibold))
                     Text(week.timeZoneText(locale: locale)).font(.system(size: 12)).foregroundStyle(label)
                 }
                 .lineLimit(2)
@@ -50,17 +50,6 @@ struct AvailabilityPicture: View {
         .foregroundStyle(Color(EventTitleColor.forBackground(scheme.tokens.ground)))
         .background(Color(scheme.tokens.ground))
         .dynamicTypeSize(.large)
-    }
-
-    private var title: String {
-        let zone = week.calendar.timeZone
-        guard let first = week.days.first?.start, let last = week.days.last?.start else { return "" }
-        guard first < last else {
-            return first.formatted(Date.FormatStyle(date: .complete, time: .omitted, locale: locale,
-                                                    calendar: week.calendar, timeZone: zone))
-        }
-        return (first..<last).formatted(Date.IntervalFormatStyle(date: .long, time: .omitted, locale: locale,
-                                                                 calendar: week.calendar, timeZone: zone))
     }
 
     private var headings: some View {
@@ -178,6 +167,19 @@ struct AvailabilityImage: Transferable, Equatable {
 }
 
 extension BusyWeek {
+    /// The dates at the top of the picture.
+    func dateText(locale: Locale) -> String {
+        guard let first = days.first?.start, let last = days.last?.start else { return "" }
+        let zone = calendar.timeZone
+        guard first < last else {
+            return first.formatted(Date.FormatStyle(date: .complete, time: .omitted, locale: locale, calendar: calendar, timeZone: zone))
+        }
+        // The long form of a range in Simplified Chinese mixes 十二月 with 21日.
+        let chinese = locale.language.languageCode == .chinese
+        return (first..<last).formatted(Date.IntervalFormatStyle(locale: locale, calendar: calendar, timeZone: zone)
+            .year().month(chinese ? .abbreviated : .wide).day())
+    }
+
     /// The picture in words for VoiceOver, one line per day.
     func spokenText(locale: Locale) -> String {
         let clock = Date.FormatStyle(date: .omitted, time: .shortened, locale: locale, timeZone: .gmt)

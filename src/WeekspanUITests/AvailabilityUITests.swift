@@ -57,6 +57,7 @@ final class AvailabilityUITests: XCTestCase {
         for (mode, shown) in [("3 Days", true), ("Day", true), ("Month", false), ("Year", false), ("Agenda", false), ("Week", true)] {
             changeMode(current, mode)
             XCTAssertTrue(shown ? shareButton.waitForExistence(timeout: 5) : shareButton.waitForNonExistence(timeout: 5), mode)
+            if shown { capture("Share button in \(mode)") }
             current = mode
         }
     }
@@ -65,6 +66,26 @@ final class AvailabilityUITests: XCTestCase {
         launch("-ShareWeek", "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXL")
         XCTAssertTrue(app.buttons["Return to grid"].waitForExistence(timeout: 5))
         XCTAssertFalse(shareButton.exists)
+    }
+
+    func testDarkScreens() {
+        launch("-ShareWeek", "-Dusk")
+        XCTAssertTrue(shareButton.waitForExistence(timeout: 5))
+        capture("Dark share button in Week")
+        changeMode("Week", "3 Days")
+        XCTAssertTrue(shareButton.waitForExistence(timeout: 5))
+        capture("Dark share button in 3 Days")
+        changeMode("3 Days", "Day")
+        XCTAssertTrue(shareButton.waitForExistence(timeout: 5))
+        capture("Dark share button in Day")
+        changeMode("Day", "Week")
+        shareButton.tap()
+        XCTAssertTrue(picture.waitForExistence(timeout: 8))
+        capture("Dark share preview")
+        app.buttons["shareImage"].tap()
+        XCTAssertTrue(app.otherElements["ActivityListView"].waitForExistence(timeout: 10)
+                      || app.collectionViews["ActivityListView"].waitForExistence(timeout: 2))
+        capture("Dark share sheet")
     }
 
     func testLargeTextDarkPreview() {
