@@ -70,10 +70,14 @@ Done on iOS 27.2 (iPhone simulator) unless noted:
 - App unit tests: 41 passed, 1 known expected failure, none skipped.
 - 9 UI tests for moved events, invitations, dragging and Show As pass.
 
+iOS 18.1, one run each, no failures:
+
+- The 2 new UI tests, which use sample data.
+- `testRejectedMovesExplainWhyAndPreserveDates` and the 7 local calendar tests. Local calendars cannot hold a meeting from another organizer, so these do not try the real save for one.
+
 Still open:
 
-- The real EventKit save with a synced invitation.
-- iOS 18.1.
+- The real EventKit save, drag and Delete with a synced invitation. A check against a local test CalDAV server was started on iOS 27.2 but not reached: the test account stayed inactive in Settings, so no events were synced.
 - iCloud, Google and Exchange accounts, a physical device and iPad.
 
 ## Known limits
