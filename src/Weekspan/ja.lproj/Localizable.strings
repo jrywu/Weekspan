@@ -27,6 +27,11 @@
 "Attendees" = "出席者";
 "Automatic" = "自動";
 "Availability" = "予定の公開方法";
+"Share Availability" = "空き状況を共有";
+"My Availability" = "空き状況";
+"Share" = "共有";
+"Hidden calendars aren’t included." = "非表示のカレンダーは含まれません。";
+"No calendars to share" = "共有できるカレンダーがありません";
 "Awaiting your reply" = "返信待ち";
 "Busy" = "予定あり";
 "Calendar Color" = "カレンダーの色";

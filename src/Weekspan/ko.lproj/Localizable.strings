@@ -27,6 +27,11 @@
 "Attendees" = "참석자";
 "Automatic" = "자동";
 "Availability" = "일정 상태";
+"Share Availability" = "가능한 시간 공유";
+"My Availability" = "가능한 시간";
+"Share" = "공유";
+"Hidden calendars aren’t included." = "숨긴 캘린더는 포함되지 않습니다.";
+"No calendars to share" = "공유할 캘린더가 없습니다";
 "Awaiting your reply" = "응답 대기 중";
 "Busy" = "바쁨";
 "Calendar Color" = "캘린더 색상";

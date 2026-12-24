@@ -27,6 +27,11 @@
 "Attendees" = "Teilnehmer";
 "Automatic" = "Automatisch";
 "Availability" = "Verfügbarkeit";
+"Share Availability" = "Freie Zeiten teilen";
+"My Availability" = "Meine freien Zeiten";
+"Share" = "Teilen";
+"Hidden calendars aren’t included." = "Ausgeblendete Kalender sind nicht enthalten.";
+"No calendars to share" = "Keine Kalender zum Teilen";
 "Awaiting your reply" = "Antwort ausstehend";
 "Busy" = "Beschäftigt";
 "Calendar Color" = "Kalenderfarbe";

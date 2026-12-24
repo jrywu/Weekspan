@@ -92,6 +92,7 @@ private struct UITestCalendar: View {
             }
             return result
         }
+        if arguments.contains("-ShareWeek") { return shareWeek(around: now) }
         if arguments.contains("-PlainLinks") || arguments.contains("-HTMLLinks") {
             let plain = "Microsoft Teams meeting\nJoin: https://teams.microsoft.com/meet/12345?p=abc<https://example.safelinks.protection.outlook.com/?url=abc>\nAgenda: https://example.org/agenda"
             let html = "<p><strong>Agenda</strong></p><a href='https://example.org/agenda' target='_blank'>Open agenda</a><p>https://example.org/brief</p>"
@@ -209,6 +210,30 @@ private struct UITestCalendar: View {
         )]
     }
 
+    // Overlapping, touching, evening and all-day events, and four kinds that leave the time free or only maybe taken.
+    private func shareWeek(around now: Date) -> [CalendarEvent] {
+        let days = Calendar.current.spanDayStarts(containing: now, length: 5, workdayWeekdays: [2, 3, 4, 5, 6])
+        func event(_ title: String, _ day: Int, _ from: Double, _ to: Double, _ red: Double = 0.1,
+                   status: CalendarEvent.Status = .confirmed, availability: CalendarEvent.Availability = .busy,
+                   reply: AttendeeStatus? = nil) -> CalendarEvent {
+            CalendarEvent(id: title, title: title, location: "Secret Studio", notes: "Secret notes",
+                          start: days[day].addingTimeInterval(from * 3600), end: days[day].addingTimeInterval(to * 3600),
+                          isAllDay: to - from == 24, calendarID: "test",
+                          calendarColor: ColorRGBA(red: red, green: 0.5, blue: 0.8), calendarName: "Secret Calendar",
+                          status: status, availability: availability, userParticipationStatus: reply)
+        }
+        return [
+            event("Secret review", 0, 9, 10.5), event("Secret sketch", 0, 10, 11.5, 0.8), event("Secret lunch", 0, 14, 15),
+            event("Secret workshop", 1, 10, 12), event("Secret walk", 1, 13, 14, availability: .free),
+            event("Secret choir", 1, 19.5, 21, 0.8),
+            event("Secret fair", 2, 0, 24, 0.8), event("Secret call", 2, 9, 10),
+            event("Secret class", 3, 11, 12.5), event("Secret tea", 3, 12.5, 13.5, 0.8),
+            event("Secret declined", 3, 15, 16, reply: .declined),
+            event("Secret invitation", 4, 9, 10, reply: .pending), event("Secret maybe", 4, 13, 15, 0.8, status: .tentative),
+            event("Secret canceled", 4, 16, 17, status: .canceled)
+        ]
+    }
+
     // Three weeks where every date names its own events, plus one that spans each weekend.
     private func everyDay(around now: Date) -> [CalendarEvent] {
         let calendar = Calendar.current
@@ -266,7 +291,7 @@ private struct UITestCalendar: View {
                 if !args.contains("-KeepLunar") {
                     preferences.showLunarDates = args.contains("-ShowLunar")
                 }
-                preferences.lastViewMode = args.contains("-BusyWeek") || args.contains("-EveryDay") ? "span" : "day"
+                preferences.lastViewMode = ["-BusyWeek", "-EveryDay", "-ShareWeek"].contains(where: args.contains) ? "span" : "day"
                 preferences.hourHeight = 80
                 preferences.visibleHours = 8...18
                 let weekdays = weekdays(in: args)

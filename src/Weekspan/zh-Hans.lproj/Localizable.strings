@@ -27,6 +27,11 @@
 "Attendees" = "出席者";
 "Automatic" = "自动";
 "Availability" = "忙碌状态";
+"Share Availability" = "分享空闲时间";
+"My Availability" = "我的空闲时间";
+"Share" = "分享";
+"Hidden calendars aren’t included." = "不含已隐藏的日历。";
+"No calendars to share" = "没有可分享的日历";
 "Awaiting your reply" = "等待您的回复";
 "Busy" = "忙碌";
 "Calendar Color" = "日历颜色";
