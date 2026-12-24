@@ -16,7 +16,7 @@ public enum EventSpan: Sendable, Codable, Hashable {
 }
 
 public enum MoveRejection: Error, Sendable, Equatable {
-    case changed, allDay, detached, readOnly
+    case changed, allDay, detached, readOnly, repeatDays
 }
 
 public enum EventStoreError: Error, Sendable {

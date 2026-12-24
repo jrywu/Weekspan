@@ -684,7 +684,7 @@ final class WeekspanTests: XCTestCase {
             case .readOnly: current.calendarAllowsModifications = false
             case .allDay: current.isAllDay = true
             case .changed: current.end.addTimeInterval(600)
-            case .detached: break
+            case .detached, .repeatDays: break
             }
             await store.seed(calendars: [source], events: [current])
             let move = WeekViewState.RecurringMove(event: event, start: start.addingTimeInterval(900))

@@ -19,7 +19,7 @@ public enum PresentationFailure: Sendable, Equatable {
         case .write: return "Couldn’t save your changes."
         case .move(.changed): return "The event changed or was removed. Check the calendar and try again."
         case .move(.allDay): return "Open the all-day event to change its date."
-        case .move(.detached): return "Only this occurrence can be moved."
+        case .move(.detached), .move(.repeatDays): return "Only this occurrence can be moved."
         case .move(.readOnly): return "This calendar is read-only."
         case .move(nil): return "Couldn’t move the event. Please try again."
         case .unsafeOccurrenceDeletion:

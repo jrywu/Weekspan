@@ -137,6 +137,67 @@ extension LocalCalendarTests {
         }
     }
 
+    /// Rules that name their days, as other calendar apps write them.
+    func testMovingAllFutureEventsWithNamedDays() async throws {
+        let days = Calendar.current
+        // The 10th exists in every month and is always in the second week.
+        let start = try XCTUnwrap(days.nextDate(after: .now, matching: DateComponents(day: 10, hour: 10),
+                                                matchingPolicy: .nextTime))
+        let weekday = try XCTUnwrap(EKWeekday(rawValue: days.component(.weekday, from: start)))
+        let other = try XCTUnwrap(EKWeekday(rawValue: (weekday.rawValue + 2) % 7 + 1))
+        func rule(_ frequency: EKRecurrenceFrequency, _ interval: Int = 1, week: [EKRecurrenceDayOfWeek]? = nil,
+                  month: [NSNumber]? = nil) -> EKRecurrenceRule {
+            EKRecurrenceRule(recurrenceWith: frequency, interval: interval, daysOfTheWeek: week, daysOfTheMonth: month,
+                             monthsOfTheYear: nil, weeksOfTheYear: nil, daysOfTheYear: nil, setPositions: nil,
+                             end: EKRecurrenceEnd(occurrenceCount: 4))
+        }
+        // EventKit changes a rule when it splits the series, so each case makes its own.
+        let cases: [(name: String, rule: () -> EKRecurrenceRule, canChangeDay: Bool)] = [
+            ("daily", { rule(.daily) }, true),
+            ("weekly, one day", { rule(.weekly, week: [.init(weekday)]) }, true),
+            ("every second week", { rule(.weekly, 2) }, true),
+            ("every second week, one day", { rule(.weekly, 2, week: [.init(weekday)]) }, true),
+            ("weekly, two days", { rule(.weekly, week: [.init(weekday), .init(other)]) }, false),
+            ("monthly", { rule(.monthly) }, true),
+            ("monthly on the 10th", { rule(.monthly, month: [10]) }, false),
+            ("monthly on a weekday", { rule(.monthly, week: [.init(weekday, weekNumber: 2)]) }, false)
+        ]
+        let range = DateInterval(start: start.addingTimeInterval(-86_400), duration: 150 * 86_400)
+        for item in cases {
+            for (index, shift) in [(1, 0), (1, 1), (1, -1), (0, 1)] {
+                try await withCalendar { store, calendar in
+                    let name = "\(item.name), event \(index), \(shift) days"
+                    let event = EKEvent(eventStore: store)
+                    event.title = "Series"
+                    event.calendar = calendar
+                    event.startDate = start
+                    event.endDate = start.addingTimeInterval(3600)
+                    event.timeZone = .current
+                    event.recurrenceRules = [item.rule()]
+                    try store.save(event, span: .futureEvents)
+                    let before = await read(range, calendar)
+                    XCTAssertEqual(before.count, 4, name)
+                    guard before.count == 4 else { return }
+                    func moved(_ date: Date) throws -> Date {
+                        let day = try XCTUnwrap(days.date(byAdding: .day, value: shift, to: date))
+                        return try XCTUnwrap(days.date(byAdding: .hour, value: 1, to: day))
+                    }
+                    let client = LiveEventStoreClient()
+                    var expected = before.map(\.start)
+                    do {
+                        try await client.move(before[index], to: try moved(before[index].start), span: .futureEvents)
+                        XCTAssertTrue(shift == 0 || item.canChangeDay, name)
+                        expected = try expected.enumerated().map { try $0.offset < index ? $0.element : moved($0.element) }
+                    } catch MoveRejection.repeatDays {
+                        XCTAssertFalse(shift == 0 || item.canChangeDay, name)
+                    }
+                    let after = await read(range, calendar)
+                    XCTAssertEqual(after.map(\.start), expected, name)
+                }
+            }
+        }
+    }
+
     func testAllDayAndMultiDayEvents() async throws {
         try await withCalendar { _, calendar in
             let range = DateInterval(start: try morning(-1), duration: 10 * 86_400)
