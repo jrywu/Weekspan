@@ -378,7 +378,7 @@ public actor LiveEventStoreClient: EventStoreClient {
         days.timeZone = record.timeZone ?? .current
         if span == .futureEvents, record.hasRecurrenceRules, !days.isDate(start, inSameDayAs: original.start) {
             guard let rules = record.recurrenceRules, rules.count == 1, let rule = rules.first,
-                  rule.canChangeDay else { throw MoveRejection.repeatDays }
+                  rule.canChangeDay else { throw MoveRejection.detached } // Only this occurrence can be moved.
             if rule.namesDays { weekday = EKWeekday(rawValue: days.component(.weekday, from: start)) }
         }
         do {
@@ -391,7 +391,7 @@ public actor LiveEventStoreClient: EventStoreClient {
                 record.endDate = record.startDate.addingTimeInterval(original.duration)
                 try store.save(record, span: scope, commit: false)
                 guard let rule = record.recurrenceRules?.first, (rule.recurrenceEnd == nil) == (end == nil) else {
-                    throw MoveRejection.repeatDays
+                    throw MoveRejection.detached
                 }
                 record.recurrenceRules = [EKRecurrenceRule(
                     recurrenceWith: .weekly, interval: rule.interval, daysOfTheWeek: [.init(weekday)],

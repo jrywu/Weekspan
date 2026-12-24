@@ -197,7 +197,7 @@ extension LocalCalendarTests {
                         try await client.move(before[index], to: try moved(before[index].start), span: .futureEvents)
                         XCTAssertTrue(shift == 0 || item.canChangeDay, name)
                         expected = try expected.enumerated().map { try $0.offset < index ? $0.element : moved($0.element) }
-                    } catch MoveRejection.repeatDays {
+                    } catch MoveRejection.detached {
                         XCTAssertFalse(shift == 0 || item.canChangeDay, name)
                     }
                     let after = await read(range, calendar)
