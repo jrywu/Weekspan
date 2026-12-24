@@ -157,6 +157,13 @@ private struct UITestCalendar: View {
                 calendarID: "test", calendarName: "Test Calendar", isDetached: true, occurrenceStart: slot
             ))]
         }
+        if arguments.contains("-OvernightEvent") {
+            // Monday 22:00 to Tuesday 02:00, so both days are in the default week.
+            let monday = Calendar.current.spanDayStarts(containing: now, length: 5, workdayWeekdays: [2, 3, 4, 5, 6])[0]
+            return [CalendarEvent(id: "night", title: "Night shift", start: monday.addingTimeInterval(22 * 3600),
+                                  end: monday.addingTimeInterval(26 * 3600), calendarID: "test",
+                                  calendarName: "Test Calendar")]
+        }
         if arguments.contains("-LinkedException") {
             return [-1, 0, 1].map { offset in
                 let slot = Calendar.current.date(byAdding: .day, value: offset, to: start) ?? start

@@ -356,6 +356,11 @@ final class WeekViewState {
         hourHeight = min(180, max(20, value))
     }
 
+    /// The whole event behind a row or block, which may show only the part inside one day.
+    func wholeEvent(for slice: CalendarEvent) -> CalendarEvent {
+        eventsByID[slice.id] ?? slice
+    }
+
     func openDetail(eventID: String) {
         selectedEvent = eventsByID[eventID]
     }
