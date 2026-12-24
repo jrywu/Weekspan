@@ -31,6 +31,109 @@ final class ReviewFixTests: XCTestCase {
         app.otherElements.matching(NSPredicate(format: "label BEGINSWITH %@", title + ",")).firstMatch
     }
 
+    private func expectAlert(_ name: String, _ message: String = "Couldn’t save your changes.", retry: Bool = true,
+                             line: UInt = #line) {
+        let alert = app.alerts.firstMatch
+        XCTAssertTrue(alert.waitForExistence(timeout: 5), "No error is visible", line: line)
+        XCTAssertTrue(alert.staticTexts[message].exists, line: line)
+        XCTAssertEqual(alert.buttons["Retry"].exists, retry, line: line)
+        capture(name)
+    }
+
+    private func dismissAlert() {
+        app.alerts.firstMatch.buttons["Dismiss"].tap()
+        XCTAssertTrue(app.alerts.firstMatch.waitForNonExistence(timeout: 5))
+    }
+
+    func testFailedSaveShowsErrorOverEditor() {
+        launch("-MovedException", "-RejectMoves")
+        tap(block())
+        tap(app.buttons["Edit"])
+        let title = app.textFields["Title"]
+        tap(title)
+        title.typeText(" updated")
+        tap(app.buttons["Save"])
+        tap(app.buttons["Save For This Event Only"])
+        expectAlert("Failed save")
+        app.alerts.firstMatch.buttons["Retry"].tap()
+        expectAlert("Failed retry")
+        dismissAlert()
+        XCTAssertEqual(title.value as? String, "Planning updated")
+        XCTAssertTrue(app.buttons["Save"].isEnabled)
+    }
+
+    func testFailedDeleteShowsErrorOverDetail() {
+        launch("-MovedException", "-RejectMoves")
+        tap(block())
+        tap(app.buttons["Delete"])
+        tap(app.buttons["confirmDeleteEvent"].firstMatch)
+        expectAlert("Failed delete", retry: false)
+        dismissAlert()
+        XCTAssertTrue(app.buttons["Edit"].exists)
+        tap(app.buttons["Done"])
+        XCTAssertTrue(block().waitForExistence(timeout: 5))
+    }
+
+    func testFailedSaveInDetailKeepsChanges() {
+        launch("-MovedException", "-RejectMoves")
+        tap(block())
+        tap(app.buttons["Add Alert"])
+        tap(app.buttons["15 minutes before"])
+        tap(app.buttons["Save"])
+        tap(app.buttons["Save For This Event Only"])
+        expectAlert("Failed detail save")
+        dismissAlert()
+        XCTAssertTrue(app.buttons["15 minutes before"].exists)
+        XCTAssertTrue(app.buttons["Save"].isEnabled)
+    }
+
+    // The first failure's draft must not come back with an unrelated error.
+    func testFailedMoveDoesNotOfferAnEarlierDraft() {
+        launch("-MovedException", "-RejectMoves")
+        tap(block())
+        tap(app.buttons["Edit"])
+        let title = app.textFields["Title"]
+        tap(title)
+        title.typeText(" updated")
+        tap(app.buttons["Save"])
+        tap(app.buttons["Save For This Event Only"])
+        expectAlert("Earlier save")
+        dismissAlert()
+        tap(app.buttons["Cancel"])
+        tap(app.buttons["Discard Changes"])
+        XCTAssertTrue(title.waitForNonExistence(timeout: 5))
+        let center = block().coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        center.press(forDuration: 0.8, thenDragTo: center.withOffset(CGVector(dx: 0, dy: 60)))
+        expectAlert("Failed move", "Couldn’t move the event. Please try again.", retry: false)
+    }
+
+    func testUntitledOccurrenceStaysUntitled() {
+        launch("-UntitledException")
+        let event = block("(No title)")
+        tap(event)
+        tap(app.buttons["Edit"])
+        let title = app.textFields["Title"]
+        XCTAssertTrue(title.waitForExistence(timeout: 5))
+        // An empty field reports its prompt as its value.
+        XCTAssertEqual(title.value as? String, "Title")
+        XCTAssertFalse(app.buttons["Save"].isEnabled)
+        tap(app.buttons["Add Alert"])
+        tap(app.buttons["15 minutes before"])
+        XCTAssertTrue(app.navigationBars["Edit Event"].waitForExistence(timeout: 5))
+        capture("Untitled editor")
+        tap(app.buttons["Save"])
+        tap(app.buttons["Save For This Event Only"])
+        XCTAssertTrue(title.waitForNonExistence(timeout: 5))
+        tap(event)
+        XCTAssertTrue(app.buttons["15 minutes before"].waitForExistence(timeout: 5))
+        tap(app.buttons["Edit"])
+        tap(title)
+        title.typeText("Kites")
+        tap(app.buttons["Save"])
+        tap(app.buttons["Save For This Event Only"])
+        XCTAssertTrue(block("Kites").waitForExistence(timeout: 5))
+    }
+
     func testOvernightEventDeletesFromSecondDayInAgenda() {
         launch("-OvernightEvent", "-SevenDays")
         if app.buttons["sidebar.Agenda"].exists {
