@@ -206,6 +206,7 @@ struct InvitationReply: View {
                         Spacer()
                         Text("View Invitation").foregroundStyle(Color.accentColor)
                     }
+                    .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("View Invitation")
