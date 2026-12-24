@@ -83,7 +83,8 @@ final class AvailabilityTests: XCTestCase {
             week(days: days).dateText(locale: Locale(identifier: language)).filter { !$0.isWhitespace }
         }
         XCTAssertEqual(dates("en_US"), "December21–25,2026")
-        XCTAssertEqual(dates("zh-Hans"), "2026年12月21日–25日")
+        // iOS 18 writes the range with 至, later versions with a dash.
+        XCTAssertTrue(["2026年12月21日–25日", "2026年12月21日至25日"].contains(dates("zh-Hans")), dates("zh-Hans"))
         XCTAssertEqual(dates("zh-Hant"), "2026年12月21日至25日")
         XCTAssertEqual(dates("ja", days: 1), "2026年12月21日月曜日")
         XCTAssertFalse(week().spokenText(locale: Locale(identifier: "zh-Hans")).contains("十二月21"))
