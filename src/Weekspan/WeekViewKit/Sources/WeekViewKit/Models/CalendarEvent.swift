@@ -117,6 +117,11 @@ public struct CalendarEvent: Identifiable, Hashable, Sendable, Codable {
 
 extension CalendarEvent {
     public var duration: TimeInterval { end.timeIntervalSince(start) }
+    /// Shown for an event without a title. Never write it to the calendar.
+    static let untitled = "(No title)"
+    public var isUntitled: Bool { title == Self.untitled }
+    /// Nil leaves the stored title alone.
+    var titleToStore: String? { isUntitled ? nil : title }
     public var isZeroDuration: Bool { duration <= 0 }
 
     public static func occurrenceID(parentID: String, start: Date) -> String {

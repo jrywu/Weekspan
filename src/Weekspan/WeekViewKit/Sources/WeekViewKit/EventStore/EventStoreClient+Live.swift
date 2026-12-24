@@ -300,7 +300,7 @@ public actor LiveEventStoreClient: EventStoreClient {
     }
 
     private func apply(_ event: CalendarEvent, to target: EKEvent, destination: EKCalendar) {
-        if target.title != event.title { target.title = event.title }
+        if let title = event.titleToStore, target.title != title { target.title = title }
         if target.location != event.location { target.location = event.location }
         if target.notes != event.notes { target.notes = event.notes }
         if target.url != event.url { target.url = event.url }
