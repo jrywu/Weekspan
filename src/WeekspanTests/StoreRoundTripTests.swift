@@ -1,0 +1,193 @@
+import EventKit
+import WeekViewKit
+import XCTest
+@testable import Weekspan
+
+#if targetEnvironment(simulator)
+/// These need calendar access, like the rest of `LocalCalendarTests`. Run them with test_local_calendar.sh.
+extension LocalCalendarTests {
+    private func withCalendar(_ body: (EKEventStore, EKCalendar) async throws -> Void) async throws {
+        try XCTSkipUnless(EKEventStore.authorizationStatus(for: .event) == .fullAccess)
+        let store = EKEventStore()
+        let calendar = EKCalendar(for: .event, eventStore: store)
+        calendar.source = try XCTUnwrap(store.sources.first { $0.sourceType == .local })
+        calendar.title = "Round trip \(UUID())"
+        try store.saveCalendar(calendar, commit: true)
+        defer { XCTAssertNoThrow(try store.removeCalendar(calendar, commit: true)) }
+        try await body(store, calendar)
+    }
+
+    // Read through a new store, so nothing comes from the writer's cache.
+    private func read(_ range: DateInterval, _ calendar: EKCalendar) async -> [CalendarEvent] {
+        await LiveEventStoreClient().events(in: range, calendars: [calendar.calendarIdentifier])
+    }
+
+    private func morning(_ day: Int, _ hour: Int = 10) throws -> Date {
+        let calendar = Calendar.current
+        let date = try XCTUnwrap(calendar.date(byAdding: .day, value: day, to: calendar.startOfDay(for: .now)))
+        return try XCTUnwrap(calendar.date(bySettingHour: hour, minute: 0, second: 0, of: date))
+    }
+
+    /// A weekly series of four whose second occurrence was moved two days and five hours.
+    private func movedOccurrence(in calendar: EKCalendar, title: String, range: DateInterval) async throws -> CalendarEvent {
+        let start = try morning(0)
+        let client = LiveEventStoreClient()
+        try await client.save(CalendarEvent(id: "user-\(UUID())", title: title, start: start, end: start.addingTimeInterval(3600),
+                                            calendarID: calendar.calendarIdentifier,
+                                            recurrenceRules: [RecurrenceRule(frequency: .weekly, occurrenceCount: 4)],
+                                            timeZone: .current), span: .thisEventOnly)
+        let initial = await read(range, calendar)
+        XCTAssertEqual(initial.count, 4)
+        var second = try XCTUnwrap(initial.dropFirst().first)
+        second.start = try morning(9, 15)
+        second.end = second.start.addingTimeInterval(3600)
+        try await client.save(second, span: .thisEventOnly)
+        let events = await read(range, calendar)
+        XCTAssertEqual(events.count, 4)
+        return try XCTUnwrap(events.first(where: \.isMovedOccurrence))
+    }
+
+    func testMovedOccurrenceSavesOnlyItself() async throws {
+        try await withCalendar { _, calendar in
+            let range = DateInterval(start: try morning(-1), duration: 40 * 86_400)
+            let original = try await movedOccurrence(in: calendar, title: "Planning", range: range)
+            let others = await read(range, calendar).filter { $0.id != original.id }
+            XCTAssertEqual(others.count, 3)
+            var edited = original
+            edited.title = "Workshop"
+            edited.start = try morning(10, 16)
+            edited.end = edited.start.addingTimeInterval(5400)
+            edited.alarms = [.init(offsetMinutes: -15)]
+            edited.timeZone = TimeZone(identifier: "Asia/Tokyo")
+            let client = LiveEventStoreClient()
+            try await client.save(edited, span: .movedOccurrence(original: original))
+            let after = await read(range, calendar)
+            XCTAssertEqual(after.count, 4)
+            let saved = try XCTUnwrap(after.first(where: \.isMovedOccurrence))
+            XCTAssertEqual(saved.title, "Workshop")
+            XCTAssertEqual(saved.start, edited.start)
+            XCTAssertEqual(saved.end, edited.end)
+            XCTAssertEqual(saved.alarms, edited.alarms)
+            XCTAssertEqual(saved.timeZone?.identifier, "Asia/Tokyo")
+            XCTAssertEqual(saved.originalOccurrenceStart, original.originalOccurrenceStart)
+            func compared(_ events: [CalendarEvent]) -> [String] {
+                events.map { "\($0.title) \($0.start) \($0.end) \($0.alarms) \($0.isDetached)" }
+            }
+            XCTAssertEqual(compared(after.filter { $0.id != saved.id }), compared(others))
+
+            // The first snapshot is outdated now. Neither path may write it.
+            var outdated = original
+            outdated.title = "Outdated"
+            do {
+                try await client.save(outdated, span: .movedOccurrence(original: original))
+                XCTFail("An outdated copy was saved")
+            } catch EventStoreError.eventNotFound {}
+            do {
+                try await client.delete(original, span: .thisEventOnly)
+                XCTFail("An outdated copy was deleted")
+            } catch EventStoreError.eventNotFound {}
+            let untouched = await read(range, calendar)
+            XCTAssertEqual(compared(untouched), compared(after))
+        }
+    }
+
+    func testUntitledOccurrenceIsNotGivenAName() async throws {
+        try await withCalendar { _, calendar in
+            let range = DateInterval(start: try morning(-1), duration: 40 * 86_400)
+            let original = try await movedOccurrence(in: calendar, title: "(No title)", range: range)
+            XCTAssertTrue(original.isUntitled)
+            var edited = original
+            edited.alarms = [.init(offsetMinutes: -30)]
+            try await LiveEventStoreClient().save(edited, span: .movedOccurrence(original: original))
+            let saved = await read(range, calendar)
+            XCTAssertEqual(saved.first(where: \.isMovedOccurrence)?.alarms, edited.alarms)
+            // Read the titles from EventKit itself, which has no placeholder.
+            let reader = EKEventStore()
+            let source = try XCTUnwrap(reader.calendar(withIdentifier: calendar.calendarIdentifier))
+            let records = reader.events(matching: reader.predicateForEvents(withStart: range.start, end: range.end, calendars: [source]))
+            XCTAssertEqual(records.count, 4)
+            for record in records { XCTAssertNotEqual(record.title, "(No title)") }
+        }
+    }
+
+    func testMovingAllFutureEvents() async throws {
+        let weekday = Calendar.current.component(.weekday, from: try morning(0))
+        // A rule can name its weekday or leave it to the start date. Move one hour, then to the next day.
+        for weekdays in [nil, Set([weekday])] {
+            for days in [0, 1] {
+                try await withCalendar { _, calendar in
+                    let range = DateInterval(start: try morning(-1), duration: 40 * 86_400)
+                    let client = LiveEventStoreClient()
+                    let start = try morning(0)
+                    try await client.save(CalendarEvent(
+                        id: "user-\(UUID())", title: "Series", start: start, end: start.addingTimeInterval(3600),
+                        calendarID: calendar.calendarIdentifier,
+                        recurrenceRules: [RecurrenceRule(frequency: .weekly, end: .afterOccurrences(4), weekdays: weekdays)],
+                        timeZone: .current), span: .thisEventOnly)
+                    let initial = await read(range, calendar)
+                    XCTAssertEqual(initial.count, 4)
+                    let second = try XCTUnwrap(initial.dropFirst().first)
+                    try await client.move(second, to: try morning(7 + days, 11), span: .futureEvents)
+                    let moved = await read(range, calendar)
+                    XCTAssertEqual(moved.map(\.start), [start] + (try [7, 14, 21].map { try morning($0 + days, 11) }),
+                                   "Weekdays \(String(describing: weekdays)), \(days) days later")
+                }
+            }
+        }
+    }
+
+    func testAllDayAndMultiDayEvents() async throws {
+        try await withCalendar { _, calendar in
+            let range = DateInterval(start: try morning(-1), duration: 10 * 86_400)
+            let client = LiveEventStoreClient()
+            let days = Calendar.current
+            let start = try morning(1)
+            let id = try await client.save(CalendarEvent(id: "user-\(UUID())", title: "Trip", start: start,
+                                                         end: start.addingTimeInterval(3600),
+                                                         calendarID: calendar.calendarIdentifier, timeZone: .current),
+                                           span: .thisEventOnly)
+            func current() async throws -> CalendarEvent {
+                let events = await read(range, calendar)
+                XCTAssertEqual(events.count, 1)
+                return try XCTUnwrap(events.first)
+            }
+            func covered(_ event: CalendarEvent) -> [Int] {
+                (0..<6).filter { offset in
+                    let day = days.dayStart(offset, daysFrom: .now)
+                    return event.start < days.dayStart(1, daysFrom: day) && event.end > day
+                }
+            }
+            var event = try await current()
+            XCTAssertEqual(event.id, id)
+            event.isAllDay = true
+            event.timeZone = nil
+            try await client.save(event, span: .thisEventOnly)
+            event = try await current()
+            XCTAssertTrue(event.isAllDay)
+            XCTAssertEqual(covered(event), [1])
+            event.end = try morning(3)
+            try await client.save(event, span: .thisEventOnly)
+            event = try await current()
+            XCTAssertEqual(covered(event), [1, 2, 3])
+            event.isAllDay = false
+            event.start = try morning(2, 22)
+            event.end = try morning(3, 2)
+            event.timeZone = .current
+            try await client.save(event, span: .thisEventOnly)
+            event = try await current()
+            XCTAssertFalse(event.isAllDay)
+            XCTAssertEqual(event.start, try morning(2, 22))
+            XCTAssertEqual(event.end, try morning(3, 2))
+            // The part shown on the second day can't be deleted, the event can.
+            let slice = try XCTUnwrap(event.daySlices(calendar: days).last?.event)
+            do {
+                try await client.delete(slice, span: .thisEventOnly)
+                XCTFail("A copy cut at midnight was accepted")
+            } catch EventStoreError.eventNotFound {}
+            try await client.delete(event, span: .thisEventOnly)
+            let remaining = await read(range, calendar)
+            XCTAssertTrue(remaining.isEmpty)
+        }
+    }
+}
+#endif
