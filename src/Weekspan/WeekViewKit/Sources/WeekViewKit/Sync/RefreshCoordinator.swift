@@ -86,7 +86,8 @@ public actor RefreshCoordinator {
         let events = await client.events(in: interval, calendars: visibleIDs)
         let old = await cache.read()
         let snapshot = EventCacheEnvelope(events: events, workWeekConfig: configuration.workWeekConfig,
-                                          validInterval: interval, spanLength: configuration.spanLength)
+                                          validInterval: interval, spanLength: configuration.spanLength,
+                                          timeZoneID: calendar.timeZone.identifier)
         let access = await client.authorizationStatus()
         guard request == revision else { return false }
         guard access == .fullAccess else {
@@ -95,6 +96,7 @@ public actor RefreshCoordinator {
         }
         guard old?.validInterval != interval
                 || old?.spanLength != configuration.spanLength
+                || old?.timeZoneID != snapshot.timeZoneID
                 || old?.events != snapshot.events
                 || old?.workWeekConfig != configuration.workWeekConfig else {
             // The file is still right. Say so, and reload only widgets that may show it as out of date.

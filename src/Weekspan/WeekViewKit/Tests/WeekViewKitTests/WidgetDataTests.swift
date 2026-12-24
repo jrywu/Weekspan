@@ -14,6 +14,64 @@ final class WidgetDataTests: XCTestCase {
         return directory.appendingPathComponent("sample.plist")
     }
 
+    private func calendar(_ zone: String) throws -> Calendar {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try XCTUnwrap(TimeZone(identifier: zone))
+        return calendar
+    }
+
+    func testAllDayEventsKeepTheirDatesAfterTravel() throws {
+        let home = try calendar("Asia/Taipei")
+        let start = try XCTUnwrap(home.date(from: DateComponents(year: 2026, month: 12, day: 25)))
+        let noon = start.addingTimeInterval(12 * 3600)
+        // EventKit ends all-day events one second before midnight. Others end at midnight.
+        let events = [86_399.0, 86_400].map {
+            CalendarEvent(id: "\($0)", title: "Holiday", start: start, end: start.addingTimeInterval($0),
+                          isAllDay: true, calendarID: "demo")
+        } + [CalendarEvent(id: "call", title: "Call", start: noon, end: noon.addingTimeInterval(1800), calendarID: "demo")]
+        let snapshot = EventCacheEnvelope(events: events, workWeekConfig: .monFri,
+                                          validInterval: DateInterval(start: start, duration: 86_400),
+                                          timeZoneID: home.timeZone.identifier)
+        let saved = try PropertyListDecoder().decode(EventCacheEnvelope.self, from: PropertyListEncoder().encode(snapshot))
+        for zone in ["America/New_York", "Pacific/Auckland", "Asia/Taipei"] {
+            let away = try calendar(zone)
+            let shown = saved.events(in: away.timeZone)
+            XCTAssertEqual(shown.last, saved.events.last, "A timed event is a moment, not a date")
+            let week = WorkWeekDay.columns(at: noon, events: shown.filter(\.isAllDay),
+                                           config: WorkWeekConfig(workdayWeekdays: Set(1...7)), spanLength: 7, calendar: away)
+            XCTAssertEqual(week.filter { !$0.events.isEmpty }.map { away.component(.day, from: $0.date) }, [25], zone)
+            XCTAssertEqual(week.map(\.events.count).max(), 2)
+            let eve = try XCTUnwrap(away.date(from: DateComponents(year: 2026, month: 12, day: 24, hour: 10)))
+            let agenda = AgendaDay.upcoming(at: eve, events: shown.filter(\.isAllDay), calendar: away)
+            XCTAssertEqual(agenda.map(\.events.count), [0, 2], zone)
+        }
+    }
+
+    // 1.0 and 1.0.1 wrote the same file without a time zone.
+    func testFileFromAnEarlierVersionIsReadThenReplaced() async throws {
+        let client = MockEventStoreClient()
+        let now = Date()
+        let event = CalendarEvent(id: "art", title: "Art", start: now, end: now.addingTimeInterval(1800), calendarID: "demo")
+        await client.seed(calendars: [source], events: [event])
+        let url = try temporaryFile()
+        let cache = EventCache(fileURL: url)
+        let coordinator = RefreshCoordinator(client: client, cache: cache, lastFreshness: { .now }, recordFreshness: { _ in })
+        await coordinator.refresh(anchor: now, configuration: configuration)
+        var plist = try XCTUnwrap(PropertyListSerialization.propertyList(from: Data(contentsOf: url), format: nil) as? [String: Any])
+        XCTAssertNotNil(plist.removeValue(forKey: "timeZoneID"))
+        try PropertyListSerialization.data(fromPropertyList: plist, format: .binary, options: 0).write(to: url)
+        let old = await cache.read()
+        XCTAssertNil(try XCTUnwrap(old).timeZoneID)
+        for zone in ["America/New_York", "Asia/Taipei"] {
+            XCTAssertEqual(old?.events(in: try calendar(zone).timeZone).map(\.id), ["art"])
+        }
+        let replaced = await coordinator.refresh(anchor: now, configuration: configuration)
+        XCTAssertTrue(replaced)
+        let new = await cache.read()
+        XCTAssertNotNil(new?.timeZoneID)
+        XCTAssertEqual(new?.events, old?.events)
+    }
+
     func testRefreshWithoutChangesClearsOutOfDate() async throws {
         let client = MockEventStoreClient()
         let now = Date()

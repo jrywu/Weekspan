@@ -21,6 +21,8 @@ public struct EventCacheEnvelope: Codable, Sendable {
     public let visibleHoursUpper: Int
     public let workdayWeekdays: [Int]
     public let spanLength: Int
+    /// Where the snapshot was written. Files from 1.0.1 and earlier don't have it.
+    public let timeZoneID: String?
 
     // MARK: - Designated init
 
@@ -32,7 +34,8 @@ public struct EventCacheEnvelope: Codable, Sendable {
         visibleHoursLower: Int,
         visibleHoursUpper: Int,
         workdayWeekdays: [Int],
-        spanLength: Int = 5
+        spanLength: Int = 5,
+        timeZoneID: String? = TimeZone.current.identifier
     ) {
         self.schemaVersion = schemaVersion
         self.writtenAt = writtenAt
@@ -47,6 +50,7 @@ public struct EventCacheEnvelope: Codable, Sendable {
         self.visibleHoursUpper = visibleHoursUpper
         self.workdayWeekdays = workdayWeekdays
         self.spanLength = spanLength
+        self.timeZoneID = timeZoneID
     }
 
     // MARK: - Convenience init
@@ -55,7 +59,8 @@ public struct EventCacheEnvelope: Codable, Sendable {
         events: [CalendarEvent],
         workWeekConfig: WorkWeekConfig,
         validInterval: DateInterval,
-        spanLength: Int = 5
+        spanLength: Int = 5,
+        timeZoneID: String? = TimeZone.current.identifier
     ) {
         self.init(
             validInterval: validInterval,
@@ -63,8 +68,31 @@ public struct EventCacheEnvelope: Codable, Sendable {
             visibleHoursLower: workWeekConfig.defaultVisibleHours.lowerBound,
             visibleHoursUpper: workWeekConfig.defaultVisibleHours.upperBound,
             workdayWeekdays: workWeekConfig.workdayWeekdays.sorted(),
-            spanLength: spanLength
+            spanLength: spanLength,
+            timeZoneID: timeZoneID
         )
+    }
+
+    // MARK: - Reading
+
+    /// The events to show in `timeZone`. An all-day event belongs to a calendar date, but the
+    /// file stores the moments where that date began and ended in the zone it was written in.
+    public func events(in timeZone: TimeZone) -> [CalendarEvent] {
+        guard let written = timeZoneID.flatMap(TimeZone.init(identifier:)), written != timeZone else { return events }
+        var old = Calendar(identifier: .gregorian)
+        old.timeZone = written
+        var new = old
+        new.timeZone = timeZone
+        func sameDate(_ date: Date) -> Date {
+            new.date(from: old.dateComponents([.year, .month, .day, .hour, .minute, .second], from: date)) ?? date
+        }
+        return events.map { event in
+            guard event.isAllDay else { return event }
+            var event = event
+            event.start = sameDate(event.start)
+            event.end = sameDate(event.end)
+            return event
+        }
     }
 
     // MARK: - Computed properties

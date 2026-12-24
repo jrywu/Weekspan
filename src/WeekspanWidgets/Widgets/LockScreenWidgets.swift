@@ -14,7 +14,7 @@ struct LockScreenProvider: TimelineProvider {
     func getSnapshot(in context: Context, completion: @escaping (LockScreenEntry) -> Void) {
         Task {
             let cache = await EventCache.shared.read()
-            let events = cache?.events ?? []
+            let events = cache?.events(in: .current) ?? []
             completion(LockScreenEntry(at: .now, events: events))
         }
     }
@@ -23,7 +23,7 @@ struct LockScreenProvider: TimelineProvider {
         Task {
             let now = Date()
             let cache = await EventCache.shared.read()
-            let events = cache?.events ?? []
+            let events = cache?.events(in: .current) ?? []
             let breakpoints = WidgetTimelinePolicy.entryDates(now: now, events: events)
             let entries = breakpoints.prefix(50).map { date in
                 LockScreenEntry(at: date, events: events)
