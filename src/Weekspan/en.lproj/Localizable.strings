@@ -27,6 +27,11 @@
 "Attendees" = "Attendees";
 "Automatic" = "Automatic";
 "Availability" = "Availability";
+"Share Availability" = "Share Availability";
+"My Availability" = "My Availability";
+"Share" = "Share";
+"Hidden calendars aren’t included." = "Hidden calendars aren’t included.";
+"No calendars to share" = "No calendars to share";
 "Awaiting your reply" = "Awaiting your reply";
 "Busy" = "Busy";
 "Calendar Color" = "Calendar Color";

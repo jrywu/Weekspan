@@ -24,6 +24,7 @@ struct CalendarRoot: View {
     @State private var showingSearch = false
     @State private var pendingEditor: WeekViewState.EditorContext?
     @State private var showingSettings = false
+    @State private var showingAvailability = false
     @State private var forceGridAtLargeType = false
 
     private var monthToggleDestination: ViewMode {
@@ -76,6 +77,11 @@ struct CalendarRoot: View {
                 }
                 ToolbarItemGroup(placement: .topBarTrailing) {
                     if space.singleToolbar { calendarActions }
+                    if gridVisible {
+                        Button { showingAvailability = true } label: { Image(systemName: "square.and.arrow.up") }
+                            .accessibilityLabel("Share Availability")
+                            .accessibilityIdentifier("shareAvailability")
+                    }
                     Button { showingSettings = true } label: { Image(systemName: "gearshape") }
                         .accessibilityLabel("Settings")
                     if space.singleToolbar { addButton }
@@ -95,6 +101,9 @@ struct CalendarRoot: View {
             }
             .sheet(isPresented: $showingSearch) {
                 SearchView(state: state, eventStore: eventStore)
+            }
+            .sheet(isPresented: $showingAvailability) {
+                AvailabilityPreview(state: state, eventStore: eventStore)
             }
             .sheet(isPresented: $showingSettings) {
                 SettingsView(state: state, preferences: preferences, eventStore: eventStore, weather: weather)

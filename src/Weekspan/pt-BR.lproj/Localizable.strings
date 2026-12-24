@@ -27,6 +27,11 @@
 "Attendees" = "Participantes";
 "Automatic" = "Automático";
 "Availability" = "Disponibilidade";
+"Share Availability" = "Compartilhar disponibilidade";
+"My Availability" = "Minha disponibilidade";
+"Share" = "Compartilhar";
+"Hidden calendars aren’t included." = "Calendários ocultos não são incluídos.";
+"No calendars to share" = "Nenhum calendário para compartilhar";
 "Awaiting your reply" = "Aguardando resposta";
 "Busy" = "Ocupado";
 "Calendar Color" = "Cor do calendário";

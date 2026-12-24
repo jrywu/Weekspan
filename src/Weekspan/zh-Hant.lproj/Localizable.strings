@@ -27,6 +27,11 @@
 "Attendees" = "出席者";
 "Automatic" = "自動";
 "Availability" = "忙碌狀態";
+"Share Availability" = "分享空檔";
+"My Availability" = "我的空檔";
+"Share" = "分享";
+"Hidden calendars aren’t included." = "不含已隱藏的行事曆。";
+"No calendars to share" = "沒有可分享的行事曆";
 "Awaiting your reply" = "等待您的回覆";
 "Busy" = "忙碌";
 "Calendar Color" = "行事曆顏色";
