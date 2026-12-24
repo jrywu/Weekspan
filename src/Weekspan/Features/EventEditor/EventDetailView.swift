@@ -149,16 +149,17 @@ struct EventDetailView: View {
                     if let travelTime = event.travelTime, travelTime > 0 {
                         LabeledContent("Travel Time", value: Duration.seconds(travelTime).formatted())
                     }
-                    if event.calendarAllowsModifications {
+                    if event.calendarAllowsModifications && !event.allowsOnlyAlertChanges {
                         EventAvailabilityPicker(choices: currentCalendar?.supportedAvailability ?? [], availability: Binding(
                             get: { changedAvailability ?? event.availability },
                             set: { changedAvailability = $0 }
                         ))
+                    } else if currentCalendar?.supportedAvailability.contains(event.availability) == true {
+                        LabeledContent("Show As") { Text(LocalizedStringKey(event.availability.rawValue.capitalized)) }
+                    }
+                    if event.calendarAllowsModifications {
                         EventAlerts(offsets: offsets, nativeAlert: event.nativeAlert)
                     } else {
-                        if currentCalendar?.supportedAvailability.contains(event.availability) == true {
-                            LabeledContent("Show As") { Text(LocalizedStringKey(event.availability.rawValue.capitalized)) }
-                        }
                         ForEach(event.alarms.indices, id: \.self) { i in
                             Label(EventAlerts.label(event.alarms[i].offsetMinutes), systemImage: "bell")
                         }

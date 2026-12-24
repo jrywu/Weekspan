@@ -250,5 +250,6 @@
 "Open the all-day event to change its date." = "終日の予定を開いて日付を変更してください。";
 "Only this occurrence can be moved." = "今回の予定のみ移動できます。";
 "This calendar is read-only." = "このカレンダーは読み取り専用です。";
+"Only the organizer can change this meeting. You can still change the alert." = "この会議を変更できるのは主催者だけです。通知は変更できます。";
 "Couldn’t move the event. Please try again." = "予定を移動できませんでした。もう一度お試しください。";
 "Privacy Policy" = "プライバシーポリシー";

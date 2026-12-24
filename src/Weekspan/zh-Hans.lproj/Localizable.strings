@@ -250,5 +250,6 @@
 "Open the all-day event to change its date." = "请打开全天日程以更改日期。";
 "Only this occurrence can be moved." = "只能移动本次日程。";
 "This calendar is read-only." = "此日历为只读。";
+"Only the organizer can change this meeting. You can still change the alert." = "只有主办人可以更改此会议，但您仍可更改提示。";
 "Couldn’t move the event. Please try again." = "无法移动日程。请重试。";
 "Privacy Policy" = "隐私政策";

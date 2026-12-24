@@ -250,5 +250,6 @@
 "Open the all-day event to change its date." = "Open the all-day event to change its date.";
 "Only this occurrence can be moved." = "Only this occurrence can be moved.";
 "This calendar is read-only." = "This calendar is read-only.";
+"Only the organizer can change this meeting. You can still change the alert." = "Only the organizer can change this meeting. You can still change the alert.";
 "Couldn’t move the event. Please try again." = "Couldn’t move the event. Please try again.";
 "Privacy Policy" = "Privacy policy";
