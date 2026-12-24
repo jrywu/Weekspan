@@ -40,17 +40,21 @@ A test checked that the placeholder is shown, but not what is saved. The live te
 
 | Test | Kind | Failed on the old code? |
 |---|---|---|
-| `EventStoreMappingTests/testEmptyTitleFallsBackToPlaceholder`: extended | package test | not run yet |
-| `ReviewFixTests/testUntitledOccurrenceStaysUntitled` | UI test | not run yet |
-| `LocalCalendarTests/testUntitledOccurrenceIsNotGivenAName` | real calendar store, on a disposable simulator | not run yet |
+| `EventStoreMappingTests/testEmptyTitleFallsBackToPlaceholder`: extended | package test | Yes |
+| `ReviewFixTests/testUntitledOccurrenceStaysUntitled` | UI test | Yes |
+| `LocalCalendarTests/testUntitledOccurrenceIsNotGivenAName` | real calendar store, on a disposable simulator | Yes |
 
-No test has been run yet.
+"Old code" means the current code with the fixes switched off, so that the new tests still build.
 
 ## Verification done and still open
 
-Nothing has been built or run yet.
+- The package tests pass, and the app unit tests pass on iOS 18.1 and 27.2 simulators.
+- The new UI tests pass on iOS 18.1 and 27.2 simulators.
+- The real-store tests pass in a local calendar on iOS 18.1 and 27.2 simulators.
+- Still open: one more run of all tests on the final code, the existing UI tests, and the bug itself on a real device.
 
 ## Known limits
 
+- In a local calendar on iOS 18.1, EventKit gives the new time of a moved occurrence as its original time. Weekspan can't tell that it was moved and opens Apple's screens, so the real-store check of a moved occurrence ran only on iOS 27.2.
 - Events that 1.0.1 already renamed keep the text "(No title)". It can be replaced with a real title, but Weekspan can't clear it.
 - The placeholder on screen is still English in every language.

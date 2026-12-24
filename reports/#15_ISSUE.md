@@ -40,14 +40,16 @@ The existing test checked one failed save, not a second failure of another kind.
 
 | Test | Kind | Failed on the old code? |
 |---|---|---|
-| `WriteFailureTests/testRetryBelongsOnlyToTheErrorOfThatSave` | app unit test | not run yet |
-| `ReviewFixTests/testFailedMoveDoesNotOfferAnEarlierDraft` | UI test | not run yet |
+| `WriteFailureTests/testRetryBelongsOnlyToTheErrorOfThatSave` | app unit test | Yes |
+| `ReviewFixTests/testFailedMoveDoesNotOfferAnEarlierDraft` | UI test | Yes |
 
-No test has been run yet.
+"Old code" means the current code with the fixes switched off, so that the new tests still build.
 
 ## Verification done and still open
 
-Nothing has been built or run yet.
+- The package tests pass, and the app unit tests pass on iOS 18.1 and 27.2 simulators.
+- The new UI tests pass on iOS 18.1 and 27.2 simulators.
+- Still open: one more run of all tests on the final code, the existing UI tests, and the bug itself on a real device.
 
 ## Known limits
 

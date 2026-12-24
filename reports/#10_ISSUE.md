@@ -45,17 +45,18 @@ The tests always used the real current date and a new state, so no test could cr
 
 | Test | Kind | Failed on the old code? |
 |---|---|---|
-| `TodayTests/testReopeningOnANewDayReturnsToToday`: all six views | app unit test | not run yet |
-| `TodayTests/testReopeningInANewMonthMovesTheOverview` | app unit test | not run yet |
-| `TodayTests/testAddUsesTodayInViewOtherwiseFirstVisibleDay` | app unit test | not run yet |
-| `TodayTests/testAddAfterScrollingMonth` | app unit test | not run yet |
-| `TodayTests/testReopeningKeepsADateTheUserChose`: guards the fix itself | app unit test | not run yet |
+| `TodayTests/testReopeningOnANewDayReturnsToToday`: all six views | app unit test | Yes |
+| `TodayTests/testReopeningInANewMonthMovesTheOverview` | app unit test | Yes |
+| `TodayTests/testAddUsesTodayInViewOtherwiseFirstVisibleDay` | app unit test | Yes |
+| `TodayTests/testAddAfterScrollingMonth` | app unit test | Yes |
+| `TodayTests/testReopeningKeepsADateTheUserChose`: guards the fix itself | app unit test | No |
 
-No test has been run yet.
+"Old code" means the current code with the fixes switched off, so that the new tests still build. A test marked "No" protects behavior that already worked, or the fix itself.
 
 ## Verification done and still open
 
-Nothing has been built or run yet.
+- The package tests pass, and the app unit tests pass on iOS 18.1 and 27.2 simulators.
+- Still open: one more run of all tests on the final code, the existing UI tests, and the bug itself on a real device.
 
 ## Known limits
 

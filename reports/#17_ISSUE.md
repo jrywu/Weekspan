@@ -40,15 +40,18 @@ The Agenda delete test used an event within one day.
 
 | Test | Kind | Failed on the old code? |
 |---|---|---|
-| `WriteFailureTests/testOvernightEventIsDeletedFromItsSecondDay` | app unit test | not run yet |
-| `ReviewFixTests/testOvernightEventDeletesFromSecondDayInAgenda` | UI test | not run yet |
-| `LocalCalendarTests/testAllDayAndMultiDayEvents`: checks that the store still refuses the cut copy | real calendar store, on a disposable simulator | not run yet |
+| `WriteFailureTests/testOvernightEventIsDeletedFromItsSecondDay` | app unit test | Yes |
+| `ReviewFixTests/testOvernightEventDeletesFromSecondDayInAgenda` | UI test | Yes |
+| `LocalCalendarTests/testAllDayAndMultiDayEvents`: checks that the store still refuses the cut copy | real calendar store, on a disposable simulator | No |
 
-No test has been run yet.
+"Old code" means the current code with the fixes switched off, so that the new tests still build. A test marked "No" protects behavior that already worked, or the fix itself.
 
 ## Verification done and still open
 
-Nothing has been built or run yet.
+- The package tests pass, and the app unit tests pass on iOS 18.1 and 27.2 simulators.
+- The new UI tests pass on iOS 18.1 and 27.2 simulators.
+- The real-store tests pass in a local calendar on iOS 18.1 and 27.2 simulators.
+- Still open: one more run of all tests on the final code, the existing UI tests, and the bug itself on a real device.
 
 ## Known limits
 

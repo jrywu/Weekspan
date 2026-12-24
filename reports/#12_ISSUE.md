@@ -44,13 +44,14 @@ The layout test drew the widgets only with events of the next few hours, and com
 
 | Test | Kind | Failed on the old code? |
 |---|---|---|
-| `UpcomingWidgetTests/testEventsOnOtherDaysNameTheDay` | package test | not run yet |
+| `UpcomingWidgetTests/testEventsOnOtherDaysNameTheDay` | package test | Yes |
 
-No test has been run yet.
+"Old code" means the current code with the fixes switched off, so that the new tests still build.
 
 ## Verification done and still open
 
-Nothing has been built or run yet.
+- The package tests pass, and the app unit tests pass on iOS 18.1 and 27.2 simulators.
+- Still open: one more run of all tests on the final code, the existing UI tests, and the bug itself on a real device. The widgets and the Live Activity were not looked at on a Home Screen or Lock Screen.
 
 ## Known limits
 

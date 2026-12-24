@@ -39,14 +39,15 @@ The tests of the next event used only confirmed events.
 
 | Test | Kind | Failed on the old code? |
 |---|---|---|
-| `WidgetDataTests/testCanceledEventsAreNotTheNextEvent` | package test | not run yet |
-| `NextEventTests/testCanceledEventIsNotTheNextEvent` | app unit test | not run yet |
+| `WidgetDataTests/testCanceledEventsAreNotTheNextEvent` | package test | Yes |
+| `NextEventTests/testCanceledEventIsNotTheNextEvent` | app unit test | Yes |
 
-No test has been run yet.
+"Old code" means the current code with the fixes switched off, so that the new tests still build.
 
 ## Verification done and still open
 
-Nothing has been built or run yet.
+- The package tests pass, and the app unit tests pass on iOS 18.1 and 27.2 simulators.
+- Still open: one more run of all tests on the final code, the existing UI tests, and the bug itself on a real device. The widgets and the Live Activity were not looked at on a Home Screen or Lock Screen.
 
 ## Known limits
 

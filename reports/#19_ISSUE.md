@@ -40,15 +40,16 @@ The Shortcuts action had no tests.
 
 | Test | Kind | Failed on the old code? |
 |---|---|---|
-| `CreateEventIntentTests/testShortcutUpdatesTheWidgetFile` | app unit test | not run yet |
-| `CreateEventIntentTests/testShortcutFallsBackToTheSystemDefaultCalendar`: existing behavior | app unit test | not run yet |
-| `CreateEventIntentTests/testShortcutWithoutFullAccessCreatesNothing`: existing behavior | app unit test | not run yet |
+| `CreateEventIntentTests/testShortcutUpdatesTheWidgetFile` | app unit test | Yes |
+| `CreateEventIntentTests/testShortcutFallsBackToTheSystemDefaultCalendar`: existing behavior | app unit test | No |
+| `CreateEventIntentTests/testShortcutWithoutFullAccessCreatesNothing`: existing behavior | app unit test | No |
 
-No test has been run yet.
+"Old code" means the current code with the fixes switched off, so that the new tests still build. A test marked "No" protects behavior that already worked, or the fix itself.
 
 ## Verification done and still open
 
-Nothing has been built or run yet.
+- The package tests pass, and the app unit tests pass on iOS 18.1 and 27.2 simulators.
+- Still open: one more run of all tests on the final code, the existing UI tests, and the bug itself on a real device. The widgets and the Live Activity were not looked at on a Home Screen or Lock Screen.
 
 ## Known limits
 

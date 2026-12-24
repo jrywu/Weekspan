@@ -41,15 +41,16 @@ The tests covered clock changes at 02:00, where the day still starts at 00:00. N
 
 | Test | Kind | Failed on the old code? |
 |---|---|---|
-| `TodayTests/testAddOnClockChangeDays`: New York, spring and autumn | app unit test | not run yet |
-| `TodayTests/testThreeDaysKeepsEventsAfterAMidnightClockChange`: Santiago | app unit test | not run yet |
-| `MidnightClockChangeTests`: four tests of days, overnight events, widgets and the hour grid | package test | not run yet |
+| `TodayTests/testAddOnClockChangeDays`: New York, spring and autumn | app unit test | Yes |
+| `TodayTests/testThreeDaysKeepsEventsAfterAMidnightClockChange`: Santiago | app unit test | Yes |
+| `MidnightClockChangeTests`: four tests of days, overnight events, widgets and the hour grid | package test | Yes |
 
-No test has been run yet.
+"Old code" means the current code with the fixes switched off, so that the new tests still build.
 
 ## Verification done and still open
 
-Nothing has been built or run yet.
+- The package tests pass, and the app unit tests pass on iOS 18.1 and 27.2 simulators.
+- Still open: one more run of all tests on the final code, the existing UI tests, and the bug itself on a real device.
 
 ## Known limits
 
