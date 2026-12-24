@@ -29,7 +29,9 @@ extension LocalCalendarTests {
     }
 
     /// A weekly series of four whose second occurrence was moved two days and five hours.
-    private func movedOccurrence(in calendar: EKCalendar, title: String, range: DateInterval) async throws -> CalendarEvent {
+    /// Nil on iOS 18.1: local calendars there report the new time as the original one, so Weekspan
+    /// can't tell that the occurrence was moved and opens Apple's screens for it.
+    private func movedOccurrence(in calendar: EKCalendar, title: String, range: DateInterval) async throws -> CalendarEvent? {
         let start = try morning(0)
         let client = LiveEventStoreClient()
         try await client.save(CalendarEvent(id: "user-\(UUID())", title: title, start: start, end: start.addingTimeInterval(3600),
@@ -44,13 +46,17 @@ extension LocalCalendarTests {
         try await client.save(second, span: .thisEventOnly)
         let events = await read(range, calendar)
         XCTAssertEqual(events.count, 4)
-        return try XCTUnwrap(events.first(where: \.isMovedOccurrence))
+        let moved = try XCTUnwrap(events.first(where: \.isDetached))
+        XCTAssertEqual(moved.start, second.start)
+        if #unavailable(iOS 18.2), !moved.isMovedOccurrence { return nil }
+        XCTAssertTrue(moved.isMovedOccurrence)
+        return moved
     }
 
     func testMovedOccurrenceSavesOnlyItself() async throws {
         try await withCalendar { _, calendar in
             let range = DateInterval(start: try morning(-1), duration: 40 * 86_400)
-            let original = try await movedOccurrence(in: calendar, title: "Planning", range: range)
+            guard let original = try await movedOccurrence(in: calendar, title: "Planning", range: range) else { return }
             let others = await read(range, calendar).filter { $0.id != original.id }
             XCTAssertEqual(others.count, 3)
             var edited = original
@@ -94,7 +100,7 @@ extension LocalCalendarTests {
     func testUntitledOccurrenceIsNotGivenAName() async throws {
         try await withCalendar { _, calendar in
             let range = DateInterval(start: try morning(-1), duration: 40 * 86_400)
-            let original = try await movedOccurrence(in: calendar, title: "(No title)", range: range)
+            guard let original = try await movedOccurrence(in: calendar, title: "(No title)", range: range) else { return }
             XCTAssertTrue(original.isUntitled)
             var edited = original
             edited.alarms = [.init(offsetMinutes: -30)]
@@ -146,15 +152,18 @@ extension LocalCalendarTests {
         let weekday = try XCTUnwrap(EKWeekday(rawValue: days.component(.weekday, from: start)))
         let other = try XCTUnwrap(EKWeekday(rawValue: (weekday.rawValue + 2) % 7 + 1))
         func rule(_ frequency: EKRecurrenceFrequency, _ interval: Int = 1, week: [EKRecurrenceDayOfWeek]? = nil,
-                  month: [NSNumber]? = nil) -> EKRecurrenceRule {
+                  month: [NSNumber]? = nil, end: EKRecurrenceEnd = EKRecurrenceEnd(occurrenceCount: 4)) -> EKRecurrenceRule {
             EKRecurrenceRule(recurrenceWith: frequency, interval: interval, daysOfTheWeek: week, daysOfTheMonth: month,
                              monthsOfTheYear: nil, weeksOfTheYear: nil, daysOfTheYear: nil, setPositions: nil,
-                             end: EKRecurrenceEnd(occurrenceCount: 4))
+                             end: end)
         }
         // EventKit changes a rule when it splits the series, so each case makes its own.
         let cases: [(name: String, rule: () -> EKRecurrenceRule, canChangeDay: Bool)] = [
             ("daily", { rule(.daily) }, true),
             ("weekly, one day", { rule(.weekly, week: [.init(weekday)]) }, true),
+            ("weekly, one day, until a date", {
+                rule(.weekly, week: [.init(weekday)], end: EKRecurrenceEnd(end: start.addingTimeInterval(23 * 86_400)))
+            }, true),
             ("every second week", { rule(.weekly, 2) }, true),
             ("every second week, one day", { rule(.weekly, 2, week: [.init(weekday)]) }, true),
             ("weekly, two days", { rule(.weekly, week: [.init(weekday), .init(other)]) }, false),
@@ -164,7 +173,7 @@ extension LocalCalendarTests {
         ]
         let range = DateInterval(start: start.addingTimeInterval(-86_400), duration: 150 * 86_400)
         for item in cases {
-            for (index, shift) in [(1, 0), (1, 1), (1, -1), (0, 1)] {
+            for (index, shift, hours) in [(1, 0, 1), (1, 1, 1), (1, -1, 0), (0, 1, 0), (3, 1, 0)] {
                 try await withCalendar { store, calendar in
                     let name = "\(item.name), event \(index), \(shift) days"
                     let event = EKEvent(eventStore: store)
@@ -180,7 +189,7 @@ extension LocalCalendarTests {
                     guard before.count == 4 else { return }
                     func moved(_ date: Date) throws -> Date {
                         let day = try XCTUnwrap(days.date(byAdding: .day, value: shift, to: date))
-                        return try XCTUnwrap(days.date(byAdding: .hour, value: 1, to: day))
+                        return try XCTUnwrap(days.date(byAdding: .hour, value: hours, to: day))
                     }
                     let client = LiveEventStoreClient()
                     var expected = before.map(\.start)
