@@ -121,29 +121,12 @@ struct InvitationDetail: View {
     let store: any EventStoreClient
     let hidden: Set<String>
     let refresh: () async -> Void
-    @State private var showingInvitation = false
-    @State private var responseSaved = false
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         NavigationStack {
             List {
-                if let status = event.invitationStatus {
-                    Section {
-                        Button { showingInvitation = true } label: {
-                            HStack {
-                                Text("Invitation from \(event.organiser?.name ?? event.organiser?.email ?? "Organizer")")
-                                    .foregroundStyle(.primary)
-                                Spacer()
-                                Text("View Invitation").foregroundStyle(Color.accentColor)
-                            }
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel("View Invitation")
-                        Label(LocalizedStringKey(status.responseLabel), systemImage: status.symbol)
-                            .foregroundStyle(status.color).font(.subheadline)
-                    }
-                }
+                InvitationReply(event: event, store: store, hidden: hidden, refresh: refresh) { dismiss() }
                 Section {
                     EventSummary(event: event, tint: Color(event.calendarColor))
                     if let link = event.meetingLink {
@@ -186,22 +169,52 @@ struct InvitationDetail: View {
                     Button("Done", systemImage: "xmark") { dismiss() }.labelStyle(.iconOnly)
                 }
             }
-            .sheet(isPresented: $showingInvitation, onDismiss: {
-                Task {
-                    await refresh()
-                    let updated = await store.event(id: event.id)
-                    if responseSaved || updated?.invitationStatus != event.invitationStatus { dismiss() }
+        }
+    }
+}
+
+// EventKit has no public call to set a reply, so its own screen must save it.
+struct InvitationReply: View {
+    let event: CalendarEvent
+    let store: any EventStoreClient
+    let hidden: Set<String>
+    let refresh: () async -> Void
+    let onReply: () -> Void
+    @State private var showingInvitation = false
+    @State private var responseSaved = false
+
+    var body: some View {
+        if let status = event.invitationStatus {
+            Section {
+                Button { showingInvitation = true } label: {
+                    HStack {
+                        Text("Invitation from \(event.organiser?.name ?? event.organiser?.email ?? "Organizer")")
+                            .foregroundStyle(.primary)
+                        Spacer()
+                        Text("View Invitation").foregroundStyle(Color.accentColor)
+                    }
                 }
-            }) {
-                #if DEBUG && targetEnvironment(simulator)
-                if let mock = store as? MockEventStoreClient {
-                    TestInvitation(event: event, mock: mock)
-                } else {
+                .buttonStyle(.plain)
+                .accessibilityLabel("View Invitation")
+                .sheet(isPresented: $showingInvitation, onDismiss: {
+                    Task {
+                        await refresh()
+                        let updated = await store.event(id: event.id)
+                        if responseSaved || updated?.invitationStatus != event.invitationStatus { onReply() }
+                    }
+                }) {
+                    #if DEBUG && targetEnvironment(simulator)
+                    if let mock = store as? MockEventStoreClient {
+                        TestInvitation(event: event, mock: mock)
+                    } else {
+                        SystemEventDetail(original: event, allowsPreview: hidden.isEmpty) { responseSaved = true }
+                    }
+                    #else
                     SystemEventDetail(original: event, allowsPreview: hidden.isEmpty) { responseSaved = true }
+                    #endif
                 }
-                #else
-                SystemEventDetail(original: event, allowsPreview: hidden.isEmpty) { responseSaved = true }
-                #endif
+                Label(LocalizedStringKey(status.responseLabel), systemImage: status.symbol)
+                    .foregroundStyle(status.color).font(.subheadline)
             }
         }
     }

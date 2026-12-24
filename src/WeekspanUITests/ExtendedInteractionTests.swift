@@ -763,6 +763,24 @@ final class ExtendedInteractionTests: XCTestCase {
         XCTAssertTrue(block("Planning updated").waitForExistence(timeout: 5))
     }
 
+    func testMovedInvitationReplyFromCalendar() {
+        launch("-MovedInvitation")
+        for (action, result) in [("Accept", "Accepted"), ("Maybe", "Maybe"), ("Decline", "Declined")] {
+            tap(block())
+            tap(app.buttons["View Invitation"])
+            tap(app.buttons[action])
+            XCTAssertTrue(app.buttons["Inbox"].waitForExistence(timeout: 8))
+            tap(block())
+            XCTAssertTrue(app.staticTexts[result].firstMatch.waitForExistence(timeout: 5))
+            capture("Moved invitation \(result)")
+            XCTAssertTrue(app.buttons["Edit"].exists)
+            tap(app.buttons["Done"])
+        }
+        // The rest of the series still waits for its own reply.
+        tap(block("Workshop"))
+        XCTAssertTrue(app.staticTexts["Awaiting your reply"].waitForExistence(timeout: 5))
+    }
+
     // Returning from a pushed page must not count the edits made so far as saved.
     func testMovedExceptionKeepsChangesAfterChoosingAlert() {
         launch("-MovedException")

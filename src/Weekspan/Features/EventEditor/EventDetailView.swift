@@ -58,6 +58,7 @@ struct EventDetailView: View {
     let event: CalendarEvent
     let store: any EventStoreClient
     let hidden: Set<String>
+    let refresh: () async -> Void
     let onSave: (CalendarEvent, EventSpan) -> Void
     @State private var calendars: [CalendarSource] = []
     @State private var destination: CalendarSource?
@@ -105,6 +106,9 @@ struct EventDetailView: View {
     var body: some View {
         NavigationStack {
             Form {
+                // A reply closes this sheet, which would drop unsaved changes.
+                InvitationReply(event: event, store: store, hidden: hidden, refresh: refresh, onReply: onClose)
+                    .disabled(dirty)
                 Section {
                     EventSummary(event: event, tint: calendarSwiftColor, seriesRule: targets?.displayRule)
                 }
