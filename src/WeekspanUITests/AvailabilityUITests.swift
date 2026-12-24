@@ -31,6 +31,14 @@ final class AvailabilityUITests: XCTestCase {
         }
     }
 
+    private func openShareSheet() {
+        app.buttons["shareImage"].tap()
+        XCTAssertTrue(app.otherElements["ActivityListView"].waitForExistence(timeout: 10)
+                      || app.collectionViews["ActivityListView"].waitForExistence(timeout: 2))
+        // The sheet exists before its opening animation ends.
+        Thread.sleep(forTimeInterval: 2)
+    }
+
     func testPreviewAndShareSheet() throws {
         launch("-ShareWeek")
         XCTAssertTrue(shareButton.waitForExistence(timeout: 5))
@@ -44,9 +52,7 @@ final class AvailabilityUITests: XCTestCase {
         XCTAssertTrue(picture.label.contains("GMT"))
         XCTAssertFalse(picture.label.contains("Secret"))
         try app.performAccessibilityAudit(for: [.sufficientElementDescription])
-        app.buttons["shareImage"].tap()
-        XCTAssertTrue(app.otherElements["ActivityListView"].waitForExistence(timeout: 10)
-                      || app.collectionViews["ActivityListView"].waitForExistence(timeout: 2))
+        openShareSheet()
         capture("Share sheet")
     }
 
@@ -82,9 +88,7 @@ final class AvailabilityUITests: XCTestCase {
         shareButton.tap()
         XCTAssertTrue(picture.waitForExistence(timeout: 8))
         capture("Dark share preview")
-        app.buttons["shareImage"].tap()
-        XCTAssertTrue(app.otherElements["ActivityListView"].waitForExistence(timeout: 10)
-                      || app.collectionViews["ActivityListView"].waitForExistence(timeout: 2))
+        openShareSheet()
         capture("Dark share sheet")
     }
 
