@@ -1,4 +1,6 @@
 import EventKit
+import EventKitUI
+import SwiftUI
 import WeekViewKit
 import XCTest
 @testable import Weekspan
@@ -26,6 +28,70 @@ final class LocalCalendarTests: XCTestCase {
         XCTAssertEqual(draft.startDate, start)
         XCTAssertEqual(draft.endDate, end)
         XCTAssertNil(draft.eventIdentifier)
+    }
+
+    @MainActor
+    func testInboxOpensTheSelectedOccurrence() async throws {
+        try XCTSkipUnless(EKEventStore.authorizationStatus(for: .event) == .fullAccess)
+        let store = EKEventStore()
+        let calendar = EKCalendar(for: .event, eventStore: store)
+        calendar.source = try XCTUnwrap(store.sources.first { $0.sourceType == .local })
+        calendar.title = "Inbox test \(UUID())"
+        try store.saveCalendar(calendar, commit: true)
+        defer { XCTAssertNoThrow(try store.removeCalendar(calendar, commit: true)) }
+        let id = calendar.calendarIdentifier
+        let start = Calendar.current.startOfDay(for: .now).addingTimeInterval(9 * 3600)
+        let range = DateInterval(start: start.addingTimeInterval(-3600), duration: 40 * 86400)
+        let client = LiveEventStoreClient()
+        for (title, rules) in [("Weekly", [RecurrenceRule(frequency: .weekly, occurrenceCount: 3)]), ("Single", [])] {
+            try await client.save(CalendarEvent(id: "user-\(UUID())", title: title, start: start,
+                                                end: start.addingTimeInterval(3600), calendarID: id,
+                                                recurrenceRules: rules, timeZone: .current), span: .thisEventOnly)
+        }
+        let initial = await client.events(in: range, calendars: [id])
+        var second = try XCTUnwrap(initial.filter { $0.title == "Weekly" }.dropFirst().first)
+        let slot = second.start
+        second.start.addTimeInterval(2 * 86400 + 5 * 3600)
+        second.end.addTimeInterval(2 * 86400 + 5 * 3600)
+        try await client.save(second, span: .thisEventOnly)
+        let events = await LiveEventStoreClient().events(in: range, calendars: [id])
+        XCTAssertEqual(events.count, 4)
+        let moved = try XCTUnwrap(events.first { $0.start == second.start })
+        // iOS 18.1 drops the original date of a moved occurrence, and Apple's screen
+        // is right there. iOS 27.2 keeps the date, but that screen shows it as the event's time.
+        if #available(iOS 27, *) { XCTAssertTrue(moved.isMovedOccurrence) }
+        let editorStore = EKEventStore()
+        for event in events {
+            // The record handed to EventKit for a reply is this occurrence, not the series.
+            let record = try XCTUnwrap(LiveEventStoreClient.resolveEditorEvent(event, in: editorStore))
+            XCTAssertEqual(record.startDate, event.start)
+            XCTAssertEqual(record.occurrenceDate, event.isMovedOccurrence ? slot : event.start)
+            let shown = try await systemEvent(in: InboxEventDetail(event: event, store: client, hidden: [], refresh: {}))
+            if event.isMovedOccurrence {
+                XCTAssertNil(shown, "A moved occurrence must stay on Weekspan's own detail")
+            } else {
+                XCTAssertEqual(shown?.startDate, event.start)
+            }
+        }
+    }
+
+    // The event in Apple's detail screen once it has appeared, if the view uses that screen.
+    @MainActor
+    private func systemEvent(in view: some View) async throws -> EKEvent? {
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let window = UIWindow(windowScene: scene)
+        window.rootViewController = UIHostingController(rootView: view)
+        window.makeKeyAndVisible()
+        // A detail screen left in memory disturbs later tests on iOS 18.1.
+        defer {
+            window.isHidden = true
+            window.rootViewController = nil
+        }
+        try await Task.sleep(for: .seconds(1))
+        func find(_ controller: UIViewController) -> EKEventViewController? {
+            controller as? EKEventViewController ?? controller.children.lazy.compactMap(find).first
+        }
+        return window.rootViewController.flatMap(find)?.event
     }
 
     func testMovePreservesIndependentEdit() async throws {

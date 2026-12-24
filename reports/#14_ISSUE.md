@@ -53,4 +53,4 @@ Still open: iCloud, Google and Exchange accounts, a physical device, and iPad.
 ## Known limits
 
 - On iOS 27.2, Apple's reply screen still shows the original date and time of a moved occurrence. The reply reaches the moved occurrence. Weekspan's details show the right time before that screen opens.
-- Weekspan's editor lets an invitee change a moved meeting. In the CalDAV test, a new title was sent to the server, while a new time was reported as saved but not kept. Not changed here.
+- Weekspan's editor lets an invitee change a moved meeting. In the CalDAV test, a new title was sent to the server, while a new time was reported as saved but not kept. That is #24 and is not changed here.

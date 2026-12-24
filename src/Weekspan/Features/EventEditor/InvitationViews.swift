@@ -73,13 +73,7 @@ struct InvitationList: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { Button("Done") { dismiss() } }
             .sheet(item: $selected) { event in
-                if store is LiveEventStoreClient {
-                    SystemEventDetail(original: event, allowsEditing: event.calendarAllowsModifications,
-                                      allowsPreview: hidden.isEmpty)
-                        .onDisappear { Task { await refresh() } }
-                } else {
-                    InvitationDetail(event: event, store: store, hidden: hidden, refresh: refresh)
-                }
+                InboxEventDetail(event: event, store: store, hidden: hidden, refresh: refresh)
             }
         }
     }
@@ -111,6 +105,24 @@ struct InvitationList: View {
                     .buttonStyle(.plain)
                 }
             }
+        }
+    }
+}
+
+struct InboxEventDetail: View {
+    let event: CalendarEvent
+    let store: any EventStoreClient
+    let hidden: Set<String>
+    let refresh: () async -> Void
+
+    var body: some View {
+        // Apple's screen shows a moved occurrence at its original time.
+        if store is LiveEventStoreClient && !event.isMovedOccurrence {
+            SystemEventDetail(original: event, allowsEditing: event.calendarAllowsModifications,
+                              allowsPreview: hidden.isEmpty)
+                .onDisappear { Task { await refresh() } }
+        } else {
+            InvitationDetail(event: event, store: store, hidden: hidden, refresh: refresh)
         }
     }
 }
@@ -173,7 +185,8 @@ struct InvitationDetail: View {
     }
 }
 
-// EventKit has no public call to set a reply, so its own screen must save it.
+// EventKit has no public call to set a reply, so Apple's screen must save it.
+// It shows a moved occurrence at its original time, but replies to that occurrence.
 struct InvitationReply: View {
     let event: CalendarEvent
     let store: any EventStoreClient
