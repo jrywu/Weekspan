@@ -1,8 +1,8 @@
-# Issue (number open): The middle of the View Invitation row ignores taps
+# Issue #28: The middle of the View Invitation row ignores taps
 
 ## Current status
 
-- Issue: not on GitHub yet
+- Issue: https://github.com/jrywu/Weekspan/issues/28
 - State: **fixed on a branch for 1.0.2, not merged or released yet**
 - Classification: action fails
 - Affected releases: 1.0.1
