@@ -75,12 +75,25 @@ iOS 18.1, one run each, no failures:
 - The 2 new UI tests, which use sample data.
 - `testRejectedMovesExplainWhyAndPreserveDates` and the 7 local calendar tests. Local calendars cannot hold a meeting from another organizer, so these do not try the real save for one.
 
+Real save with synced invitations, iOS 27.2, one run against a local test CalDAV server. The temporary probe is not in the repo:
+
+| Moved occurrence | New location | Drag | Alert | Sent to the server |
+| --- | --- | --- | --- | --- |
+| Someone else organizes | Refused | Refused | Saved | The alert; title, place, time and reply status unchanged |
+| The user organizes | Saved | Saved | Saved | All three changes |
+
+Delete on a moved, unanswered occurrence that someone else organizes:
+
+- Only that occurrence disappeared; the other four stayed.
+- iOS sent one update of the series, without the moved occurrence and with its original date as an exception (`EXDATE`).
+- The update contained no decline: the reply status stayed `NEEDS-ACTION`. No separate message to the organizer was sent.
+
 Still open:
 
-- The real EventKit save, drag and Delete with a synced invitation. A check against a local test CalDAV server was started on iOS 27.2 but not reached: the test account stayed inactive in Settings, so no events were synced.
+- A synced invitation on iOS 18.1, and Delete on an invitation that was already accepted.
 - iCloud, Google and Exchange accounts, a physical device and iPad.
 
 ## Known limits
 
 - Only moved occurrences are covered. Dragging an unmoved meeting that someone else organizes is unchanged.
-- Delete is still offered for these occurrences and is unchanged. What it does to the invitation is not checked yet.
+- Delete is still offered for these occurrences and is unchanged. It removes the occurrence for the user without declining it. Whether the organizer is told depends on the calendar server; the test server does not pass anything on.
