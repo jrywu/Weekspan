@@ -74,6 +74,11 @@ final class EventStoreMappingTests: XCTestCase {
         )
         let event = CalendarEvent(fields: fields)
         XCTAssertEqual(event.title, "(No title)")
+        XCTAssertTrue(event.isUntitled)
+        XCTAssertNil(event.titleToStore, "The placeholder must not reach the calendar")
+        var named = event
+        named.title = "Kites"
+        XCTAssertEqual(named.titleToStore, "Kites")
     }
 
     func testEmptyLocationAndNotesAreNormalisedToNil() {

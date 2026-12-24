@@ -57,6 +57,11 @@ final class WeekViewState {
     private(set) var pendingRecurringDrag: RecurringMove?
 
     let calendar: Calendar
+    private let now: () -> Date
+    // When the calendar last knew what day it was. The app can stay in memory overnight.
+    @ObservationIgnored private var lastToday: Date
+    // The weeks on screen in Month, which scrolls freely across month boundaries.
+    @ObservationIgnored var monthWindow: DateInterval?
 
     struct EditorContext: Identifiable {
         let id = UUID()
@@ -82,16 +87,19 @@ final class WeekViewState {
     }
 
     init(
-        weekAnchor: Date = .now,
+        weekAnchor: Date? = nil,
         calendar: Calendar = .autoupdatingCurrent,
         workWeekConfig: WorkWeekConfig = .monFri,
         spanLength: Int = 5,
         hiddenCalendarIDs: Set<String> = [],
         compactMode: Bool = false,
-        hourHeight: CGFloat = 80
+        hourHeight: CGFloat = 80,
+        now: @escaping () -> Date = { .now }
     ) {
         self.calendar = calendar
-        self.weekAnchor = weekAnchor
+        self.now = now
+        lastToday = now()
+        self.weekAnchor = weekAnchor ?? now()
         self.workWeekConfig = WorkWeekConfig(
             workdayWeekdays: calendar.spanWeekdays(length: spanLength, selected: workWeekConfig.workdayWeekdays),
             defaultVisibleHours: workWeekConfig.defaultVisibleHours
@@ -116,8 +124,7 @@ final class WeekViewState {
         case .day:
             return [calendar.startOfDay(for: weekAnchor)]
         case .threeDay:
-            let base = calendar.startOfDay(for: weekAnchor)
-            return (0..<3).compactMap { calendar.date(byAdding: .day, value: $0, to: base) }
+            return (0..<3).map { calendar.dayStart($0, daysFrom: weekAnchor) }
         case let .span(length):
             return calendar.spanDayStarts(
                 containing: weekAnchor,
@@ -151,7 +158,7 @@ final class WeekViewState {
         let days = visibleDayStarts
         let start = days.min() ?? calendar.startOfDay(for: weekAnchor)
         let last = days.max() ?? start
-        let end = calendar.date(byAdding: .day, value: 1, to: last) ?? last.addingTimeInterval(86_400)
+        let end = calendar.dayStart(1, daysFrom: last)
         let interval = DateInterval(start: start, end: end)
         let sources = await client.calendars()
         let visibleCalendarIDs = sources.map(\.id).filter { !hiddenCalendarIDs.contains($0) }
@@ -210,7 +217,7 @@ final class WeekViewState {
         if viewMode == .month {
             for bucket in newBuckets {
                 let day = bucket.dayStart
-                let end = calendar.date(byAdding: .day, value: 1, to: day) ?? day
+                let end = calendar.dayStart(1, daysFrom: day)
                 monthItems[day] = allDayEvents.filter { $0.start < end && $0.end > day }
                     + bucket.events.sorted { $0.start < $1.start }
             }
@@ -272,7 +279,7 @@ final class WeekViewState {
         let page = WeekViewState(weekAnchor: weekAnchor, calendar: calendar,
                                  workWeekConfig: workWeekConfig, spanLength: spanLength,
                                  hiddenCalendarIDs: hiddenCalendarIDs, compactMode: compactMode,
-                                 hourHeight: hourHeight)
+                                 hourHeight: hourHeight, now: now)
         page.viewMode = viewMode
         return page
     }
@@ -293,7 +300,47 @@ final class WeekViewState {
 
     func goToToday() {
         overviewResetID += 1
-        weekAnchor = .now
+        lastToday = now()
+        weekAnchor = lastToday
+    }
+
+    /// Call when the app reopens. If a new day has begun and the old today is still
+    /// on screen, show the new one. Leave any other date the user went to alone.
+    func returnToToday() {
+        let today = now()
+        defer { lastToday = today }
+        guard !calendar.isDate(lastToday, inSameDayAs: today), isOnScreen(lastToday) else { return }
+        // Month and Year keep their scroll position unless the heading has to change.
+        if !isSame(.month, today, weekAnchor) { overviewResetID += 1 }
+        weekAnchor = today
+    }
+
+    // A weekday hidden from the current week still counts, so + never offers a past Monday on a Saturday.
+    private func isOnScreen(_ date: Date) -> Bool {
+        switch viewMode {
+        case .day, .threeDay: return visibleDayStarts.contains { calendar.isDate($0, inSameDayAs: date) }
+        case .span, .agenda: return isSame(.weekOfYear, date, weekAnchor)
+        case .month:
+            guard let monthWindow else { return isSame(.month, date, weekAnchor) }
+            return monthWindow.start <= date && date < monthWindow.end
+        case .year: return isSame(.year, date, weekAnchor)
+        }
+    }
+
+    private func isSame(_ component: Calendar.Component, _ first: Date, _ second: Date) -> Bool {
+        calendar.dateInterval(of: component, for: first)?.start == calendar.dateInterval(of: component, for: second)?.start
+    }
+
+    private var firstDayOnScreen: Date {
+        switch viewMode {
+        case .month:
+            // Skip days of the previous month, which the grid only shows dimmed.
+            let month = calendar.dateInterval(of: .month, for: weekAnchor)?.start ?? weekAnchor
+            guard let monthWindow, monthWindow.start > month else { return month }
+            return monthWindow.start
+        case .year: return calendar.dateInterval(of: .year, for: weekAnchor)?.start ?? weekAnchor
+        default: return visibleDayStarts.first ?? weekAnchor
+        }
     }
 
     func fitHoursIfNeeded(viewport: CGFloat) {
@@ -306,6 +353,11 @@ final class WeekViewState {
     func setHourHeight(_ value: CGFloat) {
         if gridTopHour == nil { gridTopHour = CGFloat(visibleHours.lowerBound) }
         hourHeight = min(180, max(20, value))
+    }
+
+    /// The whole event behind a row or block, which may show only the part inside one day.
+    func wholeEvent(for slice: CalendarEvent) -> CalendarEvent {
+        eventsByID[slice.id] ?? slice
     }
 
     func openDetail(eventID: String) {
@@ -331,9 +383,16 @@ final class WeekViewState {
     }
 
     func presentCreateAtNextHour(reminder: Bool = false) {
-        let nextHour = calendar.component(.hour, from: Date()) + 1
-        let anchorDay = calendar.startOfDay(for: weekAnchor)
-        let start = calendar.date(byAdding: .hour, value: nextHour, to: anchorDay) ?? anchorDay
+        let today = now()
+        let start: Date
+        // Read the hour from the clock. Adding hours to midnight is off by one after the clocks change.
+        if isOnScreen(today) {
+            start = calendar.dateInterval(of: .hour, for: today)?.end ?? today
+        } else {
+            let hour = min(23, calendar.component(.hour, from: today) + 1)
+            let day = firstDayOnScreen
+            start = calendar.date(bySettingHour: hour, minute: 0, second: 0, of: day) ?? day
+        }
         presentCreateEditor(start: start, end: calendar.date(byAdding: .hour, value: 1, to: start) ?? start)
         editorContext?.reminderOnly = reminder
     }
@@ -344,9 +403,19 @@ final class WeekViewState {
 
     func clearWriteFailure() {
         writeFailure = nil
+        failedDraft = nil
+    }
+
+    // Only a failed save can be retried, and only while its own error is on screen.
+    private func fail(_ failure: PresentationFailure, retrying draft: CalendarEvent? = nil, span: EventSpan = .thisEventOnly) {
+        writeFailure = failure
+        failedDraft = draft
+        failedDraftSpan = span
     }
 
     func handle(_ deepLink: DeepLink, using client: any EventStoreClient) async {
+        // A link chooses its own date. Reopening the app must not replace it with today.
+        lastToday = now()
         switch deepLink {
         case .create:
             selectedEvent = nil
@@ -375,19 +444,23 @@ final class WeekViewState {
     func saveDraft(_ event: CalendarEvent, span: EventSpan, using client: any EventStoreClient) async {
         do {
             let savedID = try await client.save(event, span: span)
-            writeFailure = nil
-            failedDraft = nil
+            clearWriteFailure()
+            // Close at once. A second tap on Save would send a copy that is outdated by now.
+            // Details stay open only when the save fails, so the changes are kept.
+            editorContext = nil
+            if selectedEvent?.id == event.id { selectedEvent = nil }
             if !(client is MockEventStoreClient) {
                 await SpotlightDonor.shared.refresh(using: client, hidden: hiddenCalendarIDs, adding: savedID)
             }
             WidgetCenter.shared.reloadAllTimelines()
+        } catch EventStoreError.eventNotFound {
+            // The event changed elsewhere. Sending the same draft again would fail again.
+            fail(.move(.changed))
+            return
         } catch {
-            writeFailure = .write
-            failedDraft = event
-            failedDraftSpan = span
+            fail(.write, retrying: event, span: span)
             return
         }
-        editorContext = nil
         await loadEvents(using: client)
     }
 
@@ -405,13 +478,16 @@ final class WeekViewState {
             }
         } catch EventStoreError.unsafeOccurrenceDeletion {
             if selectedEvent?.id == id { selectedEvent = nil }
-            writeFailure = .unsafeOccurrenceDeletion
+            fail(.unsafeOccurrenceDeletion)
+            return
+        } catch EventStoreError.eventNotFound {
+            fail(.move(.changed))
             return
         } catch {
-            writeFailure = .write
+            fail(.write)
             return
         }
-        writeFailure = nil
+        clearWriteFailure()
         if selectedEvent?.id == id { selectedEvent = nil }
         WidgetCenter.shared.reloadAllTimelines()
         await loadEvents(using: client)
@@ -488,10 +564,10 @@ final class WeekViewState {
             try await client.move(original, to: start, span: span)
         } catch {
             await loadEvents(using: client)
-            writeFailure = .move(error as? MoveRejection)
+            fail(.move(error as? MoveRejection))
             return
         }
-        writeFailure = nil
+        clearWriteFailure()
         WidgetCenter.shared.reloadAllTimelines()
         await loadEvents(using: client)
     }

@@ -24,7 +24,14 @@ enum NextEventActivityController {
             in: DateInterval(start: now, end: now.addingTimeInterval(86_400)),
             calendars: allowed
         )
-        return events.first { !$0.isAllDay && $0.end > now }
+        return events.first { !$0.isAllDay && $0.status != .canceled && $0.end > now }
+    }
+
+    static func content(for event: CalendarEvent) -> ActivityContent<NextEventAttributes.ContentState> {
+        ActivityContent(
+            state: NextEventAttributes.ContentState(title: event.title, start: event.start, end: event.end),
+            staleDate: event.end
+        )
     }
 
     static func update(using client: any EventStoreClient, hidden: Set<String>) async {
@@ -40,10 +47,7 @@ enum NextEventActivityController {
         }
         guard request == revision else { return }
         expiry?.cancel()
-        let content = ActivityContent(
-            state: NextEventAttributes.ContentState(title: next.title, end: next.end),
-            staleDate: next.end
-        )
+        let content = Self.content(for: next)
         let activity: Activity<NextEventAttributes>?
         if let existing = Activity<NextEventAttributes>.activities.first {
             await existing.update(content)
@@ -55,6 +59,12 @@ enum NextEventActivityController {
         if let activity {
             let activityID = activity.id
             expiry = Task {
+                if next.start > .now {
+                    // Switch to the time remaining if the app is still running when the event begins.
+                    try? await Task.sleep(for: .seconds(next.start.timeIntervalSinceNow))
+                    guard !Task.isCancelled else { return }
+                    await Activity<NextEventAttributes>.activities.first { $0.id == activityID }?.update(content)
+                }
                 try? await Task.sleep(for: .seconds(max(0, next.end.timeIntervalSinceNow)))
                 guard !Task.isCancelled, let current = Activity<NextEventAttributes>.activities.first(where: { $0.id == activityID }),
                       current.content.state.end <= .now else { return }

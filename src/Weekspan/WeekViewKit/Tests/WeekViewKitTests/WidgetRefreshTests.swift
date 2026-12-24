@@ -50,7 +50,7 @@ final class WidgetRefreshTests: XCTestCase {
         defer { try? FileManager.default.removeItem(at: directory) }
         let client = MockEventStoreClient()
         let cache = EventCache(fileURL: directory.appendingPathComponent("sample.plist"))
-        let coordinator = RefreshCoordinator(client: client, cache: cache, recordFreshness: { _ in })
+        let coordinator = RefreshCoordinator(client: client, cache: cache, lastFreshness: { .now }, recordFreshness: { _ in })
         let now = Date()
         let source = CalendarSource(id: "demo", title: "Demo", sourceTitle: "Local", sourceType: .local,
                                     color: .placeholder, allowsContentModifications: true, isSubscribed: false)
@@ -90,9 +90,8 @@ extension WidgetRefreshTests {
         let sidecar = directory.appendingPathComponent("sample.tmp.plist")
         let cache = EventCache(fileURL: url)
         let timestamp = OSAllocatedUnfairLock<Date?>(initialState: nil)
-        let coordinator = RefreshCoordinator(client: client, cache: cache) { date in
-            timestamp.withLock { $0 = date }
-        }
+        let coordinator = RefreshCoordinator(client: client, cache: cache, lastFreshness: { timestamp.withLock { $0 } },
+                                             recordFreshness: { date in timestamp.withLock { $0 = date } })
         let now = Date()
         let config = RefreshConfiguration(spanLength: 7, workWeekConfig: .monFri, hiddenCalendarIDs: [])
         let source = CalendarSource(id: "art", title: "Studio", sourceTitle: "Local", sourceType: .local,

@@ -1,6 +1,19 @@
 ﻿import Foundation
 
 extension Calendar {
+    /// Midnight of the day `offset` days away. Where the clocks go forward at midnight,
+    /// that day starts at 01:00, and plain date math would carry 01:00 into later days.
+    public func dayStart(_ offset: Int, daysFrom date: Date) -> Date {
+        guard let day = self.date(byAdding: .day, value: offset, to: startOfDay(for: date)) else { return date }
+        return startOfDay(for: day)
+    }
+
+    /// Calendar days between two dates. Measured at noon, because a day can start at 01:00.
+    public func dayCount(from start: Date, to end: Date) -> Int {
+        func noon(_ date: Date) -> Date { self.date(bySettingHour: 12, minute: 0, second: 0, of: date) ?? date }
+        return dateComponents([.day], from: noon(start), to: noon(end)).day ?? 0
+    }
+
     public func monthGridDayStarts(containing date: Date) -> [Date] {
         guard let month = dateInterval(of: .month, for: date),
               let firstWeek = dateInterval(of: .weekOfYear, for: month.start) else { return [] }

@@ -351,9 +351,14 @@ struct EventEditor: View {
     private var isValid: Bool {
         (existingID == nil || hasChanges)
             && (repeatingEvent == nil || scopeLookupFinished)
-            && !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            && (editsUntitledEvent || !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             && end > start
             && writableCalendars.contains { $0.id == calendarID }
+    }
+
+    private var editsUntitledEvent: Bool {
+        if case .edit(let event) = mode { return event.isUntitled }
+        return false
     }
 
     private var hasCustomRecurrence: Bool {
@@ -395,7 +400,7 @@ struct EventEditor: View {
             start = s
             end = e
         case .edit(let event):
-            title = event.title
+            title = event.isUntitled ? "" : event.title
             location = event.location ?? ""
             urlString = event.url?.absoluteString ?? ""
             notes = event.notes ?? ""
@@ -433,7 +438,8 @@ struct EventEditor: View {
         )
         if case let .edit(original) = mode {
             event = original
-            event.title = title.trimmingCharacters(in: .whitespacesAndNewlines)
+            let newTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
+            if !newTitle.isEmpty { event.title = newTitle }
             event.location = location.isEmpty ? nil : location
             event.url = URL(string: urlString)
             event.notes = notes.isEmpty ? nil : notes

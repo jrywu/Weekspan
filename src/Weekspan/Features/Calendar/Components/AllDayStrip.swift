@@ -137,7 +137,7 @@ struct AllDayStrip: View {
         for day in dayStarts { result[day] = [] }
         for event in events {
             for day in dayStarts {
-                let dayEnd = calendar.date(byAdding: .day, value: 1, to: day) ?? day.addingTimeInterval(86_400)
+                let dayEnd = calendar.dayStart(1, daysFrom: day)
                 if event.start < dayEnd, event.end > day {
                     result[day, default: []].append(event)
                 }

@@ -93,7 +93,7 @@ extension CalendarEvent {
                 ? fields.identifier
                 : fields.occurrenceStart.map { CalendarEvent.occurrenceID(parentID: fields.identifier, start: $0) }
                 ?? fields.identifier,
-            title: fields.title.isEmpty ? "(No title)" : fields.title,
+            title: fields.title.isEmpty ? CalendarEvent.untitled : fields.title,
             location: fields.location?.isEmpty == false ? fields.location : nil,
             notes: fields.notes?.isEmpty == false ? fields.notes : nil,
             url: fields.url,

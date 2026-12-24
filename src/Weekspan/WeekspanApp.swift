@@ -110,6 +110,13 @@ private struct UITestCalendar: View {
             }
         }
         if arguments.contains("-EveryDay") { return everyDay(around: now) }
+        if arguments.contains("-OvernightEvent") {
+            // Monday 22:00 to Tuesday 02:00, so both days are in the default week.
+            let monday = Calendar.current.spanDayStarts(containing: now, length: 5, workdayWeekdays: [2, 3, 4, 5, 6])[0]
+            return [CalendarEvent(id: "night", title: "Night shift", start: monday.addingTimeInterval(22 * 3600),
+                                  end: monday.addingTimeInterval(26 * 3600), calendarID: "test",
+                                  calendarName: "Test Calendar")]
+        }
         if arguments.contains("-BusyWeek") {
             let days = Calendar.current.spanDayStarts(containing: now, length: 5, workdayWeekdays: [2,3,4,5,6])
             let base = 9 * 60
@@ -150,10 +157,11 @@ private struct UITestCalendar: View {
                               calendarID: "test", calendarColor: ColorRGBA(hex: "B24ABA"))
             ]
         }
-        if arguments.contains("-MovedException") {
+        if arguments.contains("-MovedException") || arguments.contains("-UntitledException") {
             let slot = Calendar.current.date(byAdding: .day, value: -14, to: start)
             return [CalendarEvent(fields: EventKitFields(
-                identifier: "exception", title: "Planning", start: start, end: start.addingTimeInterval(3600),
+                identifier: "exception", title: arguments.contains("-UntitledException") ? "" : "Planning",
+                start: start, end: start.addingTimeInterval(3600),
                 calendarID: "test", calendarName: "Test Calendar", isDetached: true, occurrenceStart: slot
             ))]
         }

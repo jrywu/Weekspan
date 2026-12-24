@@ -92,7 +92,9 @@ struct AgendaView: View {
             .sorted { $0.start < $1.start }
     }
 
-    private func requestDelete(_ event: CalendarEvent) {
+    private func requestDelete(_ row: CalendarEvent) {
+        // The store rejects a copy cut at midnight, because its start no longer matches the event.
+        let event = state.wholeEvent(for: row)
         if event.recurrenceRules.isEmpty && !event.isDetached && !event.hasCustomRecurrence {
             Task { await state.delete(event, span: .thisEventOnly, using: eventStore) }
         } else {
@@ -107,7 +109,7 @@ struct AgendaView: View {
 
     private func isAllDay(_ event: CalendarEvent, on day: Date) -> Bool {
         guard event.isAllDay else { return false }
-        let dayEnd = state.calendar.date(byAdding: .day, value: 1, to: day) ?? day
+        let dayEnd = state.calendar.dayStart(1, daysFrom: day)
         return event.start < dayEnd && event.end > day
     }
 

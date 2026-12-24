@@ -300,13 +300,14 @@ public actor LiveEventStoreClient: EventStoreClient {
     }
 
     private func apply(_ event: CalendarEvent, to target: EKEvent, destination: EKCalendar) {
-        if target.title != event.title { target.title = event.title }
+        if let title = event.titleToStore, target.title != title { target.title = title }
         if target.location != event.location { target.location = event.location }
         if target.notes != event.notes { target.notes = event.notes }
         if target.url != event.url { target.url = event.url }
+        // An all-day event drops the time of any date it is given, so this comes first.
+        if target.isAllDay != event.isAllDay { target.isAllDay = event.isAllDay }
         if target.startDate != event.start { target.startDate = event.start }
         if target.endDate != event.end { target.endDate = event.end }
-        if target.isAllDay != event.isAllDay { target.isAllDay = event.isAllDay }
         if target.timeZone != event.timeZone { target.timeZone = event.timeZone }
         let alerts = EventAlarmPartition(target.alarms ?? [])
         alerts.update(target, offsets: event.alarms.map(\.offsetMinutes))
@@ -372,11 +373,39 @@ public actor LiveEventStoreClient: EventStoreClient {
               record.hasRecurrenceRules == (!original.recurrenceRules.isEmpty || original.hasCustomRecurrence)
         else { throw MoveRejection.changed }
         let scope = try span.ekSpan
-        record.startDate = start
-        record.endDate = start.addingTimeInterval(original.duration)
+        var weekday: EKWeekday?
+        var days = Calendar(identifier: .gregorian)
+        days.timeZone = record.timeZone ?? .current
+        if span == .futureEvents, record.hasRecurrenceRules, !days.isDate(start, inSameDayAs: original.start) {
+            guard let rules = record.recurrenceRules, rules.count == 1, let rule = rules.first,
+                  rule.canChangeDay else { throw MoveRejection.detached } // Only this occurrence can be moved.
+            if rule.namesDays { weekday = EKWeekday(rawValue: days.component(.weekday, from: start)) }
+        }
         do {
-            try store.save(record, span: scope)
+            if let weekday {
+                // Split the series on its own day first. EventKit miscounts the remaining events
+                // when the start no longer fits the rule. Nothing is stored before the commit.
+                let end = record.recurrenceRules?.first?.recurrenceEnd
+                let later = original.start.addingTimeInterval(60)
+                record.startDate = days.isDate(later, inSameDayAs: original.start) ? later : original.start.addingTimeInterval(-60)
+                record.endDate = record.startDate.addingTimeInterval(original.duration)
+                try store.save(record, span: scope, commit: false)
+                guard let rule = record.recurrenceRules?.first, (rule.recurrenceEnd == nil) == (end == nil) else {
+                    throw MoveRejection.detached
+                }
+                record.recurrenceRules = [EKRecurrenceRule(
+                    recurrenceWith: .weekly, interval: rule.interval, daysOfTheWeek: [.init(weekday)],
+                    daysOfTheMonth: nil, monthsOfTheYear: nil, weeksOfTheYear: nil, daysOfTheYear: nil,
+                    setPositions: nil, end: rule.recurrenceEnd)]
+            }
+            record.startDate = start
+            record.endDate = start.addingTimeInterval(original.duration)
+            try store.save(record, span: scope, commit: false)
+            try store.commit()
             continuation.yield()
+        } catch let error as MoveRejection {
+            store.reset()
+            throw error
         } catch {
             store.reset()
             throw EventStoreError.underlying(error.localizedDescription)
@@ -584,6 +613,17 @@ extension RecurrenceRule {
 }
 
 extension EKRecurrenceRule {
+    var namesDays: Bool {
+        ![daysOfTheMonth, monthsOfTheYear, weeksOfTheYear, daysOfTheYear, setPositions]
+            .allSatisfy { ($0 ?? []).isEmpty } || !(daysOfTheWeek ?? []).isEmpty
+    }
+
+    // A rule without named days follows the start date. One named weekday can be replaced.
+    // With anything else it is unclear which days a move to another day should change.
+    var canChangeDay: Bool {
+        !namesDays || (frequency == .weekly && daysOfTheWeek?.count == 1 && !needsFullEditor)
+    }
+
     // Editing an unsupported pattern as a plain interval would lose its constraints.
     var needsFullEditor: Bool {
         if interval > 365 || (recurrenceEnd?.occurrenceCount ?? 0) > 999 { return true }

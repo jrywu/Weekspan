@@ -18,7 +18,7 @@ struct WorkWeekProvider: TimelineProvider {
     func getSnapshot(in context: Context, completion: @escaping (WorkWeekEntry) -> Void) {
         Task {
             let cache = await EventCache.shared.read()
-            let events = cache?.events ?? []
+            let events = cache?.events(in: .current) ?? []
             let config = cache?.workWeekConfig ?? .monFri
             completion(makeEntry(at: .now, events: events, config: config, spanLength: cache?.spanLength ?? 5))
         }
@@ -28,7 +28,7 @@ struct WorkWeekProvider: TimelineProvider {
         Task {
             let now = Date()
             let cache = await EventCache.shared.read()
-            let events = cache?.events ?? []
+            let events = cache?.events(in: .current) ?? []
             let workWeekConfig = cache?.workWeekConfig ?? .monFri
             let breakpoints = WidgetTimelinePolicy.entryDates(now: now)
             let entries = breakpoints.prefix(50).map { date in

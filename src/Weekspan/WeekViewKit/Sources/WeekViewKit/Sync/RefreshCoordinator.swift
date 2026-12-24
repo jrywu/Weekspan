@@ -36,6 +36,18 @@ public struct RefreshConfiguration: Sendable {
         self.workWeekConfig = workWeekConfig
         self.hiddenCalendarIDs = hiddenCalendarIDs
     }
+
+    @MainActor
+    public init(_ preferences: Preferences) {
+        self.init(
+            spanLength: preferences.spanLength,
+            workWeekConfig: WorkWeekConfig(
+                workdayWeekdays: preferences.workdayWeekdays,
+                defaultVisibleHours: preferences.visibleHours
+            ),
+            hiddenCalendarIDs: preferences.hiddenCalendarIDs
+        )
+    }
 }
 
 public actor RefreshCoordinator {
@@ -43,14 +55,17 @@ public actor RefreshCoordinator {
     private let cache: EventCache
     private let calendar: Calendar
     private let recordFreshness: @Sendable (Date?) -> Void
+    private let lastFreshness: @Sendable () -> Date?
     private var revision = 0
 
     public init(
         client: any EventStoreClient,
         cache: EventCache = .shared,
         calendar: Calendar = .autoupdatingCurrent,
+        lastFreshness: @escaping @Sendable () -> Date? = { WidgetFreshnessState.writtenAt },
         recordFreshness: @escaping @Sendable (Date?) -> Void = { WidgetFreshnessState.writtenAt = $0 }
     ) {
+        self.lastFreshness = lastFreshness
         self.recordFreshness = recordFreshness
         self.client = client
         self.cache = cache
@@ -63,6 +78,7 @@ public actor RefreshCoordinator {
         await cache.clear()
     }
 
+    /// Returns whether the widgets need to reload.
     @discardableResult
     public func refresh(anchor: Date, configuration: RefreshConfiguration) async -> Bool {
         revision += 1
@@ -82,7 +98,8 @@ public actor RefreshCoordinator {
         let events = await client.events(in: interval, calendars: visibleIDs)
         let old = await cache.read()
         let snapshot = EventCacheEnvelope(events: events, workWeekConfig: configuration.workWeekConfig,
-                                          validInterval: interval, spanLength: configuration.spanLength)
+                                          validInterval: interval, spanLength: configuration.spanLength,
+                                          timeZoneID: calendar.timeZone.identifier)
         let access = await client.authorizationStatus()
         guard request == revision else { return false }
         guard access == .fullAccess else {
@@ -91,8 +108,14 @@ public actor RefreshCoordinator {
         }
         guard old?.validInterval != interval
                 || old?.spanLength != configuration.spanLength
+                || old?.timeZoneID != snapshot.timeZoneID
                 || old?.events != snapshot.events
-                || old?.workWeekConfig != configuration.workWeekConfig else { return false }
+                || old?.workWeekConfig != configuration.workWeekConfig else {
+            // The file is still right. Say so, and reload only widgets that may show it as out of date.
+            let wasStale = lastFreshness().map { RefreshPolicy.isStale(writtenAt: $0) } ?? true
+            recordFreshness(snapshot.writtenAt)
+            return wasStale
+        }
         let written = await cache.write(snapshot)
         guard request == revision else { return false }
         recordFreshness(written ? snapshot.writtenAt : nil)

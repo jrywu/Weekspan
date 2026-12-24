@@ -55,7 +55,7 @@ extension WidgetPrivacyTests {
             XCTAssertEqual(entry.minutesUntilNext, empty ? 0 : max(0, minutes))
             XCTAssertEqual(entry.nextEvent == nil, empty)
             let view = HStack(spacing: 12) {
-                NextEventsView(upcomingEvents: empty ? [] : Array(rows.prefix(min(3, index + 1))))
+                NextEventsView(upcomingEvents: empty ? [] : Array(rows.prefix(min(3, index + 1))), date: now)
                     .frame(width: 128, height: 128)
                 LockScreenRectangularView(entry: entry).frame(width: 150, height: 64)
                 LockScreenCircularView(entry: entry).frame(width: 64, height: 64)
