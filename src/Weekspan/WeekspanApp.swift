@@ -153,7 +153,8 @@ private struct UITestCalendar: View {
         if arguments.contains("-MovedException") || arguments.contains("-UntitledException") {
             let slot = Calendar.current.date(byAdding: .day, value: -14, to: start)
             return [CalendarEvent(fields: EventKitFields(
-                identifier: "exception", title: arguments.contains("-UntitledException") ? "" : "Planning", start: start, end: start.addingTimeInterval(3600),
+                identifier: "exception", title: arguments.contains("-UntitledException") ? "" : "Planning",
+                start: start, end: start.addingTimeInterval(3600),
                 calendarID: "test", calendarName: "Test Calendar", isDetached: true, occurrenceStart: slot
             ))]
         }

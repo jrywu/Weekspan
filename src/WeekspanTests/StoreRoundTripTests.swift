@@ -129,7 +129,8 @@ extension LocalCalendarTests {
                     let second = try XCTUnwrap(initial.dropFirst().first)
                     try await client.move(second, to: try morning(7 + days, 11), span: .futureEvents)
                     let moved = await read(range, calendar)
-                    XCTAssertEqual(moved.map(\.start), [start] + (try [7, 14, 21].map { try morning($0 + days, 11) }),
+                    let later = try [7, 14, 21].map { try morning($0 + days, 11) }
+                    XCTAssertEqual(moved.map(\.start), [start] + later,
                                    "Weekdays \(String(describing: weekdays)), \(days) days later")
                 }
             }
