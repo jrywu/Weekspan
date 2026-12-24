@@ -36,6 +36,18 @@ public struct RefreshConfiguration: Sendable {
         self.workWeekConfig = workWeekConfig
         self.hiddenCalendarIDs = hiddenCalendarIDs
     }
+
+    @MainActor
+    public init(_ preferences: Preferences) {
+        self.init(
+            spanLength: preferences.spanLength,
+            workWeekConfig: WorkWeekConfig(
+                workdayWeekdays: preferences.workdayWeekdays,
+                defaultVisibleHours: preferences.visibleHours
+            ),
+            hiddenCalendarIDs: preferences.hiddenCalendarIDs
+        )
+    }
 }
 
 public actor RefreshCoordinator {
