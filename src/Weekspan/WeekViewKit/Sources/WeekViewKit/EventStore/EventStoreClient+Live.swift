@@ -468,7 +468,8 @@ extension CalendarSource {
             id: ekCalendar.calendarIdentifier,
             title: ekCalendar.title,
             sourceTitle: ekCalendar.source.title,
-            sourceType: SourceType(ekSource: ekCalendar.source.sourceType),
+            // The Birthdays calendar can belong to a source of another type.
+            sourceType: ekCalendar.type == .birthday ? .birthdays : SourceType(ekSource: ekCalendar.source.sourceType),
             color: ColorRGBA(cgColor: ekCalendar.cgColor),
             allowsContentModifications: ekCalendar.allowsContentModifications,
             isSubscribed: ekCalendar.isSubscribed,
