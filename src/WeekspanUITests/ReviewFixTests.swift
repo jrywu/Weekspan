@@ -134,6 +134,20 @@ final class ReviewFixTests: XCTestCase {
         XCTAssertTrue(block("Kites").waitForExistence(timeout: 5))
     }
 
+    func testInvitationRowReactsBetweenItsTexts() {
+        launch("-Invitations")
+        tap(app.buttons["Inbox"])
+        tap(app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Design review")).firstMatch)
+        let row = app.buttons["View Invitation"].firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        let first = row.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Invitation from")).firstMatch.frame
+        let second = row.staticTexts["View Invitation"].firstMatch.frame
+        XCTAssertGreaterThan(second.minX - first.maxX, 10)
+        let gap = CGVector(dx: (first.maxX + second.minX) / 2 - row.frame.minX, dy: row.frame.height / 2)
+        row.coordinate(withNormalizedOffset: .zero).withOffset(gap).tap()
+        XCTAssertTrue(app.buttons["Accept"].waitForExistence(timeout: 5))
+    }
+
     func testOvernightEventDeletesFromSecondDayInAgenda() {
         launch("-OvernightEvent", "-SevenDays")
         if app.buttons["sidebar.Agenda"].exists {
