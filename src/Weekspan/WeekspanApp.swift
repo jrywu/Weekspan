@@ -165,6 +165,21 @@ private struct UITestCalendar: View {
                 calendarID: "test", calendarName: "Test Calendar", isDetached: true, occurrenceStart: slot
             ))]
         }
+        if arguments.contains("-MovedInvitation") {
+            let organizer = Attendee(name: "Sam Lee", email: nil, status: .accepted, role: .chair, isCurrentUser: false)
+            let me = Attendee(name: "You", email: nil, status: .pending, role: .required, isCurrentUser: true)
+            func occurrence(_ title: String, _ start: Date, slot: Date, moved: Bool) -> CalendarEvent {
+                CalendarEvent(fields: EventKitFields(
+                    identifier: moved ? "exception" : "series", title: title,
+                    start: start, end: start.addingTimeInterval(3600), calendarID: "test", calendarName: "Work",
+                    recurrenceRules: moved ? [] : [RecurrenceRule(frequency: .weekly)], attendees: [me, organizer],
+                    organiser: organizer, userParticipationStatus: .pending, isDetached: moved, occurrenceStart: slot))
+            }
+            let slot = Calendar.current.date(byAdding: .day, value: -14, to: start) ?? start
+            let regular = start.addingTimeInterval(-7200)
+            return [occurrence("Planning", start, slot: slot, moved: true),
+                    occurrence("Workshop", regular, slot: regular, moved: false)]
+        }
         if arguments.contains("-LinkedException") {
             return [-1, 0, 1].map { offset in
                 let slot = Calendar.current.date(byAdding: .day, value: offset, to: start) ?? start

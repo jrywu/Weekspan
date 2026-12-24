@@ -250,5 +250,6 @@
 "Open the all-day event to change its date." = "Abra o evento de dia inteiro para alterar a data.";
 "Only this occurrence can be moved." = "Só é possível mover esta ocorrência.";
 "This calendar is read-only." = "Este calendário é somente leitura.";
+"Only the organizer can change this meeting. You can still change the alert." = "Só o organizador pode alterar esta reunião. Você ainda pode mudar o alerta.";
 "Couldn’t move the event. Please try again." = "Não foi possível mover o evento. Tente novamente.";
 "Privacy Policy" = "Política de privacidade";

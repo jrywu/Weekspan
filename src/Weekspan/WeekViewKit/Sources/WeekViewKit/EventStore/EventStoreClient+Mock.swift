@@ -97,6 +97,11 @@ public actor MockEventStoreClient: EventStoreClient {
         guard access == .fullAccess || access == .writeOnly else {
             throw EventStoreError.accessDenied
         }
+        if let current = eventsByID[event.id], current.allowsOnlyAlertChanges {
+            var baseline = current
+            if case let .movedOccurrence(original) = span { baseline = original }
+            guard event.changesOnlyAlerts(from: baseline) else { throw EventStoreError.accessDenied }
+        }
         if case let .series(original, anchorID, entire) = span {
             let events = members(of: original)
             guard let anchor = events.first(where: { $0.id == anchorID }), eventsByID[original.id] != nil,
@@ -118,6 +123,7 @@ public actor MockEventStoreClient: EventStoreClient {
               current.start == original.start, current.isDetached == original.isDetached
         else { throw MoveRejection.changed }
         guard current.calendarAllowsModifications else { throw MoveRejection.readOnly }
+        guard !current.allowsOnlyAlertChanges else { throw MoveRejection.notOrganizer }
         guard !current.isAllDay else { throw MoveRejection.allDay }
         guard !current.isDetached || span == .thisEventOnly else { throw MoveRejection.detached }
         guard current.end == original.end, current.status != .canceled,

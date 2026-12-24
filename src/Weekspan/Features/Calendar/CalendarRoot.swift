@@ -118,6 +118,7 @@ struct CalendarRoot: View {
                         event: event,
                         store: eventStore,
                         hidden: preferences.hiddenCalendarIDs,
+                        refresh: refreshInvitations,
                         onSave: { draft, span in
                             Task { await state.saveDraft(draft, span: span, using: eventStore) }
                         },

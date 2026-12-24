@@ -54,7 +54,7 @@ tests = json.loads((root / "tests.json").read_text())
 ran = {case["name"].split("(")[0] for group in tests["testNodes"] for case in leaves(group)
        if "LocalCalendarTests" in case.get("nodeIdentifier", "")}
 required = {"testNativeCreation", "testMovePreservesIndependentEdit", "testCalendarColorRoundTrip",
-            "testDetachedSeriesScopes", "testWeeklyNotesAfterMovingOccurrence", "testLocalSeriesRoundTrip"}
+            "testDetachedSeriesScopes", "testInboxOpensTheSelectedOccurrence", "testWeeklyNotesAfterMovingOccurrence", "testLocalSeriesRoundTrip"}
 if required - ran:
     sys.exit("Missing EventKit tests: " + ", ".join(sorted(required - ran)))
 PY

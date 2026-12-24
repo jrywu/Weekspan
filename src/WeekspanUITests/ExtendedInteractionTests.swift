@@ -763,6 +763,65 @@ final class ExtendedInteractionTests: XCTestCase {
         XCTAssertTrue(block("Planning updated").waitForExistence(timeout: 5))
     }
 
+    func testMovedInvitationReplyFromCalendar() {
+        launch("-MovedInvitation")
+        for (action, result) in [("Accept", "Accepted"), ("Maybe", "Maybe"), ("Decline", "Declined")] {
+            tap(block())
+            tap(app.buttons["View Invitation"])
+            tap(app.buttons[action])
+            XCTAssertTrue(app.buttons["Inbox"].waitForExistence(timeout: 8))
+            tap(block())
+            XCTAssertTrue(app.staticTexts[result].firstMatch.waitForExistence(timeout: 5))
+            capture("Moved invitation \(result)")
+            XCTAssertTrue(app.buttons["Edit"].exists)
+            tap(app.buttons["Done"])
+        }
+        // The rest of the series still waits for its own reply.
+        tap(block("Workshop"))
+        XCTAssertTrue(app.staticTexts["Awaiting your reply"].waitForExistence(timeout: 5))
+    }
+
+    func testMovedInvitationAllowsOnlyAlertChanges() {
+        launch("-MovedInvitation")
+        tap(block())
+        XCTAssertTrue(app.buttons["Edit"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["eventAvailability"].exists)
+        tap(app.buttons["Edit"])
+        XCTAssertTrue(app.staticTexts[organizerOnly].waitForExistence(timeout: 5))
+        capture("Moved invitation editor")
+        for field in ["Title", "Location", "Video link or URL"] {
+            XCTAssertFalse(app.textFields[field].isEnabled, field)
+        }
+        XCTAssertFalse(app.buttons["startTime"].isEnabled)
+        XCTAssertFalse(app.switches["All day"].firstMatch.isEnabled)
+        XCTAssertFalse(app.buttons["Save"].isEnabled)
+        if !app.buttons["Add Alert"].isHittable { app.swipeUp() }
+        tap(app.buttons["Add Alert"])
+        tap(app.buttons["15 minutes before"])
+        tap(app.buttons["Save"])
+        tap(app.buttons["Save For This Event Only"])
+        XCTAssertTrue(app.textFields["Title"].waitForNonExistence(timeout: 5))
+        tap(block())
+        XCTAssertTrue(app.buttons["15 minutes before"].waitForExistence(timeout: 5))
+    }
+
+    func testMovedInvitationCannotBeDragged() {
+        launch("-MovedInvitation")
+        let event = block()
+        XCTAssertTrue(event.waitForExistence(timeout: 5))
+        let original = event.frame
+        let center = event.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        center.press(forDuration: 0.8, thenDragTo: center.withOffset(CGVector(dx: 0, dy: 60)))
+        let alert = app.alerts.firstMatch
+        XCTAssertTrue(alert.waitForExistence(timeout: 5))
+        XCTAssertTrue(alert.staticTexts[organizerOnly].exists)
+        alert.buttons["Dismiss"].tap()
+        XCTAssertTrue(alert.waitForNonExistence(timeout: 5))
+        XCTAssertEqual(event.frame.minY, original.minY, accuracy: 2)
+    }
+
+    private let organizerOnly = "Only the organizer can change this meeting. You can still change the alert."
+
     // Returning from a pushed page must not count the edits made so far as saved.
     func testMovedExceptionKeepsChangesAfterChoosingAlert() {
         launch("-MovedException")
