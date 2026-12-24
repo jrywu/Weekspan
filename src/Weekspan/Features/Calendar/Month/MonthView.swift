@@ -54,7 +54,9 @@ struct MonthView: View {
                 let height = max(44, proxy.size.height / CGFloat(rows))
                 let width = proxy.size.width / 7
                 let first = days.first ?? origin
+                let weeks = Int((proxy.size.height / height).rounded())
                 OverviewScroller(settled: $settledWeek, moved: { week in
+                    showWindow(first: first, week: week, weeks: weeks)
                     // A week may belong to two months. Use the middle of the
                     // viewport so the heading follows the predominant month.
                     let middle = week * 7 + Int(proxy.size.height / height * 3.5)
@@ -71,6 +73,7 @@ struct MonthView: View {
                     }
                     .scrollTargetLayout()
                 }
+                .onAppear { showWindow(first: first, week: settledWeek, weeks: weeks) }
                 .id(proxy.size)
                 .clipped()
             }
@@ -78,6 +81,12 @@ struct MonthView: View {
         .task(id: state.weekAnchor) {
             await state.loadEvents(using: eventStore)
         }
+    }
+
+    private func showWindow(first: Date, week: Int, weeks: Int) {
+        guard let start = calendar.date(byAdding: .day, value: week * 7, to: first),
+              let end = calendar.date(byAdding: .day, value: max(1, weeks) * 7, to: start) else { return }
+        state.monthWindow = DateInterval(start: start, end: end)
     }
 
     private func weekRow(first: Date, offset: Int, width: CGFloat, height: CGFloat) -> some View {

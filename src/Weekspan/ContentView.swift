@@ -66,7 +66,9 @@ struct ContentView: View {
                 Task { await state.handle(deepLink, using: eventStore) }
             }
             .onChange(of: scenePhase) { _, phase in
-                if phase == .active { Task { await state.loadEvents(using: eventStore) } }
+                guard phase == .active else { return }
+                state.returnToToday()
+                Task { await state.loadEvents(using: eventStore) }
             }
             .onReceive(NotificationCenter.default.publisher(for: .NSSystemTimeZoneDidChange)) { _ in
                 Task { await state.loadEvents(using: eventStore) }

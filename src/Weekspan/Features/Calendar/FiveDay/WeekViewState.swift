@@ -57,6 +57,11 @@ final class WeekViewState {
     private(set) var pendingRecurringDrag: RecurringMove?
 
     let calendar: Calendar
+    private let now: () -> Date
+    // When the calendar last knew what day it was. The app can stay in memory overnight.
+    @ObservationIgnored private var lastToday: Date
+    // The weeks on screen in Month, which scrolls freely across month boundaries.
+    @ObservationIgnored var monthWindow: DateInterval?
 
     struct EditorContext: Identifiable {
         let id = UUID()
@@ -82,16 +87,19 @@ final class WeekViewState {
     }
 
     init(
-        weekAnchor: Date = .now,
+        weekAnchor: Date? = nil,
         calendar: Calendar = .autoupdatingCurrent,
         workWeekConfig: WorkWeekConfig = .monFri,
         spanLength: Int = 5,
         hiddenCalendarIDs: Set<String> = [],
         compactMode: Bool = false,
-        hourHeight: CGFloat = 80
+        hourHeight: CGFloat = 80,
+        now: @escaping () -> Date = { .now }
     ) {
         self.calendar = calendar
-        self.weekAnchor = weekAnchor
+        self.now = now
+        lastToday = now()
+        self.weekAnchor = weekAnchor ?? now()
         self.workWeekConfig = WorkWeekConfig(
             workdayWeekdays: calendar.spanWeekdays(length: spanLength, selected: workWeekConfig.workdayWeekdays),
             defaultVisibleHours: workWeekConfig.defaultVisibleHours
@@ -272,7 +280,7 @@ final class WeekViewState {
         let page = WeekViewState(weekAnchor: weekAnchor, calendar: calendar,
                                  workWeekConfig: workWeekConfig, spanLength: spanLength,
                                  hiddenCalendarIDs: hiddenCalendarIDs, compactMode: compactMode,
-                                 hourHeight: hourHeight)
+                                 hourHeight: hourHeight, now: now)
         page.viewMode = viewMode
         return page
     }
@@ -293,7 +301,47 @@ final class WeekViewState {
 
     func goToToday() {
         overviewResetID += 1
-        weekAnchor = .now
+        lastToday = now()
+        weekAnchor = lastToday
+    }
+
+    /// Call when the app reopens. If a new day has begun and the old today is still
+    /// on screen, show the new one. Leave any other date the user went to alone.
+    func returnToToday() {
+        let today = now()
+        defer { lastToday = today }
+        guard !calendar.isDate(lastToday, inSameDayAs: today), isOnScreen(lastToday) else { return }
+        // Month and Year keep their scroll position unless the heading has to change.
+        if !isSame(.month, today, weekAnchor) { overviewResetID += 1 }
+        weekAnchor = today
+    }
+
+    // A weekday hidden from the current week still counts, so + never offers a past Monday on a Saturday.
+    private func isOnScreen(_ date: Date) -> Bool {
+        switch viewMode {
+        case .day, .threeDay: return visibleDayStarts.contains { calendar.isDate($0, inSameDayAs: date) }
+        case .span, .agenda: return isSame(.weekOfYear, date, weekAnchor)
+        case .month:
+            guard let monthWindow else { return isSame(.month, date, weekAnchor) }
+            return monthWindow.start <= date && date < monthWindow.end
+        case .year: return isSame(.year, date, weekAnchor)
+        }
+    }
+
+    private func isSame(_ component: Calendar.Component, _ first: Date, _ second: Date) -> Bool {
+        calendar.dateInterval(of: component, for: first)?.start == calendar.dateInterval(of: component, for: second)?.start
+    }
+
+    private var firstDayOnScreen: Date {
+        switch viewMode {
+        case .month:
+            // Skip days of the previous month, which the grid only shows dimmed.
+            let month = calendar.dateInterval(of: .month, for: weekAnchor)?.start ?? weekAnchor
+            guard let monthWindow, monthWindow.start > month else { return month }
+            return monthWindow.start
+        case .year: return calendar.dateInterval(of: .year, for: weekAnchor)?.start ?? weekAnchor
+        default: return visibleDayStarts.first ?? weekAnchor
+        }
     }
 
     func fitHoursIfNeeded(viewport: CGFloat) {
@@ -331,9 +379,16 @@ final class WeekViewState {
     }
 
     func presentCreateAtNextHour(reminder: Bool = false) {
-        let nextHour = calendar.component(.hour, from: Date()) + 1
-        let anchorDay = calendar.startOfDay(for: weekAnchor)
-        let start = calendar.date(byAdding: .hour, value: nextHour, to: anchorDay) ?? anchorDay
+        let today = now()
+        let start: Date
+        // Read the hour from the clock. Adding hours to midnight is off by one after the clocks change.
+        if isOnScreen(today) {
+            start = calendar.dateInterval(of: .hour, for: today)?.end ?? today
+        } else {
+            let hour = min(23, calendar.component(.hour, from: today) + 1)
+            let day = firstDayOnScreen
+            start = calendar.date(bySettingHour: hour, minute: 0, second: 0, of: day) ?? day
+        }
         presentCreateEditor(start: start, end: calendar.date(byAdding: .hour, value: 1, to: start) ?? start)
         editorContext?.reminderOnly = reminder
     }
@@ -347,6 +402,8 @@ final class WeekViewState {
     }
 
     func handle(_ deepLink: DeepLink, using client: any EventStoreClient) async {
+        // A link chooses its own date. Reopening the app must not replace it with today.
+        lastToday = now()
         switch deepLink {
         case .create:
             selectedEvent = nil
