@@ -52,7 +52,8 @@ The real-store tests moved single occurrences, but never a whole series to anoth
 
 - The package tests pass.
 - The real-store tests pass in a local calendar on iOS 18.1 and 27.2 simulators.
-- Still open: one more run of all tests on the final code, a real device, a synced calendar account and the existing UI tests.
+- On the combined code for 1.0.2, all package tests, app unit tests and UI tests that run on an iPhone pass on an iOS 27.2 simulator.
+- Still open: a real device and a synced calendar account.
 
 ## Known limits
 

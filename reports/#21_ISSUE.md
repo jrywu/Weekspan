@@ -47,7 +47,8 @@ The tests of the next event used only confirmed events.
 ## Verification done and still open
 
 - The package tests pass, and the app unit tests pass on iOS 18.1 and 27.2 simulators.
-- Still open: one more run of all tests on the final code, the existing UI tests, and the bug itself on a real device. The widgets and the Live Activity were not looked at on a Home Screen or Lock Screen.
+- On the combined code for 1.0.2, all package tests, app unit tests and UI tests that run on an iPhone pass on an iOS 27.2 simulator.
+- Still open: the bug itself on a real device. The widgets and the Live Activity were not looked at on a Home Screen or Lock Screen.
 
 ## Known limits
 
