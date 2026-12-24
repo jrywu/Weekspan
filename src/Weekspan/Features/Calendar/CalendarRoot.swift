@@ -119,7 +119,6 @@ struct CalendarRoot: View {
                         store: eventStore,
                         hidden: preferences.hiddenCalendarIDs,
                         onSave: { draft, span in
-                            state.selectedEvent = nil
                             Task { await state.saveDraft(draft, span: span, using: eventStore) }
                         },
                         onClose: { state.selectedEvent = nil },
@@ -131,6 +130,7 @@ struct CalendarRoot: View {
                             Task { await state.deleteSelected(span: span, using: eventStore) }
                         }
                     )
+                    .modifier(WriteFailureAlert(state: state, eventStore: eventStore))
                 }
             }
             .sheet(isPresented: Binding(
@@ -170,22 +170,11 @@ struct CalendarRoot: View {
                         }
                     )
                     .presentationSizing(.form)
+                    .modifier(WriteFailureAlert(state: state, eventStore: eventStore))
                 }
             }
-            .alert(
-                LocalizedStringKey(state.writeFailure?.message ?? ""),
-                isPresented: Binding(
-                    get: { state.writeFailure != nil },
-                    set: { if !$0 { state.clearWriteFailure() } }
-                )
-            ) {
-                if let draft = state.failedDraft {
-                    Button("Retry") {
-                        Task { await state.saveDraft(draft, span: state.failedDraftSpan, using: eventStore) }
-                    }
-                }
-                Button("Dismiss", role: .cancel) { state.clearWriteFailure() }
-            }
+            .modifier(WriteFailureAlert(state: state, eventStore: eventStore,
+                                        coveredBySheet: state.selectedEvent != nil || state.editorContext != nil))
             .confirmationDialog(
                 "Move recurring event:",
                 isPresented: Binding(

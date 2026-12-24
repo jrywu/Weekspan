@@ -403,6 +403,14 @@ final class WeekViewState {
 
     func clearWriteFailure() {
         writeFailure = nil
+        failedDraft = nil
+    }
+
+    // Only a failed save can be retried, and only while its own error is on screen.
+    private func fail(_ failure: PresentationFailure, retrying draft: CalendarEvent? = nil, span: EventSpan = .thisEventOnly) {
+        writeFailure = failure
+        failedDraft = draft
+        failedDraftSpan = span
     }
 
     func handle(_ deepLink: DeepLink, using client: any EventStoreClient) async {
@@ -436,19 +444,22 @@ final class WeekViewState {
     func saveDraft(_ event: CalendarEvent, span: EventSpan, using client: any EventStoreClient) async {
         do {
             let savedID = try await client.save(event, span: span)
-            writeFailure = nil
-            failedDraft = nil
+            clearWriteFailure()
             if !(client is MockEventStoreClient) {
                 await SpotlightDonor.shared.refresh(using: client, hidden: hiddenCalendarIDs, adding: savedID)
             }
             WidgetCenter.shared.reloadAllTimelines()
+        } catch EventStoreError.eventNotFound {
+            // The event changed elsewhere. Sending the same draft again would fail again.
+            fail(.move(.changed))
+            return
         } catch {
-            writeFailure = .write
-            failedDraft = event
-            failedDraftSpan = span
+            fail(.write, retrying: event, span: span)
             return
         }
         editorContext = nil
+        // Details stay open until the save succeeds, so a failure keeps the changes.
+        if selectedEvent?.id == event.id { selectedEvent = nil }
         await loadEvents(using: client)
     }
 
@@ -466,13 +477,16 @@ final class WeekViewState {
             }
         } catch EventStoreError.unsafeOccurrenceDeletion {
             if selectedEvent?.id == id { selectedEvent = nil }
-            writeFailure = .unsafeOccurrenceDeletion
+            fail(.unsafeOccurrenceDeletion)
+            return
+        } catch EventStoreError.eventNotFound {
+            fail(.move(.changed))
             return
         } catch {
-            writeFailure = .write
+            fail(.write)
             return
         }
-        writeFailure = nil
+        clearWriteFailure()
         if selectedEvent?.id == id { selectedEvent = nil }
         WidgetCenter.shared.reloadAllTimelines()
         await loadEvents(using: client)
@@ -549,10 +563,10 @@ final class WeekViewState {
             try await client.move(original, to: start, span: span)
         } catch {
             await loadEvents(using: client)
-            writeFailure = .move(error as? MoveRejection)
+            fail(.move(error as? MoveRejection))
             return
         }
-        writeFailure = nil
+        clearWriteFailure()
         WidgetCenter.shared.reloadAllTimelines()
         await loadEvents(using: client)
     }
