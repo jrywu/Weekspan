@@ -114,7 +114,8 @@ final class ExtendedInteractionTests: XCTestCase {
         tap(block("Workshop"))
         XCTAssertTrue(app.buttons["15 minutes before"].waitForExistence(timeout: 5))
         let system = app.staticTexts["Other Alerts"]
-        XCTAssertTrue(system.waitForExistence(timeout: 5))
+        reveal(system)
+        XCTAssertTrue(system.exists)
         XCTAssertFalse(app.buttons["At time of event"].exists)
         capture("80 Mixed alerts")
         tap(app.buttons["15 minutes before"])
@@ -125,9 +126,11 @@ final class ExtendedInteractionTests: XCTestCase {
         XCTAssertTrue(app.buttons["Save"].waitForNonExistence(timeout: 5))
         tap(block("Workshop"))
         XCTAssertTrue(app.buttons["30 minutes before"].waitForExistence(timeout: 5))
+        reveal(system)
         XCTAssertTrue(system.exists)
         tap(app.buttons["Edit"])
         XCTAssertTrue(app.textFields["Title"].waitForExistence(timeout: 5))
+        reveal(system)
         XCTAssertTrue(system.exists)
         capture("82 Mixed editor")
     }
@@ -190,6 +193,25 @@ final class ExtendedInteractionTests: XCTestCase {
         element.tap()
     }
 
+    // The sheet is shorter on iPad, and a list creates only the rows near its visible part.
+    // Drag slowly in short steps. A swipe can stop too early or run past the row.
+    // A link in a web view counts as hittable even below the edge of the sheet, where a tap closes it.
+    private func reveal(_ element: XCUIElement, above: Bool = false) {
+        for step in 0..<12 {
+            if element.waitForExistence(timeout: step == 0 ? 3 : 1), element.isHittable, isInsideSheet(element) { return }
+            let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: above ? 0.42 : 0.58))
+            let to = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: above ? 0.58 : 0.42))
+            from.press(forDuration: 0.05, thenDragTo: to, withVelocity: .slow, thenHoldForDuration: 0.2)
+        }
+    }
+
+    // On iPad, sheets for event details cover about the middle half of the window.
+    private func isInsideSheet(_ element: XCUIElement) -> Bool {
+        let window = app.frame
+        guard min(window.width, window.height) > 700, element.elementType == .link else { return true }
+        return element.frame.maxY < window.height * 0.7
+    }
+
     private func block(_ title: String = "Planning") -> XCUIElement {
         app.otherElements.matching(NSPredicate(format: "label BEGINSWITH %@", title + ",")).firstMatch
     }
@@ -216,9 +238,11 @@ final class ExtendedInteractionTests: XCTestCase {
     func testBareURLInsideHTML() {
         launch("-HTMLLinks")
         tap(block())
+        reveal(app.webViews.firstMatch)
         let url = "https://example.org/brief"
         let link = app.webViews.links[url]
         XCTAssertTrue(link.waitForExistence(timeout: 20))
+        reveal(link)
         link.tap()
         XCTAssertTrue(app.staticTexts[url].waitForExistence(timeout: 5))
     }
@@ -226,8 +250,10 @@ final class ExtendedInteractionTests: XCTestCase {
     func testHTMLNoteLinks() {
         launch("-HTMLLinks")
         tap(block())
+        reveal(app.webViews.firstMatch)
         let link = app.webViews.links["Open agenda"]
         XCTAssertTrue(link.waitForExistence(timeout: 20))
+        reveal(link)
         capture("02 HTML links")
         XCTAssertTrue(app.webViews.links["https://example.org/brief"].exists)
         tap(link)
@@ -243,10 +269,12 @@ final class ExtendedInteractionTests: XCTestCase {
         capture("94 Invitations")
         let review = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Design review")).firstMatch
         tap(review)
+        reveal(app.webViews.firstMatch)
         let rendered = app.webViews.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "Review mockups")).firstMatch
         let loaded = rendered.waitForExistence(timeout: 20)
         capture("95 HTML invitation")
         XCTAssertTrue(loaded)
+        reveal(app.buttons["View Invitation"], above: true)
         tap(app.buttons["View Invitation"])
         tap(app.buttons["Accept"])
         XCTAssertTrue(app.staticTexts["No pending invitations"].waitForExistence(timeout: 8))
@@ -257,9 +285,11 @@ final class ExtendedInteractionTests: XCTestCase {
         XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label == 'Inbox' AND value == '0 pending'")).firstMatch.waitForExistence(timeout: 5))
         tap(block("Design review"))
         XCTAssertTrue(app.staticTexts["Accepted"].waitForExistence(timeout: 5))
+        reveal(app.webViews.firstMatch)
         XCTAssertTrue(rendered.waitForExistence(timeout: 20))
         capture("97 Accepted invitation")
         for (action, result) in [("Maybe", "Maybe"), ("Decline", "Declined")] {
+            reveal(app.buttons["View Invitation"], above: true)
             tap(app.buttons["View Invitation"])
             tap(app.buttons[action])
             XCTAssertTrue(app.buttons["Inbox"].waitForExistence(timeout: 8))
@@ -1244,7 +1274,8 @@ final class ExtendedInteractionTests: XCTestCase {
     func testFixedCalendarColor() {
         launch("-FixedCalendar")
         tap(app.buttons["Settings"])
-        app.swipeUp()
+        XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 5))
+        reveal(app.buttons["Color for Test Calendar"])
         tap(app.buttons["Color for Test Calendar"])
         let help = app.alerts["Calendar Color"]
         XCTAssertTrue(help.waitForExistence(timeout: 5))
@@ -1286,7 +1317,8 @@ final class ExtendedInteractionTests: XCTestCase {
         let colorButton = app.buttons["Color for Test Calendar"]
         func openColors(_ screenshot: String) {
             tap(app.buttons["Settings"])
-            app.swipeUp()
+            XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 5))
+            reveal(colorButton)
             capture(screenshot)
             tap(colorButton)
             XCTAssertTrue(app.navigationBars["Calendar Color"].waitForExistence(timeout: 5))
