@@ -2,7 +2,7 @@ import Foundation
 
 public enum UpcomingWidget {
     public static func events(at date: Date, from events: [CalendarEvent]) -> [CalendarEvent] {
-        Array(events.filter { !$0.isAllDay && $0.end > date }
+        Array(events.filter { !$0.isAllDay && $0.status != .canceled && $0.end > date }
             .sorted { $0.start < $1.start }.prefix(3))
     }
 

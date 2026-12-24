@@ -44,7 +44,7 @@ public struct EventCacheEnvelope: Codable, Sendable {
         self.events = events.map {
             CalendarEvent(id: $0.id, title: $0.title, start: $0.start, end: $0.end,
                           isAllDay: $0.isAllDay, calendarID: $0.calendarID,
-                          calendarColor: $0.calendarColor, calendarAllowsModifications: false)
+                          calendarColor: $0.calendarColor, status: $0.status, calendarAllowsModifications: false)
         }
         self.visibleHoursLower = visibleHoursLower
         self.visibleHoursUpper = visibleHoursUpper

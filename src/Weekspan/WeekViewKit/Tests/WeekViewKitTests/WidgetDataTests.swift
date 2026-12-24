@@ -47,6 +47,23 @@ final class WidgetDataTests: XCTestCase {
         }
     }
 
+    func testCanceledEventsAreNotTheNextEvent() throws {
+        let now = Date()
+        func event(_ id: String, _ minutes: Double, _ status: CalendarEvent.Status) -> CalendarEvent {
+            let start = now.addingTimeInterval(minutes * 60)
+            return CalendarEvent(id: id, title: id, start: start, end: start.addingTimeInterval(1800),
+                                 calendarID: "demo", status: status)
+        }
+        let snapshot = EventCacheEnvelope(
+            events: [event("canceled", 10, .canceled), event("maybe", 20, .tentative), event("real", 30, .confirmed)],
+            workWeekConfig: .monFri, validInterval: DateInterval(start: now, duration: 86_400)
+        )
+        let saved = try PropertyListDecoder().decode(EventCacheEnvelope.self, from: PropertyListEncoder().encode(snapshot))
+        XCTAssertEqual(UpcomingWidget.events(at: now, from: saved.events).map(\.id), ["maybe", "real"])
+        // The week and agenda widgets keep showing them, as the calendar does.
+        XCTAssertEqual(saved.events.count, 3)
+    }
+
     // 1.0 and 1.0.1 wrote the same file without a time zone.
     func testFileFromAnEarlierVersionIsReadThenReplaced() async throws {
         let client = MockEventStoreClient()

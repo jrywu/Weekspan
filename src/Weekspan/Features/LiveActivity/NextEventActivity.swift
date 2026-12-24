@@ -24,7 +24,7 @@ enum NextEventActivityController {
             in: DateInterval(start: now, end: now.addingTimeInterval(86_400)),
             calendars: allowed
         )
-        return events.first { !$0.isAllDay && $0.end > now }
+        return events.first { !$0.isAllDay && $0.status != .canceled && $0.end > now }
     }
 
     static func content(for event: CalendarEvent) -> ActivityContent<NextEventAttributes.ContentState> {

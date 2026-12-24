@@ -22,6 +22,23 @@ final class NextEventTests: XCTestCase {
         }
     }
 
+    func testCanceledEventIsNotTheNextEvent() async {
+        let store = MockEventStoreClient()
+        let now = Date()
+        let source = CalendarSource(id: "demo", title: "Demo", sourceTitle: "Local", sourceType: .local,
+                                    color: .placeholder, allowsContentModifications: true, isSubscribed: false)
+        var canceled = event(now, from: 0.5, to: 1)
+        canceled.status = .canceled
+        await store.seed(calendars: [source], events: [canceled])
+        let none = await NextEventActivityController.candidate(using: store, hidden: [], now: now)
+        XCTAssertNil(none)
+        let real = CalendarEvent(id: "real", title: "Lunch", start: now.addingTimeInterval(3600),
+                                 end: now.addingTimeInterval(7200), calendarID: "demo")
+        await store.seed(calendars: [source], events: [real])
+        let next = await NextEventActivityController.candidate(using: store, hidden: [], now: now)
+        XCTAssertEqual(next?.id, real.id)
+    }
+
     // An activity started by 1.0.1 stays on the Lock Screen through the update.
     func testActivityFromAnEarlierVersionStillDecodes() throws {
         let end = Date(timeIntervalSinceReferenceDate: 800_000_000)
