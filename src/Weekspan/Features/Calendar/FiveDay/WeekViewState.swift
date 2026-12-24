@@ -124,8 +124,7 @@ final class WeekViewState {
         case .day:
             return [calendar.startOfDay(for: weekAnchor)]
         case .threeDay:
-            let base = calendar.startOfDay(for: weekAnchor)
-            return (0..<3).compactMap { calendar.date(byAdding: .day, value: $0, to: base) }
+            return (0..<3).map { calendar.dayStart($0, daysFrom: weekAnchor) }
         case let .span(length):
             return calendar.spanDayStarts(
                 containing: weekAnchor,
@@ -159,7 +158,7 @@ final class WeekViewState {
         let days = visibleDayStarts
         let start = days.min() ?? calendar.startOfDay(for: weekAnchor)
         let last = days.max() ?? start
-        let end = calendar.date(byAdding: .day, value: 1, to: last) ?? last.addingTimeInterval(86_400)
+        let end = calendar.dayStart(1, daysFrom: last)
         let interval = DateInterval(start: start, end: end)
         let sources = await client.calendars()
         let visibleCalendarIDs = sources.map(\.id).filter { !hiddenCalendarIDs.contains($0) }
@@ -218,7 +217,7 @@ final class WeekViewState {
         if viewMode == .month {
             for bucket in newBuckets {
                 let day = bucket.dayStart
-                let end = calendar.date(byAdding: .day, value: 1, to: day) ?? day
+                let end = calendar.dayStart(1, daysFrom: day)
                 monthItems[day] = allDayEvents.filter { $0.start < end && $0.end > day }
                     + bucket.events.sorted { $0.start < $1.start }
             }

@@ -21,9 +21,9 @@ struct DayHeaderRow: View {
     // Keep the entire selection in the strip when a three-day span crosses a week boundary.
     private var stripDays: [Date] {
         guard let first = dayStarts.first, let last = dayStarts.last,
-              let start = calendar.dateInterval(of: .weekOfYear, for: first)?.start,
-              let earliest = calendar.date(byAdding: .day, value: -6, to: last) else { return dayStarts }
-        return (0..<7).compactMap { calendar.date(byAdding: .day, value: $0, to: max(start, earliest)) }
+              let start = calendar.dateInterval(of: .weekOfYear, for: first)?.start else { return dayStarts }
+        let earliest = calendar.dayStart(-6, daysFrom: last)
+        return (0..<7).map { calendar.dayStart($0, daysFrom: max(start, earliest)) }
     }
 
     var body: some View {

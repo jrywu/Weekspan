@@ -144,6 +144,42 @@ final class TodayTests: XCTestCase {
         XCTAssertEqual(try createdStart(state), try date(calendar, 2026, 12, 29, 10))
     }
 
+    // Clocks in Santiago go forward at midnight, so 6 September 2026 starts at 01:00.
+    func testThreeDaysKeepsEventsAfterAMidnightClockChange() async throws {
+        let calendar = try calendar("America/Santiago")
+        let source = CalendarSource(id: "demo", title: "Demo", sourceTitle: "Local", sourceType: .local,
+                                    color: .placeholder, allowsContentModifications: true, isSubscribed: false)
+        let events = try (5...8).flatMap { day -> [CalendarEvent] in
+            let start = try date(calendar, 2026, 9, day, 10)
+            let midnight = calendar.startOfDay(for: start)
+            return [
+                CalendarEvent(id: "timed \(day)", title: "\(day)", start: start, end: start.addingTimeInterval(3600),
+                              calendarID: "demo"),
+                CalendarEvent(id: "all day \(day)", title: "\(day)", start: midnight,
+                              end: calendar.startOfDay(for: midnight.addingTimeInterval(30 * 3600)), isAllDay: true, calendarID: "demo")
+            ]
+        }
+        let store = MockEventStoreClient()
+        await store.seed(calendars: [source], events: events)
+        for first in 4...6 {
+            clock.date = try date(calendar, 2026, 9, first, 12)
+            let state = state(.threeDay, calendar)
+            XCTAssertEqual(state.visibleDayStarts, state.visibleDayStarts.map(calendar.startOfDay(for:)))
+            await state.loadEvents(using: store)
+            for (offset, bucket) in state.dayBuckets.enumerated() {
+                let day = first + offset
+                XCTAssertEqual(bucket.events.map(\.id), day == 4 ? [] : ["timed \(day)"])
+            }
+        }
+        // Month files each all-day event under its own date only.
+        let month = state(.month, calendar)
+        await month.loadEvents(using: store)
+        for day in 5...8 {
+            let items = month.monthItems[calendar.startOfDay(for: try date(calendar, 2026, 9, day, 12))] ?? []
+            XCTAssertEqual(items.map(\.id), ["all day \(day)", "timed \(day)"])
+        }
+    }
+
     func testAddOnClockChangeDays() throws {
         let calendar = try calendar("America/New_York")
         for (month, day) in [(3, 8), (11, 1), (6, 10)] {

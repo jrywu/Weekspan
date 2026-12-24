@@ -144,7 +144,8 @@ extension CalendarEvent {
         var day = firstDay
         var slices: [EventDaySlice] = []
         while day <= lastDay {
-            guard let dayEnd = calendar.date(byAdding: .day, value: 1, to: day) else { break }
+            let dayEnd = calendar.dayStart(1, daysFrom: day)
+            guard dayEnd > day else { break }
             var slice = self
             slice.start = max(start, day)
             slice.end = end > start ? min(end, dayEnd) : start

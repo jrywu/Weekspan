@@ -9,8 +9,7 @@ public enum UpcomingWidget {
     /// The time alone means today. Other days need a weekday, or a date once the weekday could repeat.
     public static func startFormat(for start: Date, at now: Date, calendar: Calendar = .current) -> Date.FormatStyle {
         let time = Date.FormatStyle(calendar: calendar, timeZone: calendar.timeZone).hour().minute()
-        let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: now),
-                                           to: calendar.startOfDay(for: start)).day ?? 0
+        let days = calendar.dayCount(from: now, to: start)
         if days == 0 { return time }
         return abs(days) < 7 ? time.weekday(.abbreviated) : time.month(.abbreviated).day()
     }

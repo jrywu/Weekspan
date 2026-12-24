@@ -109,7 +109,7 @@ struct AgendaView: View {
 
     private func isAllDay(_ event: CalendarEvent, on day: Date) -> Bool {
         guard event.isAllDay else { return false }
-        let dayEnd = state.calendar.date(byAdding: .day, value: 1, to: day) ?? day
+        let dayEnd = state.calendar.dayStart(1, daysFrom: day)
         return event.start < dayEnd && event.end > day
     }
 
