@@ -1,4 +1,5 @@
 import SwiftUI
+import UniformTypeIdentifiers
 import WeekViewKit
 import XCTest
 @testable import Weekspan
@@ -42,6 +43,18 @@ final class AvailabilityTests: XCTestCase {
         XCTAssertNil(secret.png.range(of: Data("SECRET".utf8)))
         XCTAssertNotEqual(try pixels(plain), try pixels(image(BusyWeek(events: [], days: week().days.map(\.start),
                                                                          visibleHours: 8...21, calendar: calendar))))
+    }
+
+    func testSharedFileHasTheSameNameForEveryone() async throws {
+        let picture = try image(week())
+        let (name, data): (String, Data?) = try await withCheckedThrowingContinuation { result in
+            _ = picture.itemProvider.loadFileRepresentation(for: .png) { url, _, error in
+                if let url { result.resume(returning: (url.lastPathComponent, try? Data(contentsOf: url))) }
+                else { result.resume(throwing: error ?? CocoaError(.fileNoSuchFile)) }
+            }
+        }
+        XCTAssertEqual(name, "Availability.png")
+        XCTAssertEqual(data, picture.png)
     }
 
     func testFileCarriesNoTextOrDates() throws {

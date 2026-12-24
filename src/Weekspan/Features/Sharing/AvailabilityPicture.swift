@@ -142,13 +142,18 @@ private func clockDate(_ minute: Int) -> Date {
 }
 
 /// What the share sheet sends: the picture, under a file name that is the same for everyone.
-struct AvailabilityImage: Transferable, Equatable {
+struct AvailabilityImage: Equatable {
     static let fileName = "Availability.png"
     let png: Data
 
-    static var transferRepresentation: some TransferRepresentation {
-        DataRepresentation(exportedContentType: .png) { $0.png }
-            .suggestedFileName(fileName)
+    var itemProvider: NSItemProvider {
+        let provider = NSItemProvider()
+        provider.suggestedName = Self.fileName
+        provider.registerDataRepresentation(for: .png) { [png] done in
+            done(png, nil)
+            return nil
+        }
+        return provider
     }
 
     @MainActor
