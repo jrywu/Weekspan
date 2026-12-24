@@ -12,7 +12,15 @@ struct NextEventLiveActivity: Widget {
         if context.isStale || context.state.end <= .now {
             Text("Ended")
         } else {
-            Text(context.state.title).lineLimit(1).privacySensitive()
+            VStack(alignment: .leading, spacing: 2) {
+                Text(context.state.title).lineLimit(1).privacySensitive()
+                // The countdown stops at zero until the app updates it, so also say when the event starts.
+                if let start = context.state.upcomingStart(at: .now) {
+                    Text(start, style: .time).font(.caption).foregroundStyle(.secondary)
+                } else if context.state.start != nil {
+                    Text("Now").font(.caption).foregroundStyle(.secondary)
+                }
+            }
         }
     }
 
@@ -21,7 +29,7 @@ struct NextEventLiveActivity: Widget {
         if context.isStale || context.state.end <= now {
             Image(systemName: "checkmark.circle")
         } else {
-            Text(timerInterval: now...context.state.end, countsDown: true).monospacedDigit()
+            Text(timerInterval: now...context.state.countdownTarget(at: now), countsDown: true).monospacedDigit()
         }
     }
 
