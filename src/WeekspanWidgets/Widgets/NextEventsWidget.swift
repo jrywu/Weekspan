@@ -47,7 +47,7 @@ struct NextEventsWidget: Widget {
 
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: NextEventsProvider()) { entry in
-            NextEventsView(upcomingEvents: entry.upcomingEvents)
+            NextEventsView(upcomingEvents: entry.upcomingEvents, date: entry.date)
                 .widgetPermissionOverlay()
                 .containerBackground(.fill, for: .widget)
         }
