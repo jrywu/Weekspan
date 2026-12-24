@@ -445,6 +445,10 @@ final class WeekViewState {
         do {
             let savedID = try await client.save(event, span: span)
             clearWriteFailure()
+            // Close at once. A second tap on Save would send a copy that is outdated by now.
+            // Details stay open only when the save fails, so the changes are kept.
+            editorContext = nil
+            if selectedEvent?.id == event.id { selectedEvent = nil }
             if !(client is MockEventStoreClient) {
                 await SpotlightDonor.shared.refresh(using: client, hidden: hiddenCalendarIDs, adding: savedID)
             }
@@ -457,9 +461,6 @@ final class WeekViewState {
             fail(.write, retrying: event, span: span)
             return
         }
-        editorContext = nil
-        // Details stay open until the save succeeds, so a failure keeps the changes.
-        if selectedEvent?.id == event.id { selectedEvent = nil }
         await loadEvents(using: client)
     }
 
