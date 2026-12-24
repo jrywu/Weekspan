@@ -246,6 +246,15 @@ extension LocalCalendarTests {
                 try await client.delete(slice, span: .thisEventOnly)
                 XCTFail("A copy cut at midnight was accepted")
             } catch EventStoreError.eventNotFound {}
+            // Back to all day, on other days, in one save.
+            event.isAllDay = true
+            event.start = try morning(4)
+            event.end = try morning(5)
+            event.timeZone = nil
+            try await client.save(event, span: .thisEventOnly)
+            event = try await current()
+            XCTAssertTrue(event.isAllDay)
+            XCTAssertEqual(covered(event), [4, 5])
             try await client.delete(event, span: .thisEventOnly)
             let remaining = await read(range, calendar)
             XCTAssertTrue(remaining.isEmpty)

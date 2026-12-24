@@ -304,9 +304,10 @@ public actor LiveEventStoreClient: EventStoreClient {
         if target.location != event.location { target.location = event.location }
         if target.notes != event.notes { target.notes = event.notes }
         if target.url != event.url { target.url = event.url }
+        // An all-day event drops the time of any date it is given, so this comes first.
+        if target.isAllDay != event.isAllDay { target.isAllDay = event.isAllDay }
         if target.startDate != event.start { target.startDate = event.start }
         if target.endDate != event.end { target.endDate = event.end }
-        if target.isAllDay != event.isAllDay { target.isAllDay = event.isAllDay }
         if target.timeZone != event.timeZone { target.timeZone = event.timeZone }
         let alerts = EventAlarmPartition(target.alarms ?? [])
         alerts.update(target, offsets: event.alarms.map(\.offsetMinutes))
