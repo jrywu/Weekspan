@@ -483,7 +483,9 @@ final class ExtendedInteractionTests: XCTestCase {
                                "-AppleLanguages", "(zh-Hant)", "-AppleLocale", "zh_TW"]
         app.launch()
         XCTAssertTrue(forecast.waitForExistence(timeout: 12))
-        changeMode("日", "3 天")
+        // The sidebar on iPad has the same identifiers in every language.
+        let threeDays = app.buttons["sidebar.3 Days"]
+        if threeDays.exists { tap(threeDays) } else { changeMode("日", "3 天") }
         capture("11 Lunar dates with weather")
     }
 
