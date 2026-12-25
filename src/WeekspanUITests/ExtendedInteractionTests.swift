@@ -704,7 +704,8 @@ final class ExtendedInteractionTests: XCTestCase {
         let event = block()
         XCTAssertTrue(event.waitForExistence(timeout: 5))
         let before = event.frame
-        let stride = (app.frame.width - 44) / 3
+        // The grid is narrower than the window beside the sidebar on iPad.
+        let stride = (app.scrollViews.firstMatch.frame.width - 44) / 3
         let center = event.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
         center.press(forDuration: 0.8, thenDragTo: center.withOffset(CGVector(dx: stride, dy: 0)))
         capture("53 Next column")
