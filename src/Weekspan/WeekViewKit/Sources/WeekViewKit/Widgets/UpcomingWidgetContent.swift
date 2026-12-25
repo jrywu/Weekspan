@@ -2,8 +2,16 @@ import Foundation
 
 public enum UpcomingWidget {
     public static func events(at date: Date, from events: [CalendarEvent]) -> [CalendarEvent] {
-        Array(events.filter { !$0.isAllDay && $0.end > date }
+        Array(events.filter { !$0.isAllDay && $0.status != .canceled && $0.end > date }
             .sorted { $0.start < $1.start }.prefix(3))
+    }
+
+    /// The time alone means today. Other days need a weekday, or a date once the weekday could repeat.
+    public static func startFormat(for start: Date, at now: Date, calendar: Calendar = .current) -> Date.FormatStyle {
+        let time = Date.FormatStyle(calendar: calendar, timeZone: calendar.timeZone).hour().minute()
+        let days = calendar.dayCount(from: now, to: start)
+        if days == 0 { return time }
+        return abs(days) < 7 ? time.weekday(.abbreviated) : time.month(.abbreviated).day()
     }
 
     public static func minutes(to event: CalendarEvent?, from date: Date) -> Int {
@@ -18,8 +26,12 @@ import WidgetKit
 
 public struct NextEventsView: View {
     let upcomingEvents: [CalendarEvent]
+    let date: Date
 
-    public init(upcomingEvents: [CalendarEvent]) { self.upcomingEvents = upcomingEvents }
+    public init(upcomingEvents: [CalendarEvent], date: Date) {
+        self.upcomingEvents = upcomingEvents
+        self.date = date
+    }
 
     public var body: some View {
         VStack(alignment: .leading, spacing: 4) {
@@ -42,8 +54,9 @@ public struct NextEventsView: View {
                                 .font(.caption2)
                                 .fontWeight(.medium)
                                 .lineLimit(1)
-                            Text(event.start, style: .time)
+                            Text(event.start, format: UpcomingWidget.startFormat(for: event.start, at: date))
                                 .font(.caption2)
+                                .lineLimit(1).minimumScaleFactor(0.8)
                                 .foregroundStyle(.secondary)
                         }
                     }
@@ -87,7 +100,8 @@ public struct LockScreenRectangularView: View {
                         } else if entry.minutesUntilNext < 60 {
                             Text(timerInterval: entry.date...event.start, countsDown: true, showsHours: false).monospacedDigit()
                         } else {
-                            Text(event.start, style: .time)
+                            Text(event.start, format: UpcomingWidget.startFormat(for: event.start, at: entry.date))
+                                .lineLimit(1).minimumScaleFactor(0.8)
                         }
                     }
                     .font(.caption)

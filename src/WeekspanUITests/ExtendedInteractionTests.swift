@@ -114,7 +114,8 @@ final class ExtendedInteractionTests: XCTestCase {
         tap(block("Workshop"))
         XCTAssertTrue(app.buttons["15 minutes before"].waitForExistence(timeout: 5))
         let system = app.staticTexts["Other Alerts"]
-        XCTAssertTrue(system.waitForExistence(timeout: 5))
+        reveal(system)
+        XCTAssertTrue(system.exists)
         XCTAssertFalse(app.buttons["At time of event"].exists)
         capture("80 Mixed alerts")
         tap(app.buttons["15 minutes before"])
@@ -125,9 +126,11 @@ final class ExtendedInteractionTests: XCTestCase {
         XCTAssertTrue(app.buttons["Save"].waitForNonExistence(timeout: 5))
         tap(block("Workshop"))
         XCTAssertTrue(app.buttons["30 minutes before"].waitForExistence(timeout: 5))
+        reveal(system)
         XCTAssertTrue(system.exists)
         tap(app.buttons["Edit"])
         XCTAssertTrue(app.textFields["Title"].waitForExistence(timeout: 5))
+        reveal(system)
         XCTAssertTrue(system.exists)
         capture("82 Mixed editor")
     }
@@ -190,6 +193,25 @@ final class ExtendedInteractionTests: XCTestCase {
         element.tap()
     }
 
+    // The sheet is shorter on iPad, and a list creates only the rows near its visible part.
+    // Drag slowly in short steps. A swipe can stop too early or run past the row.
+    // A link in a web view counts as hittable even below the edge of the sheet, where a tap closes it.
+    private func reveal(_ element: XCUIElement, above: Bool = false) {
+        for step in 0..<12 {
+            if element.waitForExistence(timeout: step == 0 ? 3 : 1), element.isHittable, isInsideSheet(element) { return }
+            let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: above ? 0.42 : 0.58))
+            let to = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: above ? 0.58 : 0.42))
+            from.press(forDuration: 0.05, thenDragTo: to, withVelocity: .slow, thenHoldForDuration: 0.2)
+        }
+    }
+
+    // On iPad, sheets for event details cover about the middle half of the window.
+    private func isInsideSheet(_ element: XCUIElement) -> Bool {
+        let window = app.frame
+        guard min(window.width, window.height) > 700, element.elementType == .link else { return true }
+        return element.frame.maxY < window.height * 0.7
+    }
+
     private func block(_ title: String = "Planning") -> XCUIElement {
         app.otherElements.matching(NSPredicate(format: "label BEGINSWITH %@", title + ",")).firstMatch
     }
@@ -216,9 +238,11 @@ final class ExtendedInteractionTests: XCTestCase {
     func testBareURLInsideHTML() {
         launch("-HTMLLinks")
         tap(block())
+        reveal(app.webViews.firstMatch)
         let url = "https://example.org/brief"
         let link = app.webViews.links[url]
         XCTAssertTrue(link.waitForExistence(timeout: 20))
+        reveal(link)
         link.tap()
         XCTAssertTrue(app.staticTexts[url].waitForExistence(timeout: 5))
     }
@@ -226,8 +250,10 @@ final class ExtendedInteractionTests: XCTestCase {
     func testHTMLNoteLinks() {
         launch("-HTMLLinks")
         tap(block())
+        reveal(app.webViews.firstMatch)
         let link = app.webViews.links["Open agenda"]
         XCTAssertTrue(link.waitForExistence(timeout: 20))
+        reveal(link)
         capture("02 HTML links")
         XCTAssertTrue(app.webViews.links["https://example.org/brief"].exists)
         tap(link)
@@ -243,10 +269,12 @@ final class ExtendedInteractionTests: XCTestCase {
         capture("94 Invitations")
         let review = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Design review")).firstMatch
         tap(review)
+        reveal(app.webViews.firstMatch)
         let rendered = app.webViews.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "Review mockups")).firstMatch
         let loaded = rendered.waitForExistence(timeout: 20)
         capture("95 HTML invitation")
         XCTAssertTrue(loaded)
+        reveal(app.buttons["View Invitation"], above: true)
         tap(app.buttons["View Invitation"])
         tap(app.buttons["Accept"])
         XCTAssertTrue(app.staticTexts["No pending invitations"].waitForExistence(timeout: 8))
@@ -257,9 +285,11 @@ final class ExtendedInteractionTests: XCTestCase {
         XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label == 'Inbox' AND value == '0 pending'")).firstMatch.waitForExistence(timeout: 5))
         tap(block("Design review"))
         XCTAssertTrue(app.staticTexts["Accepted"].waitForExistence(timeout: 5))
+        reveal(app.webViews.firstMatch)
         XCTAssertTrue(rendered.waitForExistence(timeout: 20))
         capture("97 Accepted invitation")
         for (action, result) in [("Maybe", "Maybe"), ("Decline", "Declined")] {
+            reveal(app.buttons["View Invitation"], above: true)
             tap(app.buttons["View Invitation"])
             tap(app.buttons[action])
             XCTAssertTrue(app.buttons["Inbox"].waitForExistence(timeout: 8))
@@ -674,7 +704,8 @@ final class ExtendedInteractionTests: XCTestCase {
         let event = block()
         XCTAssertTrue(event.waitForExistence(timeout: 5))
         let before = event.frame
-        let stride = (app.frame.width - 44) / 3
+        // The grid is narrower than the window beside the sidebar on iPad.
+        let stride = (app.scrollViews.firstMatch.frame.width - 44) / 3
         let center = event.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
         center.press(forDuration: 0.8, thenDragTo: center.withOffset(CGVector(dx: stride, dy: 0)))
         capture("53 Next column")
@@ -732,7 +763,7 @@ final class ExtendedInteractionTests: XCTestCase {
         XCTAssertGreaterThan(hourSpacing(), compactSpacing)
         XCTAssertEqual(event.frame.midX, initial.midX, accuracy: 1)
         XCTAssertEqual(event.frame.width, initial.width, accuracy: 1)
-        XCTAssertTrue(app.navigationBars.buttons["3 Days"].exists)
+        XCTAssertTrue(isShowing("3 Days"))
     }
 
     private func revealDetailAlert(_ label: String) {
@@ -762,6 +793,65 @@ final class ExtendedInteractionTests: XCTestCase {
         tap(only)
         XCTAssertTrue(block("Planning updated").waitForExistence(timeout: 5))
     }
+
+    func testMovedInvitationReplyFromCalendar() {
+        launch("-MovedInvitation")
+        for (action, result) in [("Accept", "Accepted"), ("Maybe", "Maybe"), ("Decline", "Declined")] {
+            tap(block())
+            tap(app.buttons["View Invitation"])
+            tap(app.buttons[action])
+            XCTAssertTrue(app.buttons["Inbox"].waitForExistence(timeout: 8))
+            tap(block())
+            XCTAssertTrue(app.staticTexts[result].firstMatch.waitForExistence(timeout: 5))
+            capture("Moved invitation \(result)")
+            XCTAssertTrue(app.buttons["Edit"].exists)
+            tap(app.buttons["Done"])
+        }
+        // The rest of the series still waits for its own reply.
+        tap(block("Workshop"))
+        XCTAssertTrue(app.staticTexts["Awaiting your reply"].waitForExistence(timeout: 5))
+    }
+
+    func testMovedInvitationAllowsOnlyAlertChanges() {
+        launch("-MovedInvitation")
+        tap(block())
+        XCTAssertTrue(app.buttons["Edit"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["eventAvailability"].exists)
+        tap(app.buttons["Edit"])
+        XCTAssertTrue(app.staticTexts[organizerOnly].waitForExistence(timeout: 5))
+        capture("Moved invitation editor")
+        for field in ["Title", "Location", "Video link or URL"] {
+            XCTAssertFalse(app.textFields[field].isEnabled, field)
+        }
+        XCTAssertFalse(app.buttons["startTime"].isEnabled)
+        XCTAssertFalse(app.switches["All day"].firstMatch.isEnabled)
+        XCTAssertFalse(app.buttons["Save"].isEnabled)
+        if !app.buttons["Add Alert"].isHittable { app.swipeUp() }
+        tap(app.buttons["Add Alert"])
+        tap(app.buttons["15 minutes before"])
+        tap(app.buttons["Save"])
+        tap(app.buttons["Save For This Event Only"])
+        XCTAssertTrue(app.textFields["Title"].waitForNonExistence(timeout: 5))
+        tap(block())
+        XCTAssertTrue(app.buttons["15 minutes before"].waitForExistence(timeout: 5))
+    }
+
+    func testMovedInvitationCannotBeDragged() {
+        launch("-MovedInvitation")
+        let event = block()
+        XCTAssertTrue(event.waitForExistence(timeout: 5))
+        let original = event.frame
+        let center = event.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        center.press(forDuration: 0.8, thenDragTo: center.withOffset(CGVector(dx: 0, dy: 60)))
+        let alert = app.alerts.firstMatch
+        XCTAssertTrue(alert.waitForExistence(timeout: 5))
+        XCTAssertTrue(alert.staticTexts[organizerOnly].exists)
+        alert.buttons["Dismiss"].tap()
+        XCTAssertTrue(alert.waitForNonExistence(timeout: 5))
+        XCTAssertEqual(event.frame.minY, original.minY, accuracy: 2)
+    }
+
+    private let organizerOnly = "Only the organizer can change this meeting. You can still change the alert."
 
     // Returning from a pushed page must not count the edits made so far as saved.
     func testMovedExceptionKeepsChangesAfterChoosingAlert() {
@@ -973,9 +1063,26 @@ final class ExtendedInteractionTests: XCTestCase {
         XCTAssertTrue(app.buttons["Create event"].waitForExistence(timeout: 5))
     }
 
+    // The sidebar on iPad has the same identifiers in every language.
+    private func sidebarButton(_ mode: String) -> XCUIElement {
+        let english = ["日": "Day", "3 天": "3 Days", "週": "Week", "月": "Month", "年": "Year"]
+        return app.buttons["sidebar.\(english[mode] ?? mode)"]
+    }
+
+    // The toolbar names the view, except beside the sidebar, which selects it.
+    private func isShowing(_ mode: String, timeout: TimeInterval = 5) -> Bool {
+        let button = sidebarButton(mode)
+        let end = Date.now.addingTimeInterval(timeout)
+        repeat {
+            if button.exists ? button.isSelected : app.navigationBars.buttons[mode].exists { return true }
+            Thread.sleep(forTimeInterval: 0.2)
+        } while Date.now < end
+        return false
+    }
+
     private func changeMode(_ from: String, _ to: String) {
-        if app.buttons["sidebar.\(from)"].exists {
-            let destination = app.buttons["sidebar.\(to)"]
+        if sidebarButton(from).exists {
+            let destination = sidebarButton(to)
             tap(destination)
             XCTAssertTrue(destination.wait(for: \.isSelected, toEqual: true, timeout: 5))
             return
@@ -989,15 +1096,15 @@ final class ExtendedInteractionTests: XCTestCase {
         launch()
         changeMode("Day", "Week")
         tap(app.buttons["Show Month"])
-        XCTAssertTrue(app.navigationBars.buttons["Month"].waitForExistence(timeout: 5))
+        XCTAssertTrue(isShowing("Month"))
         capture("89 Month toggle")
         tap(app.buttons["Show Week"])
-        XCTAssertTrue(app.navigationBars.buttons["Week"].waitForExistence(timeout: 5))
+        XCTAssertTrue(isShowing("Week"))
         capture("90 Restored work week")
         changeMode("Week", "Agenda")
         tap(app.buttons["Show Month"])
         tap(app.buttons["Show Agenda"])
-        XCTAssertTrue(app.navigationBars.buttons["Agenda"].waitForExistence(timeout: 5))
+        XCTAssertTrue(isShowing("Agenda"))
     }
 
     func testMonthOpensEventInDarkMode() {
@@ -1144,7 +1251,7 @@ final class ExtendedInteractionTests: XCTestCase {
         changeMode("週", "3 天")
         capture("87 Lunar detail")
         tap(app.buttons["顯示 月"])
-        XCTAssertTrue(app.navigationBars.buttons["月"].waitForExistence(timeout: 5))
+        XCTAssertTrue(isShowing("月"))
         capture("91 Chinese lunar month")
         changeMode("月", "年")
         capture("92 Chinese year")
@@ -1176,7 +1283,7 @@ final class ExtendedInteractionTests: XCTestCase {
         tap(app.buttons["Show Month"])
         capture("83 Month")
         tap(app.buttons["Show 3 Days"])
-        XCTAssertTrue(app.navigationBars.buttons["3 Days"].waitForExistence(timeout: 5))
+        XCTAssertTrue(isShowing("3 Days"))
         toggleLunar()
         XCTAssertEqual(header.value as? String, "Today")
         capture("84 Solar only")
@@ -1185,7 +1292,8 @@ final class ExtendedInteractionTests: XCTestCase {
     func testFixedCalendarColor() {
         launch("-FixedCalendar")
         tap(app.buttons["Settings"])
-        app.swipeUp()
+        XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 5))
+        reveal(app.buttons["Color for Test Calendar"])
         tap(app.buttons["Color for Test Calendar"])
         let help = app.alerts["Calendar Color"]
         XCTAssertTrue(help.waitForExistence(timeout: 5))
@@ -1227,7 +1335,8 @@ final class ExtendedInteractionTests: XCTestCase {
         let colorButton = app.buttons["Color for Test Calendar"]
         func openColors(_ screenshot: String) {
             tap(app.buttons["Settings"])
-            app.swipeUp()
+            XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 5))
+            reveal(colorButton)
             capture(screenshot)
             tap(colorButton)
             XCTAssertTrue(app.navigationBars["Calendar Color"].waitForExistence(timeout: 5))
@@ -1279,12 +1388,12 @@ final class ExtendedInteractionTests: XCTestCase {
         capture("02 Traditional Chinese")
         XCTAssertTrue(app.staticTexts["顯示農曆"].firstMatch.exists || app.switches["顯示農曆"].firstMatch.exists)
         tap(app.buttons["完成"])
-        XCTAssertTrue(app.navigationBars.buttons["日"].waitForExistence(timeout: 5))
+        XCTAssertTrue(isShowing("日"))
         capture("03 Chinese calendar")
         app.terminate()
         app.launchArguments.append("-KeepLanguage")
         app.launch()
-        XCTAssertTrue(app.navigationBars.buttons["日"].waitForExistence(timeout: 10))
+        XCTAssertTrue(isShowing("日", timeout: 10))
         tap(app.buttons["設定"])
         tap(language)
         tap(app.buttons["Deutsch"])

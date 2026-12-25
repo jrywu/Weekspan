@@ -19,7 +19,7 @@ struct NextEventsProvider: TimelineProvider {
             let cache = await EventCache.shared.read()
             let entry = NextEventsEntry(
                 date: .now,
-                upcomingEvents: UpcomingWidget.events(at: .now, from: cache?.events ?? [])
+                upcomingEvents: UpcomingWidget.events(at: .now, from: cache?.events(in: .current) ?? [])
             )
             completion(entry)
         }
@@ -29,7 +29,7 @@ struct NextEventsProvider: TimelineProvider {
         Task {
             let now = Date()
             let cache = await EventCache.shared.read()
-            let events = cache?.events ?? []
+            let events = cache?.events(in: .current) ?? []
             let breakpoints = WidgetTimelinePolicy.entryDates(now: now, events: events)
             let entries = breakpoints.prefix(50).map { date in
                 NextEventsEntry(
@@ -47,7 +47,7 @@ struct NextEventsWidget: Widget {
 
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: NextEventsProvider()) { entry in
-            NextEventsView(upcomingEvents: entry.upcomingEvents)
+            NextEventsView(upcomingEvents: entry.upcomingEvents, date: entry.date)
                 .widgetPermissionOverlay()
                 .containerBackground(.fill, for: .widget)
         }

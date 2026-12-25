@@ -675,21 +675,32 @@ final class WeekspanTests: XCTestCase {
         let store = MockEventStoreClient()
         let state = WeekViewState()
         let start = state.visibleDayStarts[0].addingTimeInterval(36000)
-        for reason in [MoveRejection.readOnly, .allDay, .detached, .changed] {
+        for reason in [MoveRejection.readOnly, .allDay, .detached, .changed, .notOrganizer] {
             var event = CalendarEvent(id: "rejected", title: "Practice", start: start,
                                       end: start.addingTimeInterval(1800), calendarID: source.id)
             event.isDetached = reason == .detached
+            if reason == .notOrganizer {
+                event = CalendarEvent(fields: EventKitFields(
+                    identifier: "rejected", title: "Practice", start: start, end: start.addingTimeInterval(1800),
+                    calendarID: source.id,
+                    organiser: Attendee(name: "Sam", email: nil, status: .accepted, role: .chair, isCurrentUser: false),
+                    isDetached: true, occurrenceStart: start.addingTimeInterval(-86400)))
+            }
             var current = event
             switch reason {
             case .readOnly: current.calendarAllowsModifications = false
             case .allDay: current.isAllDay = true
             case .changed: current.end.addTimeInterval(600)
-            case .detached: break
+            case .detached, .notOrganizer: break
             }
             await store.seed(calendars: [source], events: [current])
             let move = WeekViewState.RecurringMove(event: event, start: start.addingTimeInterval(900))
             await state.confirmRecurringDrag(move, span: .futureEvents, using: store)
             XCTAssertEqual(state.writeFailure, .move(reason))
+            if reason == .notOrganizer {
+                XCTAssertEqual(state.writeFailure?.message,
+                               "Only the organizer can change this meeting. You can still change the alert.")
+            }
             let stored = await store.event(id: event.id)
             XCTAssertEqual(stored, current)
         }

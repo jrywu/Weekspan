@@ -8,8 +8,8 @@ public struct AgendaDay: Identifiable, Sendable {
     public static func upcoming(at now: Date, events: [CalendarEvent], calendar: Calendar = .current) -> [Self] {
         let today = calendar.startOfDay(for: now)
         return (0..<3).compactMap { offset in
-            guard let day = calendar.date(byAdding: .day, value: offset, to: today),
-                  let end = calendar.date(byAdding: .day, value: 1, to: day) else { return nil }
+            let day = calendar.dayStart(offset, daysFrom: today)
+            let end = calendar.dayStart(1, daysFrom: day)
             let items = events.filter { event in
                 guard event.end > now, event.start < end, event.end > day else { return false }
                 // Repeat all-day chips across their dates. Show overnight meetings only once.

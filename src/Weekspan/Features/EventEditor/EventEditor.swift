@@ -51,6 +51,11 @@ struct EventEditor: View {
         return event
     }
 
+    private var alertOnlyEvent: CalendarEvent? {
+        guard case .edit(let event) = mode, event.allowsOnlyAlertChanges else { return nil }
+        return event
+    }
+
     var body: some View {
         NavigationStack {
             Form {
@@ -158,6 +163,13 @@ struct EventEditor: View {
     }
 
     @ViewBuilder private var eventFields: some View {
+        let locked = alertOnlyEvent != nil
+        if locked {
+            Section {
+                Text("Only the organizer can change this meeting. You can still change the alert.")
+                    .font(.subheadline).foregroundStyle(.secondary)
+            }
+        }
         Section {
             HStack(spacing: 12) {
                 Capsule().fill(accent).frame(width: 4, height: 34)
@@ -222,6 +234,7 @@ struct EventEditor: View {
                 }
             }
         }
+        .disabled(locked)
 
         Section {
             HStack {
@@ -236,6 +249,7 @@ struct EventEditor: View {
                     .keyboardType(.URL)
             }
         }
+        .disabled(locked)
         Section {
             HStack {
                 Circle().fill(Color(calendarColor))
@@ -250,6 +264,7 @@ struct EventEditor: View {
                 LabeledContent("Attendees", value: event.attendees.count, format: .number)
             }
         }
+        .disabled(locked)
 
         Section {
             if case .edit(let event) = mode, let duration = event.travelTime, duration > 0 {
@@ -259,6 +274,7 @@ struct EventEditor: View {
                 choices: writableCalendars.first { $0.id == calendarID }?.supportedAvailability ?? [],
                 availability: $availability
             )
+            .disabled(locked)
             if case .edit(let event) = mode {
                 EventAlerts(offsets: $alarmOffsets, nativeAlert: event.nativeAlert)
             } else {
@@ -273,6 +289,7 @@ struct EventEditor: View {
                 .frame(minHeight: 80)
                 .accessibilityLabel("Notes")
         }
+        .disabled(locked)
         if case .create = mode {
             DisclosureGroup("Quick Add", isExpanded: $showQuickAdd) {
                 TextField("Lunch with Alex Friday at 1pm @ Tartine", text: $quickInput)
@@ -351,9 +368,14 @@ struct EventEditor: View {
     private var isValid: Bool {
         (existingID == nil || hasChanges)
             && (repeatingEvent == nil || scopeLookupFinished)
-            && !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            && (editsUntitledEvent || !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             && end > start
             && writableCalendars.contains { $0.id == calendarID }
+    }
+
+    private var editsUntitledEvent: Bool {
+        if case .edit(let event) = mode { return event.isUntitled }
+        return false
     }
 
     private var hasCustomRecurrence: Bool {
@@ -395,7 +417,7 @@ struct EventEditor: View {
             start = s
             end = e
         case .edit(let event):
-            title = event.title
+            title = event.isUntitled ? "" : event.title
             location = event.location ?? ""
             urlString = event.url?.absoluteString ?? ""
             notes = event.notes ?? ""
@@ -415,6 +437,10 @@ struct EventEditor: View {
     }
 
     private func buildEvent() -> CalendarEvent {
+        if var event = alertOnlyEvent {
+            event.alarms = alarmOffsets.map { CalendarEvent.Alarm(offsetMinutes: $0) }
+            return event
+        }
         var event = CalendarEvent(
             id: existingID ?? "user-\(UUID().uuidString)",
             title: title.trimmingCharacters(in: .whitespacesAndNewlines),
@@ -433,7 +459,8 @@ struct EventEditor: View {
         )
         if case let .edit(original) = mode {
             event = original
-            event.title = title.trimmingCharacters(in: .whitespacesAndNewlines)
+            let newTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
+            if !newTitle.isEmpty { event.title = newTitle }
             event.location = location.isEmpty ? nil : location
             event.url = URL(string: urlString)
             event.notes = notes.isEmpty ? nil : notes

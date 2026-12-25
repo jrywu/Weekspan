@@ -27,6 +27,11 @@
 "Attendees" = "出席者";
 "Automatic" = "自動";
 "Availability" = "忙碌狀態";
+"Share Availability" = "分享空檔";
+"My Availability" = "我的空檔";
+"Share" = "分享";
+"Hidden calendars aren’t included." = "不含已隱藏的行事曆。";
+"No calendars to share" = "沒有可分享的行事曆";
 "Awaiting your reply" = "等待您的回覆";
 "Busy" = "忙碌";
 "Calendar Color" = "行事曆顏色";
@@ -250,5 +255,6 @@
 "Open the all-day event to change its date." = "請打開整天行程來更改日期。";
 "Only this occurrence can be moved." = "只能移動這一次的行程。";
 "This calendar is read-only." = "此行事曆為唯讀。";
+"Only the organizer can change this meeting. You can still change the alert." = "只有主辦人可以更改這場會議，但您仍可更改提示。";
 "Couldn’t move the event. Please try again." = "無法移動行程。請再試一次。";
 "Privacy Policy" = "隱私權政策";

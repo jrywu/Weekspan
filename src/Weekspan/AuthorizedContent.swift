@@ -47,14 +47,7 @@ struct AuthorizedContent: View {
     private func refresh() async {
         let changed = await coordinator.refresh(
             anchor: .now,
-            configuration: RefreshConfiguration(
-                spanLength: preferences.spanLength,
-                workWeekConfig: WorkWeekConfig(
-                    workdayWeekdays: preferences.workdayWeekdays,
-                    defaultVisibleHours: preferences.visibleHours
-                ),
-                hiddenCalendarIDs: preferences.hiddenCalendarIDs
-            )
+            configuration: RefreshConfiguration(preferences)
         )
         if changed { WidgetCenter.shared.reloadAllTimelines() }
         guard !Task.isCancelled else { return }

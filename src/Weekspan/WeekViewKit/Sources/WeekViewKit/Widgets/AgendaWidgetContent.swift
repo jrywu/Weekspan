@@ -68,14 +68,14 @@ public struct AgendaWidgetContent: View {
 
     private func header(_ day: AgendaDay, height: CGFloat) -> some View {
         let today = day.id == days.first?.id
-        let offset = Calendar.current.dateComponents([.day], from: days.first?.date ?? day.date, to: day.date).day
+        let offset = Calendar.current.dayCount(from: days.first?.date ?? day.date, to: day.date)
         let formatter = RelativeDateTimeFormatter()
         formatter.locale = locale
         formatter.dateTimeStyle = .named
         formatter.formattingContext = .beginningOfSentence
         return Link(destination: DeepLink.dayURL(day.date)) {
             HStack(spacing: 5) {
-                if let offset, (0...1).contains(offset) {
+                if (0...1).contains(offset) {
                     Text(formatter.localizedString(from: DateComponents(day: offset)))
                 }
                 Text(day.date, format: .dateTime.weekday(.wide))

@@ -27,6 +27,11 @@
 "Attendees" = "Participants";
 "Automatic" = "Automatique";
 "Availability" = "Disponibilité";
+"Share Availability" = "Partager mes disponibilités";
+"My Availability" = "Mes disponibilités";
+"Share" = "Partager";
+"Hidden calendars aren’t included." = "Les calendriers masqués ne sont pas inclus.";
+"No calendars to share" = "Aucun calendrier à partager";
 "Awaiting your reply" = "En attente de votre réponse";
 "Busy" = "Occupé";
 "Calendar Color" = "Couleur du calendrier";
@@ -250,5 +255,6 @@
 "Open the all-day event to change its date." = "Ouvrez l’évènement de toute la journée pour modifier sa date.";
 "Only this occurrence can be moved." = "Seule cette occurrence peut être déplacée.";
 "This calendar is read-only." = "Ce calendrier est en lecture seule.";
+"Only the organizer can change this meeting. You can still change the alert." = "Seul l’organisateur peut modifier cette réunion. Vous pouvez quand même changer l’alerte.";
 "Couldn’t move the event. Please try again." = "Impossible de déplacer l’évènement. Veuillez réessayer.";
 "Privacy Policy" = "Politique de confidentialité";

@@ -18,7 +18,7 @@ struct TodayAgendaProvider: TimelineProvider {
     func getSnapshot(in context: Context, completion: @escaping (TodayAgendaEntry) -> Void) {
         Task {
             let cache = await EventCache.shared.read()
-            let events = cache?.events ?? []
+            let events = cache?.events(in: .current) ?? []
             let now = Date.now
             let entry = TodayAgendaEntry(date: now, days: AgendaDay.upcoming(at: now, events: events))
             completion(entry)
@@ -29,7 +29,7 @@ struct TodayAgendaProvider: TimelineProvider {
         Task {
             let now = Date()
             let cache = await EventCache.shared.read()
-            let events = cache?.events ?? []
+            let events = cache?.events(in: .current) ?? []
             let scheduled = WidgetTimelinePolicy.entryDates(now: now)
             let horizon = scheduled.last ?? now
             let endings = events.map(\.end).filter { $0 > now && $0 <= horizon }

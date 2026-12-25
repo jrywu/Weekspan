@@ -58,6 +58,7 @@ struct EventDetailView: View {
     let event: CalendarEvent
     let store: any EventStoreClient
     let hidden: Set<String>
+    let refresh: () async -> Void
     let onSave: (CalendarEvent, EventSpan) -> Void
     @State private var calendars: [CalendarSource] = []
     @State private var destination: CalendarSource?
@@ -105,6 +106,9 @@ struct EventDetailView: View {
     var body: some View {
         NavigationStack {
             Form {
+                // A reply closes this sheet, which would drop unsaved changes.
+                InvitationReply(event: event, store: store, hidden: hidden, refresh: refresh, onReply: onClose)
+                    .disabled(dirty)
                 Section {
                     EventSummary(event: event, tint: calendarSwiftColor, seriesRule: targets?.displayRule)
                 }
@@ -145,16 +149,17 @@ struct EventDetailView: View {
                     if let travelTime = event.travelTime, travelTime > 0 {
                         LabeledContent("Travel Time", value: Duration.seconds(travelTime).formatted())
                     }
-                    if event.calendarAllowsModifications {
+                    if event.calendarAllowsModifications && !event.allowsOnlyAlertChanges {
                         EventAvailabilityPicker(choices: currentCalendar?.supportedAvailability ?? [], availability: Binding(
                             get: { changedAvailability ?? event.availability },
                             set: { changedAvailability = $0 }
                         ))
+                    } else if currentCalendar?.supportedAvailability.contains(event.availability) == true {
+                        LabeledContent("Show As") { Text(LocalizedStringKey(event.availability.rawValue.capitalized)) }
+                    }
+                    if event.calendarAllowsModifications {
                         EventAlerts(offsets: offsets, nativeAlert: event.nativeAlert)
                     } else {
-                        if currentCalendar?.supportedAvailability.contains(event.availability) == true {
-                            LabeledContent("Show As") { Text(LocalizedStringKey(event.availability.rawValue.capitalized)) }
-                        }
                         ForEach(event.alarms.indices, id: \.self) { i in
                             Label(EventAlerts.label(event.alarms[i].offsetMinutes), systemImage: "bell")
                         }

@@ -37,7 +37,7 @@ public struct HourGridMetrics: Hashable, Sendable {
         if civilHours {
             let cal = calendar.calendar
             let components = cal.dateComponents([.hour, .minute, .second], from: date)
-            let day = cal.dateComponents([.day], from: dayStart, to: cal.startOfDay(for: date)).day ?? 0
+            let day = cal.isDate(date, inSameDayAs: dayStart) ? 0 : cal.dayCount(from: dayStart, to: date)
             let hours = 24 * day + (components.hour ?? 0) - visibleHours.lowerBound
             let seconds = (components.minute ?? 0) * 60 + (components.second ?? 0)
             return (CGFloat(hours) + CGFloat(seconds) / 3600) * hourHeight
@@ -90,7 +90,7 @@ public struct HourCalendar: Hashable, Sendable {
 
     public func hourRows(on dayStart: Date, visibleHours: ClosedRange<Int>) -> [Date] {
         let start = calendar.startOfDay(for: dayStart)
-        guard let end = calendar.date(byAdding: .day, value: 1, to: start) else { return [] }
+        let end = calendar.dayStart(1, daysFrom: start)
         var rows: [Date] = []
         var cursor = start
         while cursor < end {
