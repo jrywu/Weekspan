@@ -134,6 +134,19 @@ final class ReviewFixTests: XCTestCase {
         XCTAssertTrue(block("Kites").waitForExistence(timeout: 5))
     }
 
+    func testAlertPresetReactsWhileTheKeyboardIsOpen() {
+        launch()
+        tap(block())
+        tap(app.buttons["Add Alert"])
+        let minutes = app.textFields["Minutes before"]
+        tap(minutes)
+        minutes.typeText("45")
+        tap(app.buttons["5 minutes before"])
+        XCTAssertTrue(minutes.waitForNonExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["5 minutes before"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["45 minutes before"].exists)
+    }
+
     func testInvitationRowReactsBetweenItsTexts() {
         launch("-Invitations")
         tap(app.buttons["Inbox"])

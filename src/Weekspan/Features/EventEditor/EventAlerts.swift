@@ -52,6 +52,12 @@ private struct AlertChoices: View {
     @State private var minutes = ""
     var editing: Int? = nil
 
+    // After typing with the number pad on iPad, iOS hides the keyboard when the next touch ends.
+    // The sheet then moves and the tap is lost. This keyboard has the same keys there and stays.
+    private static var keyboard: UIKeyboardType {
+        UIDevice.current.userInterfaceIdiom == .pad ? .numbersAndPunctuation : .numberPad
+    }
+
     private func select(_ offset: Int) {
         if let editing {
             offsets[editing] = offset
@@ -72,7 +78,7 @@ private struct AlertChoices: View {
             Section("Custom") {
                 HStack {
                     TextField("Minutes before", text: $minutes)
-                        .keyboardType(.numberPad)
+                        .keyboardType(Self.keyboard)
                     Button("Add Alert") {
                         if let offset = EventAlerts.customOffset(minutes, excluding: offsets) {
                             select(offset)
