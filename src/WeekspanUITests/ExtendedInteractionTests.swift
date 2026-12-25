@@ -483,9 +483,7 @@ final class ExtendedInteractionTests: XCTestCase {
                                "-AppleLanguages", "(zh-Hant)", "-AppleLocale", "zh_TW"]
         app.launch()
         XCTAssertTrue(forecast.waitForExistence(timeout: 12))
-        // The sidebar on iPad has the same identifiers in every language.
-        let threeDays = app.buttons["sidebar.3 Days"]
-        if threeDays.exists { tap(threeDays) } else { changeMode("日", "3 天") }
+        changeMode("日", "3 天")
         capture("11 Lunar dates with weather")
     }
 
@@ -764,7 +762,7 @@ final class ExtendedInteractionTests: XCTestCase {
         XCTAssertGreaterThan(hourSpacing(), compactSpacing)
         XCTAssertEqual(event.frame.midX, initial.midX, accuracy: 1)
         XCTAssertEqual(event.frame.width, initial.width, accuracy: 1)
-        XCTAssertTrue(app.navigationBars.buttons["3 Days"].exists)
+        XCTAssertTrue(isShowing("3 Days"))
     }
 
     private func revealDetailAlert(_ label: String) {
@@ -1064,9 +1062,26 @@ final class ExtendedInteractionTests: XCTestCase {
         XCTAssertTrue(app.buttons["Create event"].waitForExistence(timeout: 5))
     }
 
+    // The sidebar on iPad has the same identifiers in every language.
+    private func sidebarButton(_ mode: String) -> XCUIElement {
+        let english = ["日": "Day", "3 天": "3 Days", "週": "Week", "月": "Month", "年": "Year"]
+        return app.buttons["sidebar.\(english[mode] ?? mode)"]
+    }
+
+    // The toolbar names the view, except beside the sidebar, which selects it.
+    private func isShowing(_ mode: String, timeout: TimeInterval = 5) -> Bool {
+        let button = sidebarButton(mode)
+        let end = Date.now.addingTimeInterval(timeout)
+        repeat {
+            if button.exists ? button.isSelected : app.navigationBars.buttons[mode].exists { return true }
+            Thread.sleep(forTimeInterval: 0.2)
+        } while Date.now < end
+        return false
+    }
+
     private func changeMode(_ from: String, _ to: String) {
-        if app.buttons["sidebar.\(from)"].exists {
-            let destination = app.buttons["sidebar.\(to)"]
+        if sidebarButton(from).exists {
+            let destination = sidebarButton(to)
             tap(destination)
             XCTAssertTrue(destination.wait(for: \.isSelected, toEqual: true, timeout: 5))
             return
@@ -1080,15 +1095,15 @@ final class ExtendedInteractionTests: XCTestCase {
         launch()
         changeMode("Day", "Week")
         tap(app.buttons["Show Month"])
-        XCTAssertTrue(app.navigationBars.buttons["Month"].waitForExistence(timeout: 5))
+        XCTAssertTrue(isShowing("Month"))
         capture("89 Month toggle")
         tap(app.buttons["Show Week"])
-        XCTAssertTrue(app.navigationBars.buttons["Week"].waitForExistence(timeout: 5))
+        XCTAssertTrue(isShowing("Week"))
         capture("90 Restored work week")
         changeMode("Week", "Agenda")
         tap(app.buttons["Show Month"])
         tap(app.buttons["Show Agenda"])
-        XCTAssertTrue(app.navigationBars.buttons["Agenda"].waitForExistence(timeout: 5))
+        XCTAssertTrue(isShowing("Agenda"))
     }
 
     func testMonthOpensEventInDarkMode() {
@@ -1235,7 +1250,7 @@ final class ExtendedInteractionTests: XCTestCase {
         changeMode("週", "3 天")
         capture("87 Lunar detail")
         tap(app.buttons["顯示 月"])
-        XCTAssertTrue(app.navigationBars.buttons["月"].waitForExistence(timeout: 5))
+        XCTAssertTrue(isShowing("月"))
         capture("91 Chinese lunar month")
         changeMode("月", "年")
         capture("92 Chinese year")
@@ -1267,7 +1282,7 @@ final class ExtendedInteractionTests: XCTestCase {
         tap(app.buttons["Show Month"])
         capture("83 Month")
         tap(app.buttons["Show 3 Days"])
-        XCTAssertTrue(app.navigationBars.buttons["3 Days"].waitForExistence(timeout: 5))
+        XCTAssertTrue(isShowing("3 Days"))
         toggleLunar()
         XCTAssertEqual(header.value as? String, "Today")
         capture("84 Solar only")
@@ -1372,12 +1387,12 @@ final class ExtendedInteractionTests: XCTestCase {
         capture("02 Traditional Chinese")
         XCTAssertTrue(app.staticTexts["顯示農曆"].firstMatch.exists || app.switches["顯示農曆"].firstMatch.exists)
         tap(app.buttons["完成"])
-        XCTAssertTrue(app.navigationBars.buttons["日"].waitForExistence(timeout: 5))
+        XCTAssertTrue(isShowing("日"))
         capture("03 Chinese calendar")
         app.terminate()
         app.launchArguments.append("-KeepLanguage")
         app.launch()
-        XCTAssertTrue(app.navigationBars.buttons["日"].waitForExistence(timeout: 10))
+        XCTAssertTrue(isShowing("日", timeout: 10))
         tap(app.buttons["設定"])
         tap(language)
         tap(app.buttons["Deutsch"])
