@@ -46,7 +46,8 @@ On iPhone, the middle of the row lies on a text. The iPad test failed earlier, f
 ## Verification done and still open
 
 - Both tests pass on an iPad Pro 13-inch simulator with iOS 27.2, and on iPhone simulators with iOS 18.1 and 27.2.
-- Still open: iPad with iOS 18.1, and a real device.
+- The new test also passes on an iPad Pro 13-inch simulator with iOS 18.1.
+- Still open: a real device.
 
 ## Known limits
 
