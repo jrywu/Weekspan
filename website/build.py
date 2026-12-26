@@ -37,9 +37,10 @@ devices=icon('M3 4h8v16H3zM14 3h7v18h-7M6 17h2')
 layout_copy={}
 for block in Path(__file__).with_name('layouts.txt').read_text().strip().split('\n\n'):
  rows=[list(map(escape,line.split('|'))) for line in block.splitlines()]
- assert list(map(len,rows))==[3,2,6,14,4],rows[0]
+ assert list(map(len,rows))==[3,2,6,14,5,4],rows[0]
  layout_copy[rows[0][0]]=rows
 assert layout_copy.keys()==data.keys()
+share_icon=icon('M8.5 9H7q-2 0-2 2v9q0 2 2 2h10q2 0 2-2v-9q0-2-2-2h-1.5M12 15V2M8.5 5.5L12 2l3.5 3.5')
 
 modes=[
  ('day','Day','M3 4h18v16H3zM8 4v16m3-11h7m-7 4h5m-5 4h7'),
@@ -66,7 +67,7 @@ controls=[
 ]
 
 def illustrated_guide(lang,image,labels):
- (_,heading,key),device_notes,descriptions,hints,options=layout_copy[lang]
+ (_,heading,key),device_notes,descriptions,hints,sharing,options=layout_copy[lang]
  html=f'<fieldset class="view-picker"><legend>{heading}</legend><div class="view-options">'
  for (mode,name,path),description in zip(modes,descriptions):
   title=escape(labels[name])
@@ -81,7 +82,12 @@ def illustrated_guide(lang,image,labels):
   html+=f'<p><strong>{model}</strong> · {note}</p>'
  html+=f'<h2>{key}</h2><dl class="legend">'
  keys=['Calendar Views','Calendar Views','Calendar Views','Today','Month','Inbox','Search','Settings','Add event','Today','Now','Repeat',None,'Calendar Color']
+ share_title,*share_notes=sharing
+ # The name of the button is in layouts.txt until the app's translations have it. Then both must match.
+ assert labels.get('Share Availability',share_title)==share_title,(lang,share_title)
  for symbol,hint,key in zip(controls,hints,keys):
+  if key=='Settings':
+   html+=f'<dt><span class="sr-only">{share_title}</span>{share_icon}</dt><dd><strong>{share_title}</strong><br>'+'<br>'.join(share_notes)+'</dd>'
   accessible=f'<span class="sr-only">{escape(labels[key])}</span>' if key and symbol else ''
   html+=f'<dt>{accessible}{symbol or escape(labels["Today"])}</dt><dd>{hint}</dd>'
  html+=f'</dl><h2>{escape(labels["Time Grid"])}</h2><dl class="display-options">'
