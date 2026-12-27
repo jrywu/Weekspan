@@ -137,6 +137,7 @@ struct RangePager<Content: View>: View {
                 pagedAnchor = nil
             }
             .onChange(of: state.viewMode) { reset() }
+            .onChange(of: state.knownDay) { reset() }
             .onChange(of: settling) { _, active in
                 guard !active, let action = queued else { return }
                 queued = nil

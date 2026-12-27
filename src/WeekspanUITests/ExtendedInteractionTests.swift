@@ -172,7 +172,9 @@ final class ExtendedInteractionTests: XCTestCase {
         XCTAssertFalse(app.buttons["15 minutes before"].exists)
     }
 
-    private func launch(_ options: String...) {
+    private func launch(_ options: String...) { launch(options) }
+
+    private func launch(_ options: [String]) {
         continueAfterFailure = false
         app.launchArguments = [
             "-WeekspanUITesting", "-SeedMeeting", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"
@@ -488,11 +490,11 @@ final class ExtendedInteractionTests: XCTestCase {
     }
 
     func testAllDaySelection() {
-        launch("-BusyWeek")
+        launch("-Today", "2026-12-23", "-BusyWeek")
         tap(app.buttons["紙藝展開幕"])
         XCTAssertTrue(app.buttons["Edit"].waitForExistence(timeout: 6))
         capture("31 All day detail")
-        launch("-BusyWeek", "-AllDayOverflow")
+        launch("-Today", "2026-12-23", "-BusyWeek", "-AllDayOverflow")
         tap(app.buttons["Show all 4 all-day events"])
         tap(app.buttons["All day 3"])
         XCTAssertTrue(app.buttons["Edit"].waitForExistence(timeout: 6))
@@ -517,7 +519,7 @@ final class ExtendedInteractionTests: XCTestCase {
     }
 
     func testBusyWorkWeek() {
-        launch("-BusyWeek")
+        launch("-Today", "2026-12-23", "-BusyWeek")
         let event = block("星球 workshop")
         XCTAssertTrue(event.waitForExistence(timeout: 5))
         capture("60 Work week")
@@ -527,7 +529,7 @@ final class ExtendedInteractionTests: XCTestCase {
 
     func testSwipeAcrossHiddenDays() {
         for (weekdays, shown) in [("23456", [1, 2, 3, 4, 5]), ("234567", [1, 2, 3, 4, 5, 6]), ("34567", [2, 3, 4, 5, 6])] {
-            launch("-EveryDay", "-Weekdays", weekdays)
+            launch("-Today", "2026-12-23", "-EveryDay", "-Weekdays", weekdays)
             let grid = app.scrollViews.firstMatch
             checkWeek(0, shows: shown)
             // Too short and slow to turn the page, so the hidden days leave again.
@@ -549,12 +551,85 @@ final class ExtendedInteractionTests: XCTestCase {
         }
     }
 
-    /// Days are offsets from Sunday of the week `week` weeks from now.
+    // 26 December 2026 is a Saturday. The columns are as wide as on Wednesday 23, also with large text.
+    func testWeekendStartsWithToday() {
+        let large = ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryXXXL"]
+        let cases: [(Int, String, [Int], [Int], [Int], [String])] = [
+            (26, "23456", [21, 22, 23, 24, 25], [26, 27, 28, 29, 30], [28, 29, 30, 31, 32], []),
+            (26, "234567", [21, 22, 23, 24, 25, 26], [26, 27, 28, 29, 30, 31], [28, 29, 30, 31, 32, 33], large),
+            (27, "23456", [21, 22, 23, 24, 25], [27, 28, 29, 30, 31], [28, 29, 30, 31, 32], large),
+            (27, "234567", [21, 22, 23, 24, 25, 26], [27, 28, 29, 30, 31, 32], [28, 29, 30, 31, 32, 33], [])
+        ]
+        for (day, weekdays, past, today, coming, text) in cases {
+            let name = "\(day) December, \(weekdays.count) days\(text.isEmpty ? "" : ", large text")"
+            let options = ["-EveryDay", "-Weekdays", weekdays] + text
+            launch(["-Today", "2026-12-23"] + options)
+            checkDays([21, 22, 23, 24, 25, 26].filter { $0 < 26 || weekdays.count == 6 })
+            let normal = header(23).frame
+            capture("74 Wednesday, \(weekdays.count) days\(text.isEmpty ? "" : ", large text")")
+            launch(["-Today", "2026-12-\(day)"] + options)
+            checkDays(today)
+            XCTAssertEqual(header(28).frame.width, normal.width, accuracy: 0.5, name)
+            XCTAssertEqual(header(28).frame.height, normal.height, accuracy: 0.5, name)
+            capture("74 \(name)")
+            let grid = app.scrollViews.firstMatch
+            grid.swipeLeft()
+            checkDays(coming)
+            XCTAssertEqual(header(28).frame.width, normal.width, accuracy: 0.5, name)
+            capture("74 \(name), coming week")
+            grid.swipeRight()
+            checkDays(today)
+            XCTAssertEqual(header(28).frame.width, normal.width, accuracy: 0.5, name)
+            grid.swipeRight()
+            checkDays(past)
+            capture("74 \(name), past week")
+            grid.swipeLeft()
+            checkDays(today)
+            grid.swipeLeft()
+            checkDays(coming)
+            tap(app.buttons["Today"])
+            checkDays(today)
+        }
+    }
+
+    /// Days of December 2026. 32 is 1 January.
+    private func header(_ day: Int) -> XCUIElement {
+        app.descendants(matching: .any)[headerLabel(day)].firstMatch
+    }
+
+    private func headerLabel(_ day: Int) -> String {
+        let calendar = Calendar(identifier: .gregorian)
+        let date = calendar.date(from: DateComponents(year: 2026, month: 12, day: day, hour: 12))!
+        let style = Date.FormatStyle(date: .complete, time: .omitted).locale(Locale(identifier: "en_US"))
+        return date.formatted(style)
+    }
+
+    private func checkDays(_ days: [Int], line: UInt = #line) {
+        let expected = days.map(headerLabel)
+        let possible = (19...35).map(headerLabel)
+        let dates = NSPredicate(format: "label IN %@", argumentArray: [possible])
+        let headers = app.descendants(matching: .any).matching(dates)
+        let expectedHeaders = days.map(header)
+        let deadline = Date.now.addingTimeInterval(5)
+        // During a swipe, both pages can be present in the accessibility tree.
+        repeat {
+            if headers.count == expected.count && expectedHeaders.allSatisfy({ $0.exists }) {
+                let places = expectedHeaders.map { $0.frame.minX }
+                XCTAssertEqual(places, places.sorted(), line: line)
+                return
+            }
+            Thread.sleep(forTimeInterval: 0.1)
+        } while Date.now < deadline
+        let visible = possible.filter { app.descendants(matching: .any)[$0].firstMatch.exists }
+        XCTFail("Expected \(expected), found \(visible) with \(headers.count) columns", line: line)
+    }
+
+    /// Days are offsets from Sunday of the week `week` weeks from Wednesday 23 December 2026.
     private func checkWeek(_ week: Int, shows shown: [Int], line: UInt = #line) {
         var calendar = Calendar(identifier: .gregorian)
         calendar.locale = Locale(identifier: "en_US")
         calendar.firstWeekday = 1
-        let sunday = calendar.dateInterval(of: .weekOfYear, for: .now)!.start
+        let sunday = calendar.dateInterval(of: .weekOfYear, for: calendar.date(from: DateComponents(year: 2026, month: 12, day: 23))!)!.start
         let style = Date.FormatStyle(date: .complete, time: .omitted).locale(Locale(identifier: "en_US"))
         // Wait for the chosen days first. The hidden ones may still be sliding away.
         for offset in shown + (0..<7).filter({ !shown.contains($0) }) {
@@ -628,7 +703,7 @@ final class ExtendedInteractionTests: XCTestCase {
     }
 
     func testBusyDusk() {
-        launch("-BusyWeek", "-Dusk")
+        launch("-Today", "2026-12-23", "-BusyWeek", "-Dusk")
         XCTAssertTrue(block("星球 workshop").waitForExistence(timeout: 5))
         capture("62 Dusk")
     }
@@ -1243,7 +1318,7 @@ final class ExtendedInteractionTests: XCTestCase {
     }
 
     func testChineseCalendarStyle() {
-        app.launchArguments = ["-WeekspanUITesting", "-SeedMeeting", "-BusyWeek", "-ShowLunar",
+        app.launchArguments = ["-WeekspanUITesting", "-SeedMeeting", "-Today", "2026-12-23", "-BusyWeek", "-ShowLunar",
                                "-AppleLanguages", "(zh-Hant)", "-AppleLocale", "zh_TW"]
         app.launch()
         XCTAssertTrue(block("星球 workshop").waitForExistence(timeout: 12))

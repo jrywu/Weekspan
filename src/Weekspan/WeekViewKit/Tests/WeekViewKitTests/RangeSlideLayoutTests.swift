@@ -65,6 +65,32 @@ final class RangeSlideLayoutTests: XCTestCase {
         for days in [1, 3, 7] { XCTAssertEqual(RangeSlideLayout(pageDays: days).travel, 1) }
     }
 
+    func testADayIsOnScreenFromItsFirstToItsLastPoint() {
+        // Five days, then two hidden ones in columns 5 and 6. Saturday enters first and leaves with the page.
+        let layout = RangeSlideLayout(pageDays: 5, hiddenDays: 2)
+        func shows(_ column: Int, _ columns: CGFloat) -> Bool {
+            layout.isOnScreen(column: column, offset: -columns / 5)
+        }
+        XCTAssertFalse(shows(5, 0))
+        for columns in [0.1, 1, 3, 5, 5.9] { XCTAssertTrue(shows(5, columns), "\(columns)") }
+        XCTAssertFalse(shows(5, 6))
+        XCTAssertFalse(shows(6, 1))
+        XCTAssertTrue(shows(6, 6.9))
+        XCTAssertFalse(shows(6, 7))
+        // A swipe back: the day right before the page is column -1.
+        XCTAssertFalse(shows(-1, 0))
+        XCTAssertTrue(shows(-1, -0.1))
+        XCTAssertFalse(shows(-1, -6))
+        for days in [1, 3, 5, 6, 7] {
+            let page = RangeSlideLayout(pageDays: days, hiddenDays: 7 - days)
+            for column in 0..<days {
+                XCTAssertTrue(page.isOnScreen(column: column, offset: 0))
+                XCTAssertFalse(page.isOnScreen(column: column, offset: page.travel))
+                XCTAssertFalse(page.isOnScreen(column: column, offset: -page.travel))
+            }
+        }
+    }
+
     func testRowHeightIsExactAtRestAndRoomyForVisibleDays() {
         let layout = RangeSlideLayout(pageDays: 5, hiddenDays: 2)
         func height(_ columns: CGFloat) -> CGFloat {

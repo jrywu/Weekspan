@@ -74,6 +74,11 @@ struct AvailabilityPreview: View {
         .onReceive(NotificationCenter.default.publisher(for: .EKEventStoreChanged)) { _ in request += 1 }
         .onReceive(NotificationCenter.default.publisher(for: .NSSystemTimeZoneDidChange)) { _ in request += 1 }
         .onChange(of: scheme) { _, _ in request += 1 }
+        .onChange(of: state.visibleDayStarts) { _, _ in
+            image = nil
+            loaded = false
+            request += 1
+        }
     }
 
     /// On iOS 18, a ShareLink in the toolbar of a sheet tries to present from the screen behind the sheet, and nothing appears.

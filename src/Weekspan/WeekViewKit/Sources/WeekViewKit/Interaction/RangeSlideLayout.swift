@@ -25,6 +25,14 @@ public struct RangeSlideLayout: Equatable, Sendable {
         min(travel, max(-travel, distance / max(1, pageWidth)))
     }
 
+    /// Whether any part of a day is on screen. Columns count from the first day of the
+    /// current page, so the days before it are negative.
+    public func isOnScreen(column: Int, offset: CGFloat) -> Bool {
+        let place = CGFloat(column) + offset * CGFloat(pageDays)
+        // A column that only touches the edge, give or take rounding, is off screen.
+        return place > -0.999 && place < CGFloat(pageDays) - 0.001
+    }
+
     /// Height of a row shared by all three groups of days. It equals the current
     /// and next heights at rest and never crops a column that is fully in view.
     public func rowHeight(offset: CGFloat, current: CGFloat, hidden: CGFloat, next: CGFloat) -> CGFloat {
