@@ -1,4 +1,5 @@
-﻿import SwiftUI
+﻿import Combine
+import SwiftUI
 import WeekViewKit
 
 struct ContentView: View {
@@ -14,7 +15,8 @@ struct ContentView: View {
     }
 
     @MainActor
-    init(eventStore: any EventStoreClient, preferences: Preferences, pendingLink: Binding<DeepLink?> = .constant(nil)) {
+    init(eventStore: any EventStoreClient, preferences: Preferences, pendingLink: Binding<DeepLink?> = .constant(nil),
+         now: @escaping () -> Date = { .now }) {
         _pendingLink = pendingLink
         let initialState = WeekViewState(
             workWeekConfig: WorkWeekConfig(
@@ -24,7 +26,8 @@ struct ContentView: View {
             spanLength: preferences.spanLength,
             hiddenCalendarIDs: preferences.hiddenCalendarIDs,
             compactMode: preferences.compactMode,
-            hourHeight: CGFloat(preferences.hourHeight)
+            hourHeight: CGFloat(preferences.hourHeight),
+            now: now
         )
         initialState.viewMode = ViewMode(savedMode: preferences.lastViewMode, spanLength: preferences.spanLength)
         _state = State(initialValue: initialState)
@@ -42,6 +45,8 @@ struct ContentView: View {
             }
             .onChange(of: state.viewMode) { _, newValue in
                 preferences.lastViewMode = Self.preferenceValue(for: newValue)
+                // Midnight may have passed in a view that does not follow it.
+                state.dayChanged()
                 Task { await state.loadEvents(using: eventStore) }
             }
             .onChange(of: state.spanLength) { _, newValue in
@@ -70,7 +75,12 @@ struct ContentView: View {
                 state.returnToToday()
                 Task { await state.loadEvents(using: eventStore) }
             }
+            .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged).receive(on: DispatchQueue.main)) { _ in
+                state.dayChanged()
+                Task { await state.loadEvents(using: eventStore) }
+            }
             .onReceive(NotificationCenter.default.publisher(for: .NSSystemTimeZoneDidChange)) { _ in
+                state.dayChanged()
                 Task { await state.loadEvents(using: eventStore) }
             }
     }

@@ -66,10 +66,22 @@ private struct UITestCalendar: View {
     @State private var ready = false
     @State private var openedURL: URL?
 
+    // "-Today 2026-12-26" moves the calendar to that date and keeps the time of day.
+    private let clock: () -> Date = {
+        let arguments = ProcessInfo.processInfo.arguments
+        let format = DateFormatter()
+        format.locale = Locale(identifier: "en_US_POSIX")
+        format.dateFormat = "yyyy-MM-dd"
+        guard let index = arguments.firstIndex(of: "-Today"), arguments.indices.contains(index + 1),
+              let date = format.date(from: arguments[index + 1]) else { return { .now } }
+        let days = Calendar.current.dayCount(from: .now, to: date)
+        return { Calendar.current.date(byAdding: .day, value: days, to: .now) ?? .now }
+    }()
+
     private var events: [CalendarEvent] {
         let arguments = ProcessInfo.processInfo.arguments
         guard arguments.contains("-SeedMeeting") else { return [] }
-        let now = Date.now
+        let now = clock()
         let hour = arguments.contains("-Invitations") ? min(23, Calendar.current.component(.hour, from: now) + 1) : 11
         let start = Calendar.current.startOfDay(for: now).addingTimeInterval(Double(hour * 3600))
         if arguments.contains("-MixedAlerts") {
@@ -272,7 +284,7 @@ private struct UITestCalendar: View {
         if let openedURL {
             Text(openedURL.absoluteString)
         } else if ready {
-            ContentView(eventStore: store, preferences: preferences)
+            ContentView(eventStore: store, preferences: preferences, now: clock)
                 .environment(\.openURL, OpenURLAction { url in
                     if url.scheme == "calshow" {
                         return ProcessInfo.processInfo.arguments.contains("-CalendarUnavailable") ? .discarded : .systemAction

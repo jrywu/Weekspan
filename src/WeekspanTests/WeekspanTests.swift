@@ -114,9 +114,8 @@ final class WeekspanTests: XCTestCase {
     }
 
     @MainActor
-    func testSpanTracksWeekdaySwitches() {
-        let state = WeekViewState(spanLength: 7)
-        state.viewMode = .span(length: 7)
+    func testSpanTracksWeekdaySwitches() throws {
+        let state = try december(21, weekdays: Set(1...7))
         XCTAssertEqual(state.workWeekConfig.workdayWeekdays, Set(1...7))
         for selection in [Set(2...7), Set([1, 2, 3, 5, 7]), Set(1...7)] {
             state.selectWeekdays(selection)
@@ -526,6 +525,139 @@ final class WeekspanTests: XCTestCase {
         }
     }
 
+    /// 26 December 2026 is a Saturday.
+    @MainActor
+    private func december(_ day: Int, weekdays: Set<Int>) throws -> WeekViewState {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.locale = Locale(identifier: "en_US")
+        calendar.firstWeekday = 1
+        let now = try XCTUnwrap(calendar.date(from: DateComponents(year: 2026, month: 12, day: day, hour: 10, minute: 24)))
+        let state = WeekViewState(calendar: calendar, workWeekConfig: WorkWeekConfig(workdayWeekdays: weekdays),
+                                  spanLength: weekdays.count, now: { now })
+        state.viewMode = .span(length: weekdays.count)
+        state.gridTopHour = 8
+        return state
+    }
+
+    @MainActor
+    func testWeekendTodayKeepsItsCircleAndTime() async throws {
+        let store = MockEventStoreClient()
+        let none = Marks(circle: 0, time: 0, line: 0)
+        for (name, day, weekdays) in [("Saturday, 5 days", 26, Set(2...6)), ("Sunday, 6 days", 27, Set(2...7)),
+                                      ("Sunday, 5 days", 27, Set(2...6)), ("Saturday, 6 days", 26, Set(2...7))] {
+            let count = weekdays.count
+            let state = try december(day, weekdays: weekdays)
+            var slide = RangeSlide()
+            var look: (scheme: AppScheme, short: Bool) = (.bone, false)
+            func marks(_ column: Int, _ moment: String) async throws -> Marks {
+                let image = try await snapshot(state, store, slide, scheme: look.scheme, short: look.short)
+                attach(image, "\(name), \(moment), \(look.scheme.rawValue)\(look.short ? ", short" : "")")
+                return try todayMarks(in: image, column: column, of: count, scheme: look.scheme, short: look.short)
+            }
+            func expectAll(_ column: Int, _ moment: String) async throws {
+                let shown = try await marks(column, moment)
+                XCTAssertGreaterThan(shown.circle, 200, "No circle: \(name), \(moment)")
+                XCTAssertGreaterThan(shown.time, 200, "No time: \(name), \(moment)")
+                XCTAssertGreaterThan(shown.line, 50, "No line: \(name), \(moment)")
+            }
+
+            // From the past week, today comes in on the right and stops in the first column.
+            state.goPrevious()
+            let past = state.adjacentPage(1)
+            slide = RangeSlide(direction: 1, neighbor: past)
+            if !weekdays.contains(7) || day == 27 {
+                let before = try await marks(0, "past week")
+                XCTAssertEqual(before, none, name)
+            }
+            slide.offset = -(slide.layout.travel - 2 / CGFloat(count))
+            for each: (AppScheme, Bool) in [(.bone, false), (.dusk, false), (.bone, true)] {
+                look = each
+                try await expectAll(2, "swiping")
+            }
+            look = (.bone, false)
+            slide.offset = -slide.layout.travel
+            try await expectAll(0, "last frame")
+            state.showPage(past)
+            slide = RangeSlide()
+            for each: (AppScheme, Bool) in [(.dusk, false), (.bone, true), (.bone, false)] {
+                look = each
+                try await expectAll(0, "at rest")
+            }
+
+            // Into the coming week, today leaves with the first column, and the time goes with it.
+            let coming = state.adjacentPage(1)
+            slide = RangeSlide(direction: 1, neighbor: coming)
+            slide.offset = -0.5 / CGFloat(count)
+            let leaving = try await marks(0, "half gone")
+            XCTAssertGreaterThan(leaving.time, 200, name)
+            slide.offset = -1 / CGFloat(count)
+            let left = try await marks(0, "gone")
+            XCTAssertEqual(left, none, name)
+            slide.offset = -slide.layout.travel
+            state.showPage(coming)
+            slide = RangeSlide()
+            let after = try await marks(0, "coming week")
+            XCTAssertEqual(after, none, name)
+
+            // Back again, it is the last column to arrive.
+            slide = RangeSlide(direction: -1, neighbor: state.adjacentPage(-1))
+            slide.offset = slide.layout.travel - 0.5 / CGFloat(count)
+            let returning = try await marks(0, "half back")
+            XCTAssertGreaterThan(returning.time, 200, name)
+            slide.offset = slide.layout.travel
+            try await expectAll(0, "back")
+        }
+    }
+
+    // Seven days hide nothing, but today still arrives with the next week and leaves with this one.
+    @MainActor
+    func testTimeFollowsTodayBetweenSevenDayWeeks() async throws {
+        let store = MockEventStoreClient()
+        let state = try december(26, weekdays: Set(1...7))
+        let resting = try await snapshot(state, store, RangeSlide())
+        XCTAssertGreaterThan(try todayMarks(in: resting, column: 6, of: 7).circle, 200)
+        XCTAssertGreaterThan(try todayMarks(in: resting, column: 6, of: 7).time, 200)
+        state.goPrevious()
+        var slide = RangeSlide(direction: 1, neighbor: state.adjacentPage(1))
+        // Sunday to Friday have arrived, today has not.
+        slide.offset = -6.0 / 7
+        let early = try await snapshot(state, store, slide)
+        XCTAssertEqual(try todayMarks(in: early, column: 6, of: 7), Marks(circle: 0, time: 0, line: 0))
+        slide.offset = -6.5 / 7
+        let arriving = try await snapshot(state, store, slide)
+        XCTAssertGreaterThan(try todayMarks(in: arriving, column: 6, of: 7).time, 200)
+    }
+
+    private struct Marks: Equatable { var circle, time, line: Int }
+
+    /// Pixels in the color of the current time: in the day's header, in the hour gutter and in the day's column.
+    private func todayMarks(in image: UIImage, column: Int, of days: Int, scheme: AppScheme = .bone, short: Bool = false) throws -> Marks {
+        let source = try XCTUnwrap(image.cgImage)
+        let (width, height) = (source.width, source.height)
+        var data = [UInt8](repeating: 0, count: width * height * 4)
+        let context = try XCTUnwrap(CGContext(data: &data, width: width, height: height, bitsPerComponent: 8,
+                                              bytesPerRow: width * 4, space: XCTUnwrap(CGColorSpace(name: CGColorSpace.sRGB)),
+                                              bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+        context.draw(source, in: CGRect(x: 0, y: 0, width: width, height: height))
+        let now = scheme.tokens.now
+        let color = [now.red, now.green, now.blue].map { Int($0 * 255) }
+        let scale = CGFloat(width) / image.size.width
+        let dayWidth = (image.size.width - 44) / CGFloat(days)
+        let start = 44 + CGFloat(column) * dayWidth
+        var marks = Marks(circle: 0, time: 0, line: 0)
+        for y in 0..<height {
+            for x in 0..<width {
+                let pixel = (y * width + x) * 4
+                guard (0..<3).allSatisfy({ abs(Int(data[pixel + $0]) - color[$0]) < 24 }) else { continue }
+                let (left, top) = (CGFloat(x) / scale, CGFloat(y) / scale)
+                if left < 44 { marks.time += 1 } else if left >= start, left < start + dayWidth {
+                    if top < Self.topMargin + (short ? 34 : 54) { marks.circle += 1 } else { marks.line += 1 }
+                }
+            }
+        }
+        return marks
+    }
+
     @MainActor
     private func attach(_ image: UIImage, _ name: String) {
         let shot = XCTAttachment(image: image)
@@ -556,14 +688,21 @@ final class WeekspanTests: XCTestCase {
         return changed
     }
 
+    private static let topMargin: CGFloat = 80
+
     @MainActor
-    private func snapshot(_ state: WeekViewState, _ store: MockEventStoreClient, _ slide: RangeSlide) async throws -> UIImage {
+    private func snapshot(_ state: WeekViewState, _ store: MockEventStoreClient, _ slide: RangeSlide,
+                          scheme: AppScheme = .bone, short: Bool = false) async throws -> UIImage {
         let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.first as? UIWindowScene)
         // Whole-point columns after the 44-point gutter, for both 5 and 6 days.
         let window = UIWindow(windowScene: scene)
         window.frame = CGRect(x: 0, y: 0, width: 464, height: 700)
         let view = FiveDayView(state: state, eventStore: store, slide: slide)
             .environment(\.calendar, state.calendar)
+            .environment(\.weekspanScheme, scheme)
+            .environment(\.shortCalendar, short)
+            .environment(\.colorScheme, scheme == .dusk ? .dark : .light)
+            .padding(.top, Self.topMargin)
             .ignoresSafeArea()
         // The system fades content at the window's top edge, where the app has a toolbar.
         if #available(iOS 26, *) {
@@ -641,8 +780,7 @@ final class WeekspanTests: XCTestCase {
     @MainActor
     func testCustomWeekMovePreservesSyncedFields() async throws {
         let store = MockEventStoreClient()
-        let state = WeekViewState()
-        state.selectWeekdays([2, 3, 4, 6, 7])
+        let state = try december(23, weekdays: [2, 3, 4, 6, 7])
         let days = state.visibleDayStarts
         let wed = try XCTUnwrap(days.firstIndex { state.calendar.component(.weekday, from: $0) == 4 })
         let start = days[wed].addingTimeInterval(36000)

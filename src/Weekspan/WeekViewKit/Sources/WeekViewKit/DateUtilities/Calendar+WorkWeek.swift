@@ -53,6 +53,29 @@ extension Calendar {
         return weekDays.filter { selected.contains(component(.weekday, from: $0)) }
     }
 
+    /// Today and the days after it, when today is on the weekend or is not a chosen day.
+    /// As many days as chosen, in calendar order. Nil when the normal week is shown instead.
+    public func weekFromToday(_ today: Date, length: Int, workdayWeekdays: Set<Int>) -> [Date]? {
+        let selected = spanWeekdays(length: length, selected: workdayWeekdays)
+        guard selected.count < 7,
+              isDateInWeekend(today) || !selected.contains(component(.weekday, from: today)) else { return nil }
+        let days = (0..<selected.count).map { dayStart($0, daysFrom: today) }
+        return days == spanDayStarts(containing: today, length: length, workdayWeekdays: workdayWeekdays) ? nil : days
+    }
+
+    /// A day in each of the two normal weeks around `weekFromToday`, never today itself.
+    /// The later week is the first with a chosen day after those on screen, so a swipe skips none.
+    public func weeksAroundToday(_ days: [Date], length: Int, workdayWeekdays: Set<Int>) -> (before: Date, after: Date)? {
+        guard let today = days.first, let last = days.last else { return nil }
+        func week(_ offset: Int) -> [Date] {
+            spanDayStarts(containing: dayStart(offset * 7, daysFrom: today), length: length, workdayWeekdays: workdayWeekdays)
+        }
+        let next = (week(0).last ?? today) > last ? 0 : 1
+        guard let before = week(next - 1).first(where: { $0 != today }),
+              let after = week(next).first(where: { $0 != today }) else { return nil }
+        return (before, after)
+    }
+
     /// Every day after the earlier page and before the later one, in calendar
     /// order. A day hidden between two shown days of the same page is not part of it.
     public func hiddenDayStarts(between page: [Date], and other: [Date]) -> [Date] {

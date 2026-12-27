@@ -57,9 +57,11 @@ final class WeekViewState {
     private(set) var pendingRecurringDrag: RecurringMove?
 
     let calendar: Calendar
-    private let now: () -> Date
+    let now: () -> Date
     // When the calendar last knew what day it was. The app can stay in memory overnight.
-    @ObservationIgnored private var lastToday: Date
+    private var lastToday: Date
+    var knownDay: Date { calendar.startOfDay(for: lastToday) }
+    @ObservationIgnored private var deferredDayChange = false
     // The weeks on screen in Month, which scrolls freely across month boundaries.
     @ObservationIgnored var monthWindow: DateInterval?
 
@@ -98,8 +100,9 @@ final class WeekViewState {
     ) {
         self.calendar = calendar
         self.now = now
-        lastToday = now()
-        self.weekAnchor = weekAnchor ?? now()
+        let today = now()
+        lastToday = today
+        self.weekAnchor = weekAnchor ?? today
         self.workWeekConfig = WorkWeekConfig(
             workdayWeekdays: calendar.spanWeekdays(length: spanLength, selected: workWeekConfig.workdayWeekdays),
             defaultVisibleHours: workWeekConfig.defaultVisibleHours
@@ -126,6 +129,7 @@ final class WeekViewState {
         case .threeDay:
             return (0..<3).map { calendar.dayStart($0, daysFrom: weekAnchor) }
         case let .span(length):
+            if calendar.isDate(weekAnchor, inSameDayAs: lastToday), let weekFromToday { return weekFromToday }
             return calendar.spanDayStarts(
                 containing: weekAnchor,
                 length: length,
@@ -147,6 +151,13 @@ final class WeekViewState {
                 workdayWeekdays: workWeekConfig.workdayWeekdays
             )
         }
+    }
+
+    /// On a weekend or a day that is not chosen, Week starts with today. This is one page more,
+    /// between the normal weeks before and after it, and it is shown when the anchor is today.
+    private var weekFromToday: [Date]? {
+        guard case let .span(length) = viewMode else { return nil }
+        return calendar.weekFromToday(lastToday, length: length, workdayWeekdays: workWeekConfig.workdayWeekdays)
     }
 
     func loadEvents(using client: any EventStoreClient) async {
@@ -252,7 +263,20 @@ final class WeekViewState {
             component = .day
             value = direction * (viewMode.navigationStrideDays ?? 1)
         }
-        return calendar.date(byAdding: component, value: value, to: weekAnchor) ?? weekAnchor
+        let date = calendar.date(byAdding: component, value: value, to: weekAnchor) ?? weekAnchor
+        return anchorBesideToday(direction, otherwise: date)
+    }
+
+    /// Enter and leave the week that starts with today from both sides.
+    private func anchorBesideToday(_ direction: Int, otherwise date: Date) -> Date {
+        guard let days = weekFromToday,
+              let weeks = calendar.weeksAroundToday(days, length: days.count,
+                                                    workdayWeekdays: workWeekConfig.workdayWeekdays) else { return date }
+        if calendar.isDate(weekAnchor, inSameDayAs: lastToday) { return direction > 0 ? weeks.after : weeks.before }
+        if isSame(.weekOfYear, weekAnchor, direction > 0 ? weeks.before : weeks.after) { return lastToday }
+        // Today as the anchor stands for its own page, so a normal week needs another day.
+        guard calendar.isDate(date, inSameDayAs: lastToday) else { return date }
+        return isSame(.weekOfYear, date, weeks.before) ? weeks.before : weeks.after
     }
 
     func adjacentPage(_ direction: Int) -> WeekViewState {
@@ -281,6 +305,7 @@ final class WeekViewState {
                                  hiddenCalendarIDs: hiddenCalendarIDs, compactMode: compactMode,
                                  hourHeight: hourHeight, now: now)
         page.viewMode = viewMode
+        page.lastToday = lastToday
         return page
     }
 
@@ -315,11 +340,20 @@ final class WeekViewState {
         weekAnchor = today
     }
 
-    // A weekday hidden from the current week still counts, so + never offers a past Monday on a Saturday.
+    /// Call at midnight while the app is open. Only Week can start with today, so other views stay.
+    func dayChanged() {
+        guard case let .span(length) = viewMode, length < 7 else { return }
+        // Finish computing the drop against the columns the user dragged across.
+        deferredDayChange = pendingDrag != nil
+        guard !deferredDayChange else { return }
+        returnToToday()
+    }
+
+    // In Agenda, a weekday hidden from the current week still counts, so + never offers a past Monday on a Saturday.
     private func isOnScreen(_ date: Date) -> Bool {
         switch viewMode {
-        case .day, .threeDay: return visibleDayStarts.contains { calendar.isDate($0, inSameDayAs: date) }
-        case .span, .agenda: return isSame(.weekOfYear, date, weekAnchor)
+        case .day, .threeDay, .span: return visibleDayStarts.contains { calendar.isDate($0, inSameDayAs: date) }
+        case .agenda: return isSame(.weekOfYear, date, weekAnchor)
         case .month:
             guard let monthWindow else { return isSame(.month, date, weekAnchor) }
             return monthWindow.start <= date && date < monthWindow.end
@@ -527,17 +561,15 @@ final class WeekViewState {
 
     func cancelDrag() {
         pendingDrag = nil
+        if deferredDayChange { dayChanged() }
     }
 
     func commitDrag(using client: any EventStoreClient) async {
         guard let drag = pendingDrag else { return }
-        guard !drag.isOutside else {
-            pendingDrag = nil
-            return
-        }
-        pendingDrag = nil
+        let destination = drag.isOutside ? nil : dragTarget(drag)
+        cancelDrag()
         let original = drag.original
-        guard drag.minuteOffset != 0 || drag.dayOffset != 0, let target = dragTarget(drag) else { return }
+        guard drag.minuteOffset != 0 || drag.dayOffset != 0, let target = destination else { return }
         let start = original.start.addingTimeInterval(target.timeIntervalSince(drag.blockStart))
         if !original.recurrenceRules.isEmpty || original.hasCustomRecurrence {
             pendingRecurringDrag = RecurringMove(event: original, start: start)

@@ -40,7 +40,7 @@ final class AvailabilityUITests: XCTestCase {
     }
 
     func testPreviewAndShareSheet() throws {
-        launch("-ShareWeek")
+        launch("-Today", "2026-12-23", "-ShareWeek")
         XCTAssertTrue(shareButton.waitForExistence(timeout: 5))
         XCTAssertEqual(shareButton.label, "Share Availability")
         capture("Share button")
@@ -57,7 +57,7 @@ final class AvailabilityUITests: XCTestCase {
     }
 
     func testButtonOnlyWhereTheGridIs() {
-        launch("-ShareWeek")
+        launch("-Today", "2026-12-23", "-ShareWeek")
         XCTAssertTrue(shareButton.waitForExistence(timeout: 5))
         var current = "Week"
         for (mode, shown) in [("3 Days", true), ("Day", true), ("Month", false), ("Year", false), ("Agenda", false), ("Week", true)] {
@@ -69,13 +69,13 @@ final class AvailabilityUITests: XCTestCase {
     }
 
     func testLargestTextHasNoButton() {
-        launch("-ShareWeek", "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXL")
+        launch("-Today", "2026-12-23", "-ShareWeek", "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXL")
         XCTAssertTrue(app.buttons["Return to grid"].waitForExistence(timeout: 5))
         XCTAssertFalse(shareButton.exists)
     }
 
     func testDarkScreens() {
-        launch("-ShareWeek", "-Dusk")
+        launch("-Today", "2026-12-23", "-ShareWeek", "-Dusk")
         XCTAssertTrue(shareButton.waitForExistence(timeout: 5))
         capture("Dark share button in Week")
         changeMode("Week", "3 Days")
@@ -93,7 +93,7 @@ final class AvailabilityUITests: XCTestCase {
     }
 
     func testLargeTextDarkPreview() {
-        launch("-ShareWeek", "-Dusk", "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityM")
+        launch("-Today", "2026-12-23", "-ShareWeek", "-Dusk", "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityM")
         XCTAssertTrue(shareButton.waitForExistence(timeout: 5))
         shareButton.tap()
         XCTAssertTrue(picture.waitForExistence(timeout: 8))

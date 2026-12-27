@@ -16,6 +16,19 @@ private struct AllDayRowHeight: ViewModifier, Animatable {
     }
 }
 
+/// The gutter stays pinned while the days slide, so its current time follows today's column.
+private struct SlidingHourLabels: View, Animatable {
+    var animatableData: CGFloat
+    let layout: RangeSlideLayout
+    // The chosen Saturday of the past week and the week that starts with it can be side by side.
+    let todayColumns: [Int]
+    let labels: (_ showsNow: Bool) -> HourLabelsGutter
+
+    var body: some View {
+        labels(todayColumns.contains { layout.isOnScreen(column: $0, offset: animatableData) })
+    }
+}
+
 struct FiveDayView: View {
     @Environment(\.shortCalendar) private var shortHeight
     @Bindable var state: WeekViewState
@@ -56,10 +69,10 @@ struct FiveDayView: View {
     var body: some View {
         let allDay = allDayRow
         VStack(spacing: 0) {
-            TimelineView(.periodic(from: .now, by: 60)) { context in
+            TimelineView(.periodic(from: .now, by: 60)) { _ in
                 DayHeaderRow(
                     dayStarts: state.visibleDayStarts,
-                    today: context.date,
+                    today: state.now(),
                     leadingGutterWidth: leadingGutterWidth,
                     slide: slide,
                     select: { state.weekAnchor = $0 }
@@ -151,16 +164,32 @@ struct FiveDayView: View {
 
     @ViewBuilder
     private var gridBody: some View {
-        TimelineView(.everyMinute) { context in
-            let nowY = nowOffset(state.visibleDayStarts, at: context.date)
+        TimelineView(.everyMinute) { _ in
+            let now = state.now()
+            let nowY = metrics.yOffset(for: now, dayStart: state.calendar.startOfDay(for: now))
             HStack(alignment: .top, spacing: 0) {
-                HourLabelsGutter(metrics: metrics, rows: hourRows, width: leadingGutterWidth,
-                                 now: context.date, nowY: nowY)
-                columns(state, at: context.date)
-                    .sliding(slide) { columns($0, at: context.date) }
+                SlidingHourLabels(animatableData: slide.offset,
+                                  layout: RangeSlideLayout(pageDays: state.visibleDayStarts.count),
+                                  todayColumns: slidingColumns(of: now)) { showsNow in
+                    HourLabelsGutter(metrics: metrics, rows: hourRows, width: leadingGutterWidth,
+                                     now: now, nowY: showsNow ? nowY : nil)
+                }
+                columns(state, at: now)
+                    .sliding(slide) { columns($0, at: now) }
             }
         }
         .padding(.bottom, 24)
+    }
+
+    /// Where a date is among all days drawn side by side during a swipe, counted from the current page.
+    private func slidingColumns(of date: Date) -> [Int] {
+        let days = state.visibleDayStarts
+        let hidden = slide.neighbor?.hiddenDays?.visibleDayStarts ?? []
+        let next = slide.neighbor?.visibleDayStarts ?? []
+        let forward = slide.direction > 0
+        let all = forward ? days + hidden + next : next + hidden + days
+        let first = forward ? 0 : hidden.count + next.count
+        return all.indices.filter { state.calendar.isDate(all[$0], inSameDayAs: date) }.map { $0 - first }
     }
 
     private func nowOffset(_ days: [Date], at date: Date) -> CGFloat? {
