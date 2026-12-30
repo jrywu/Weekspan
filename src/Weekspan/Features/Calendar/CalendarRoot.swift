@@ -97,7 +97,8 @@ struct CalendarRoot: View {
                 }
             }
             .sheet(isPresented: $showingInbox) {
-                InvitationList(inbox: inbox, store: eventStore, hidden: preferences.hiddenCalendarIDs, refresh: refreshInvitations)
+                InvitationList(inbox: inbox, store: eventStore, hidden: preferences.hiddenCalendarIDs,
+                               preferences: preferences, refresh: refreshInvitations)
             }
             .sheet(isPresented: $showingSearch) {
                 SearchView(state: state, eventStore: eventStore)
@@ -118,14 +119,17 @@ struct CalendarRoot: View {
                 // Keep both sheets on the snapshot selected in the grid.
                 if eventStore is LiveEventStoreClient && !event.isMovedOccurrence {
                     SystemEventDetail(original: event, allowsEditing: event.calendarAllowsModifications,
-                                      allowsPreview: preferences.hiddenCalendarIDs.isEmpty)
+                                      allowsPreview: preferences.hiddenCalendarIDs.isEmpty,
+                                      mapApplicationOverride: preferences.mapApplicationOverride)
                         .onDisappear { Task { await refreshInvitations() } }
                 } else if event.invitationStatus != nil && !event.isMovedOccurrence {
-                    InvitationDetail(event: event, store: eventStore, hidden: preferences.hiddenCalendarIDs, refresh: refreshInvitations)
+                    InvitationDetail(event: event, store: eventStore, hidden: preferences.hiddenCalendarIDs,
+                                     preferences: preferences, refresh: refreshInvitations)
                 } else {
                     EventDetailView(
                         event: event,
                         store: eventStore,
+                        preferences: preferences,
                         hidden: preferences.hiddenCalendarIDs,
                         refresh: refreshInvitations,
                         onSave: { draft, span in

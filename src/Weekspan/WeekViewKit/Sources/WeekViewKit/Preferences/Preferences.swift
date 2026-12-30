@@ -19,6 +19,7 @@ public final class Preferences {
     }
     public var hiddenCalendarIDs: Set<String> { didSet { changed(.hiddenCalendarIDs) } }
     public var defaultCalendarID: String? { didSet { changed(.defaultCalendarID) } }
+    public var mapApplicationOverride: MapApplication? { didSet { changed(.mapApplicationOverride) } }
     public var showLunarDates: Bool { didSet { changed(.showLunarDates) } }
     public var compactMode: Bool { didSet { changed(.compactMode) } }
     public var colorSchemeName: String? { didSet { changed(.colorSchemeName) } }
@@ -55,6 +56,7 @@ public final class Preferences {
         monthReturnMode = previous == "month" ? "span" : (previous ?? "span")
         hiddenCalendarIDs = Self.stringSet(defaults, .hiddenCalendarIDs) ?? []
         defaultCalendarID = Self.optionalString(defaults, .defaultCalendarID)
+        mapApplicationOverride = Self.mapApplication(defaults, .mapApplicationOverride)
         showLunarDates = Self.bool(defaults, .showLunarDates) ?? false
         compactMode = Self.bool(defaults, .compactMode) ?? false
         colorSchemeName = Self.scheme(defaults)
@@ -106,6 +108,9 @@ public final class Preferences {
             case .lastViewMode: defaults.set(lastViewMode, forKey: key.rawValue)
             case .hiddenCalendarIDs: defaults.set(hiddenCalendarIDs.sorted(), forKey: key.rawValue)
             case .defaultCalendarID: defaults.set(defaultCalendarID, forKey: key.rawValue)
+            case .mapApplicationOverride:
+                if let mapApplicationOverride { defaults.set(mapApplicationOverride.rawValue, forKey: key.rawValue) }
+                else { defaults.removeObject(forKey: key.rawValue) }
             case .showLunarDates: defaults.set(showLunarDates, forKey: key.rawValue)
             case .compactMode: defaults.set(compactMode, forKey: key.rawValue)
             case .colorSchemeName: defaults.set(colorSchemeName, forKey: key.rawValue)
@@ -159,6 +164,11 @@ public final class Preferences {
     private static func optionalString(_ defaults: UserDefaults, _ key: PreferencesKey) -> String? {
         guard let value = defaults.object(forKey: key.rawValue) as? String, !value.isEmpty else { return nil }
         return value
+    }
+
+    private static func mapApplication(_ defaults: UserDefaults, _ key: PreferencesKey) -> MapApplication? {
+        guard let value = defaults.string(forKey: key.rawValue) else { return nil }
+        return MapApplication(rawValue: value)
     }
 
     private static func mode(_ defaults: UserDefaults, _ key: PreferencesKey) -> String? {

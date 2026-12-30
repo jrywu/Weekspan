@@ -1,4 +1,5 @@
 ﻿import SwiftUI
+import UIKit
 import WeekViewKit
 
 struct EventSummary: View {
@@ -57,6 +58,7 @@ struct EventDetailView: View {
     @State private var changedAvailability: CalendarEvent.Availability?
     let event: CalendarEvent
     let store: any EventStoreClient
+    let preferences: Preferences
     let hidden: Set<String>
     let refresh: () async -> Void
     let onSave: (CalendarEvent, EventSpan) -> Void
@@ -98,6 +100,25 @@ struct EventDetailView: View {
     var onDelete: (EventSpan) -> Void
     @State private var showingDeleteScope = false
 
+    private var mapDestination: MapDestination? {
+        MapDestination.make(address: event.location, coordinate: event.locationCoordinate)
+    }
+
+    private func openDirections() {
+        // The app may have been installed or removed while the detail sheet was open.
+        let googleMapsAvailable = UIApplication.shared.canOpenURL(MapDirections.googleMapsAppURL)
+        guard let mapDestination,
+              let plan = MapDirections.openPlan(
+                for: mapDestination,
+                override: preferences.mapApplicationOverride,
+                googleMapsAvailable: googleMapsAvailable
+              ) else { return }
+        UIApplication.shared.open(plan.primaryURL, options: [:]) { opened in
+            guard !opened, let fallbackURL = plan.fallbackURL else { return }
+            UIApplication.shared.open(fallbackURL, options: [:])
+        }
+    }
+
     private var calendarSwiftColor: Color {
         if let destination { return Color(destination.color) }
         return Color(event.calendarColor)
@@ -107,7 +128,8 @@ struct EventDetailView: View {
         NavigationStack {
             Form {
                 // A reply closes this sheet, which would drop unsaved changes.
-                InvitationReply(event: event, store: store, hidden: hidden, refresh: refresh, onReply: onClose)
+                InvitationReply(event: event, store: store, hidden: hidden, preferences: preferences,
+                                refresh: refresh, onReply: onClose)
                     .disabled(dirty)
                 Section {
                     EventSummary(event: event, tint: calendarSwiftColor, seriesRule: targets?.displayRule)
@@ -236,8 +258,19 @@ struct EventDetailView: View {
                                 Button("Cancel", role: .cancel) {}
                             }
                         } else {
-                            Button("Edit") { onEdit(.init(mode: .edit(event))) }
+                            HStack(spacing: 16) {
+                                if mapDestination != nil {
+                                    Button("Map", systemImage: "map", action: openDirections)
+                                        .accessibilityIdentifier("eventMapDirections")
+                                }
+                                Button("Edit") { onEdit(.init(mode: .edit(event))) }
+                            }
                         }
+                    }
+                } else if mapDestination != nil {
+                    ToolbarItem(placement: .primaryAction) {
+                        Button("Map", systemImage: "map", action: openDirections)
+                            .accessibilityIdentifier("eventMapDirections")
                     }
                 }
                 ToolbarItem(placement: .cancellationAction) {

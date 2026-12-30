@@ -6,29 +6,34 @@ import SwiftUI
 import UIKit
 import WeekViewKit
 
-/// Adds a native provider menu to EventKit's own event details screen.
-/// EventKit remains responsible for its native Edit and Done controls.
+/// Adds a native directions action beside EventKit's own Edit and Done controls.
 @MainActor
-private final class GoogleMapsEventNavigationController: UINavigationController, UINavigationControllerDelegate {
-    private enum MapProvider { case apple, google }
+private final class MapDirectionsEventNavigationController: UINavigationController, UINavigationControllerDelegate {
+    var mapApplicationOverride: MapApplication?
+    private var googleMapsAvailable = false
 
     private lazy var mapsItem: UIBarButtonItem = {
-        let apple = UIAction(title: String(localized: "Apple Maps"), image: UIImage(systemName: "map")) { [weak self] _ in
-            self?.openLocation(in: .apple)
-        }
-        let google = UIAction(title: String(localized: "Google Maps"), image: UIImage(systemName: "map.fill")) { [weak self] _ in
-            self?.openLocation(in: .google)
-        }
-        let item = UIBarButtonItem(title: String(localized: "Map"), style: .plain, target: nil, action: nil)
-        item.accessibilityIdentifier = "openLocationMenu"
+        let item = UIBarButtonItem(title: String(localized: "Map"), style: .plain,
+                                   target: self, action: #selector(openLocation))
+        item.accessibilityIdentifier = "eventMapDirections"
         item.accessibilityLabel = String(localized: "Open location in Maps")
-        item.menu = UIMenu(title: String(localized: "Open Location In"), children: [apple, google])
         return item
     }()
 
     override func viewDidLoad() {
         super.viewDidLoad()
         delegate = self
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(appDidBecomeActive(_:)),
+            name: UIApplication.didBecomeActiveNotification,
+            object: nil
+        )
+        refreshGoogleMapsAvailability()
+    }
+
+    deinit {
+        NotificationCenter.default.removeObserver(self)
     }
 
     override func viewDidLayoutSubviews() {
@@ -38,6 +43,15 @@ private final class GoogleMapsEventNavigationController: UINavigationController,
 
     func navigationController(_ navigationController: UINavigationController, didShow viewController: UIViewController, animated: Bool) {
         updateMapsItem()
+    }
+
+    @objc private func appDidBecomeActive(_ notification: Notification) {
+        googleMapsAvailable = UIApplication.shared.canOpenURL(MapDirections.googleMapsAppURL)
+        updateMapsItem()
+    }
+
+    private func refreshGoogleMapsAvailability() {
+        googleMapsAvailable = UIApplication.shared.canOpenURL(MapDirections.googleMapsAppURL)
     }
 
     private func updateMapsItem() {
@@ -53,7 +67,7 @@ private final class GoogleMapsEventNavigationController: UINavigationController,
             if let nativeItem { items = [nativeItem] }
         }
         let mapsIndex = items.firstIndex(where: { $0 === mapsItem })
-        guard locationQuery(for: detail.event) != nil else {
+        guard mapDestination(for: detail.event) != nil else {
             guard let mapsIndex else { return }
             items.remove(at: mapsIndex)
             if useLeadingItems { detail.navigationItem.leftBarButtonItems = items }
@@ -66,57 +80,26 @@ private final class GoogleMapsEventNavigationController: UINavigationController,
         else { detail.navigationItem.rightBarButtonItems = items }
     }
 
-    private func openLocation(in provider: MapProvider) {
+    @objc private func openLocation() {
+        refreshGoogleMapsAvailability()
         guard let detail = topViewController as? EKEventViewController,
-              let url = destinationURL(for: detail.event, provider: provider) else { return }
-        UIApplication.shared.open(url, options: [:])
-    }
-
-    private func destinationURL(for event: EKEvent, provider: MapProvider) -> URL? {
-        guard let query = locationQuery(for: event),
-              var components = URLComponents(string: provider == .apple
-                  ? "https://maps.apple.com/"
-                  : "https://www.google.com/maps/search/") else { return nil }
-
-        switch provider {
-        case .apple:
-            if isCoordinateLocation(event) {
-                components.queryItems = [URLQueryItem(name: "ll", value: query)]
-            } else {
-                components.queryItems = [URLQueryItem(name: "q", value: query)]
-            }
-        case .google:
-            components.queryItems = [
-                URLQueryItem(name: "api", value: "1"),
-                URLQueryItem(name: "query", value: query)
-            ]
+              let destination = mapDestination(for: detail.event),
+              let plan = MapDirections.openPlan(
+                for: destination,
+                override: mapApplicationOverride,
+                googleMapsAvailable: googleMapsAvailable
+              ) else { return }
+        UIApplication.shared.open(plan.primaryURL, options: [:]) { opened in
+            guard !opened, let fallbackURL = plan.fallbackURL else { return }
+            UIApplication.shared.open(fallbackURL, options: [:])
         }
-        components.percentEncodedQuery = components.percentEncodedQuery?.replacingOccurrences(of: "+", with: "%2B")
-        return components.url
     }
 
-    private func locationQuery(for event: EKEvent) -> String? {
-        if let coordinate = event.structuredLocation?.geoLocation?.coordinate,
-           CLLocationCoordinate2DIsValid(coordinate), coordinate.latitude.isFinite, coordinate.longitude.isFinite {
-            return String(format: "%.6f,%.6f", locale: Locale(identifier: "en_US_POSIX"), coordinate.latitude, coordinate.longitude)
+    private func mapDestination(for event: EKEvent) -> MapDestination? {
+        let coordinate = event.structuredLocation?.geoLocation.flatMap {
+            MapCoordinate(latitude: $0.coordinate.latitude, longitude: $0.coordinate.longitude)
         }
-        return cleanedAddress(for: event)
-    }
-
-    private func isCoordinateLocation(_ event: EKEvent) -> Bool {
-        guard let coordinate = event.structuredLocation?.geoLocation?.coordinate else { return false }
-        return CLLocationCoordinate2DIsValid(coordinate) && coordinate.latitude.isFinite && coordinate.longitude.isFinite
-    }
-
-    private func cleanedAddress(for event: EKEvent) -> String? {
-        guard let address = event.location?.trimmingCharacters(in: .whitespacesAndNewlines), !address.isEmpty,
-              let detector = try? NSDataDetector(types: NSTextCheckingResult.CheckingType.link.rawValue) else { return nil }
-        let matches = detector.matches(in: address, range: NSRange(address.startIndex..., in: address))
-        guard !matches.isEmpty else { return address }
-        let sanitized = NSMutableString(string: address)
-        for match in matches.reversed() { sanitized.replaceCharacters(in: match.range, with: " ") }
-        let query = (sanitized as String).trimmingCharacters(in: .whitespacesAndNewlines)
-        return query.isEmpty ? nil : query
+        return MapDestination.make(address: event.location, coordinate: coordinate)
     }
 }
 
@@ -153,6 +136,7 @@ struct InvitationList: View {
     let inbox: InvitationInbox
     let store: any EventStoreClient
     let hidden: Set<String>
+    let preferences: Preferences
     let refresh: () async -> Void
     @Environment(\.dismiss) private var dismiss
     @State private var replied = false
@@ -190,7 +174,7 @@ struct InvitationList: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { Button("Done") { dismiss() } }
             .sheet(item: $selected) { event in
-                InboxEventDetail(event: event, store: store, hidden: hidden, refresh: refresh)
+                InboxEventDetail(event: event, store: store, hidden: hidden, preferences: preferences, refresh: refresh)
             }
         }
     }
@@ -230,16 +214,18 @@ struct InboxEventDetail: View {
     let event: CalendarEvent
     let store: any EventStoreClient
     let hidden: Set<String>
+    let preferences: Preferences
     let refresh: () async -> Void
 
     var body: some View {
         // Apple's screen shows a moved occurrence at its original time.
         if store is LiveEventStoreClient && !event.isMovedOccurrence {
             SystemEventDetail(original: event, allowsEditing: event.calendarAllowsModifications,
-                              allowsPreview: hidden.isEmpty)
+                              allowsPreview: hidden.isEmpty,
+                              mapApplicationOverride: preferences.mapApplicationOverride)
                 .onDisappear { Task { await refresh() } }
         } else {
-            InvitationDetail(event: event, store: store, hidden: hidden, refresh: refresh)
+            InvitationDetail(event: event, store: store, hidden: hidden, preferences: preferences, refresh: refresh)
         }
     }
 }
@@ -249,13 +235,14 @@ struct InvitationDetail: View {
     let event: CalendarEvent
     let store: any EventStoreClient
     let hidden: Set<String>
+    let preferences: Preferences
     let refresh: () async -> Void
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         NavigationStack {
             List {
-                InvitationReply(event: event, store: store, hidden: hidden, refresh: refresh) { dismiss() }
+                InvitationReply(event: event, store: store, hidden: hidden, preferences: preferences, refresh: refresh) { dismiss() }
                 Section {
                     EventSummary(event: event, tint: Color(event.calendarColor))
                     if let link = event.meetingLink {
@@ -308,6 +295,7 @@ struct InvitationReply: View {
     let event: CalendarEvent
     let store: any EventStoreClient
     let hidden: Set<String>
+    let preferences: Preferences
     let refresh: () async -> Void
     let onReply: () -> Void
     @State private var showingInvitation = false
@@ -338,10 +326,12 @@ struct InvitationReply: View {
                     if let mock = store as? MockEventStoreClient {
                         TestInvitation(event: event, mock: mock)
                     } else {
-                        SystemEventDetail(original: event, allowsPreview: hidden.isEmpty) { responseSaved = true }
+                        SystemEventDetail(original: event, allowsPreview: hidden.isEmpty,
+                                          mapApplicationOverride: preferences.mapApplicationOverride) { responseSaved = true }
                     }
                     #else
-                    SystemEventDetail(original: event, allowsPreview: hidden.isEmpty) { responseSaved = true }
+                    SystemEventDetail(original: event, allowsPreview: hidden.isEmpty,
+                                      mapApplicationOverride: preferences.mapApplicationOverride) { responseSaved = true }
                     #endif
                 }
                 Label(LocalizedStringKey(status.responseLabel), systemImage: status.symbol)
@@ -355,6 +345,7 @@ struct SystemEventDetail: UIViewControllerRepresentable {
     let original: CalendarEvent
     var allowsEditing = false
     var allowsPreview = true
+    var mapApplicationOverride: MapApplication? = nil
     var didRespond: () -> Void = {}
     @Environment(\.dismiss) private var dismiss
 
@@ -382,7 +373,9 @@ struct SystemEventDetail: UIViewControllerRepresentable {
             controller.navigationItem.leftBarButtonItem = UIBarButtonItem(barButtonSystemItem: .close, target: coordinator, action: #selector(Coordinator.close))
         }
         if let detail = controller as? EKEventViewController {
-            return GoogleMapsEventNavigationController(rootViewController: detail)
+            let navigation = MapDirectionsEventNavigationController(rootViewController: detail)
+            navigation.mapApplicationOverride = mapApplicationOverride
+            return navigation
         }
         return UINavigationController(rootViewController: controller)
     }

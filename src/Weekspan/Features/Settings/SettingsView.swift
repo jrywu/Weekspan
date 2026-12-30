@@ -1,5 +1,6 @@
 ﻿import SwiftUI
 import ActivityKit
+import UIKit
 import WeekViewKit
 
 struct SettingsView: View {
@@ -17,8 +18,13 @@ struct SettingsView: View {
     @State private var systemCalendar: CalendarSource?
     @State private var calendars: [CalendarSource] = []
     @State private var activitiesAllowed = ActivityAuthorizationInfo().areActivitiesEnabled
+    @State private var googleMapsAvailable = false
     @AppStorage("integration.liveActivityEnabled", store: AppGroup.defaults)
     private var liveActivityEnabled = false
+
+    private var mapApplicationChoices: [MapApplication] {
+        MapApplication.settingsChoices(googleMapsAvailable: googleMapsAvailable)
+    }
 
     private var privacyURL: URL {
         let site = URL(string: "https://jrywu.github.io/Weekspan/")!
@@ -144,6 +150,14 @@ struct SettingsView: View {
                     }
                 }
 
+                if !mapApplicationChoices.isEmpty {
+                    Section("Map App") {
+                        ForEach(mapApplicationChoices, id: \.self) { application in
+                            mapApplicationOption(application)
+                        }
+                    }
+                }
+
                 Section("Live Activity") {
                     Toggle("Next Event Countdown", isOn: $liveActivityEnabled)
                         .disabled(!activitiesAllowed)
@@ -199,6 +213,7 @@ struct SettingsView: View {
             }
             .task(id: scenePhase) {
                 guard scenePhase == .active else { return }
+                googleMapsAvailable = UIApplication.shared.canOpenURL(MapDirections.googleMapsAppURL)
                 calendars = await eventStore.calendars()
                 systemCalendar = await eventStore.defaultCalendar()
             }
@@ -249,6 +264,28 @@ struct SettingsView: View {
         .buttonStyle(.plain)
         .accessibilityAddTraits(selected ? .isSelected : [])
         .accessibilityIdentifier("defaultCalendar." + (choice?.id ?? "system"))
+    }
+
+    private func mapApplicationOption(_ application: MapApplication) -> some View {
+        let selected = MapApplication.resolved(
+            override: preferences.mapApplicationOverride,
+            googleMapsAvailable: true
+        ) == application
+        let title = application == .apple ? "Apple Maps" : "Google Maps"
+        return Button {
+            // Store a choice even when it matches today's automatic default.
+            preferences.mapApplicationOverride = application
+        } label: {
+            HStack {
+                Text(LocalizedStringKey(title)).foregroundStyle(.primary)
+                Spacer()
+                if selected { Image(systemName: "checkmark").foregroundStyle(.tint) }
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+        .accessibilityIdentifier("mapApplication.\(application.rawValue)")
     }
 
     private func calendarVisibility(_ id: String) -> Binding<Bool> {

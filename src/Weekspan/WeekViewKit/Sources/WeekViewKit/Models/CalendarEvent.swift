@@ -8,6 +8,7 @@ public struct CalendarEvent: Identifiable, Hashable, Sendable, Codable {
     public let id: String
     public var title: String
     public var location: String?
+    public var locationCoordinate: MapCoordinate?
     public var notes: String?
     public var url: URL?
     public var start: Date
@@ -44,6 +45,7 @@ public struct CalendarEvent: Identifiable, Hashable, Sendable, Codable {
         id: String,
         title: String,
         location: String? = nil,
+        locationCoordinate: MapCoordinate? = nil,
         notes: String? = nil,
         url: URL? = nil,
         start: Date,
@@ -69,6 +71,7 @@ public struct CalendarEvent: Identifiable, Hashable, Sendable, Codable {
         self.id = id
         self.title = title
         self.location = location
+        self.locationCoordinate = locationCoordinate
         self.notes = notes
         self.url = url
         self.start = start

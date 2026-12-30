@@ -43,6 +43,7 @@ final class PreferencesTests: XCTestCase {
         XCTAssertEqual(preferences.lastViewMode, "span")
         XCTAssertEqual(preferences.hiddenCalendarIDs, [])
         XCTAssertNil(preferences.defaultCalendarID)
+        XCTAssertNil(preferences.mapApplicationOverride)
         XCTAssertFalse(preferences.showLunarDates)
         XCTAssertFalse(preferences.compactMode)
         XCTAssertNil(preferences.colorSchemeName)
@@ -82,6 +83,22 @@ final class PreferencesTests: XCTestCase {
         XCTAssertTrue(restored.compactMode)
         XCTAssertEqual(restored.colorSchemeName, "signal")
         XCTAssertTrue(restored.onboardingCompleted)
+    }
+
+    func testExplicitMapApplicationChoicePersistsAcrossAvailabilityChanges() async {
+        let preferences = Preferences(defaults: defaults, debounce: .zero)
+        preferences.mapApplicationOverride = .google
+        await preferences.flush()
+
+        let restored = Preferences(defaults: defaults)
+        XCTAssertEqual(restored.mapApplicationOverride, .google)
+        XCTAssertEqual(MapApplication.resolved(override: restored.mapApplicationOverride, googleMapsAvailable: false), .apple)
+        XCTAssertEqual(restored.mapApplicationOverride, .google)
+        XCTAssertEqual(MapApplication.resolved(override: restored.mapApplicationOverride, googleMapsAvailable: true), .google)
+
+        restored.mapApplicationOverride = .apple
+        await restored.flush()
+        XCTAssertEqual(Preferences(defaults: defaults).mapApplicationOverride, .apple)
     }
 
     func testCorruptValuesFallBackIndependently() {

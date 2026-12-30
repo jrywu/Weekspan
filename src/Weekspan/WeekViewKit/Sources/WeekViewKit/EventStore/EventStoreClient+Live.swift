@@ -1,4 +1,5 @@
 ﻿#if canImport(EventKit)
+import CoreLocation
 import EventKit
 import Foundation
 
@@ -603,6 +604,9 @@ extension EventKitFields {
             identifier: ekEvent.eventIdentifier ?? UUID().uuidString,
             title: ekEvent.title ?? "",
             location: ekEvent.location,
+            locationCoordinate: ekEvent.structuredLocation?.geoLocation.flatMap {
+                MapCoordinate(latitude: $0.coordinate.latitude, longitude: $0.coordinate.longitude)
+            },
             notes: ekEvent.notes,
             url: ekEvent.url,
             start: ekEvent.startDate,

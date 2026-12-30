@@ -10,6 +10,7 @@ public struct EventKitFields: Sendable {
     public var identifier: String
     public var title: String
     public var location: String?
+    public var locationCoordinate: MapCoordinate?
     public var notes: String?
     public var url: URL?
     public var start: Date
@@ -37,6 +38,7 @@ public struct EventKitFields: Sendable {
         identifier: String,
         title: String,
         location: String? = nil,
+        locationCoordinate: MapCoordinate? = nil,
         notes: String? = nil,
         url: URL? = nil,
         start: Date,
@@ -62,6 +64,7 @@ public struct EventKitFields: Sendable {
         self.identifier = identifier
         self.title = title
         self.location = location
+        self.locationCoordinate = locationCoordinate
         self.notes = notes
         self.url = url
         self.start = start
@@ -95,6 +98,7 @@ extension CalendarEvent {
                 ?? fields.identifier,
             title: fields.title.isEmpty ? CalendarEvent.untitled : fields.title,
             location: fields.location?.isEmpty == false ? fields.location : nil,
+            locationCoordinate: fields.locationCoordinate,
             notes: fields.notes?.isEmpty == false ? fields.notes : nil,
             url: fields.url,
             start: fields.start,
