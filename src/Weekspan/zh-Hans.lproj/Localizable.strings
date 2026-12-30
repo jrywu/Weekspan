@@ -258,3 +258,9 @@
 "Only the organizer can change this meeting. You can still change the alert." = "只有主办人可以更改此会议，但您仍可更改提示。";
 "Couldn’t move the event. Please try again." = "无法移动日程。请重试。";
 "Privacy Policy" = "隐私政策";
+
+"Apple Maps" = "Apple 地图";
+"Google Maps" = "Google 地图";
+"Open Location In" = "在以下地图中打开";
+"Open location in Maps" = "在地图中打开位置";
+"Map" = "地图";

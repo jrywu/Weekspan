@@ -258,3 +258,9 @@
 "Only the organizer can change this meeting. You can still change the alert." = "Solo el organizador puede cambiar esta reunión. Tú puedes cambiar el aviso.";
 "Couldn’t move the event. Please try again." = "No se pudo mover el evento. Vuelve a intentarlo.";
 "Privacy Policy" = "Política de privacidad";
+
+"Apple Maps" = "Mapas de Apple";
+"Google Maps" = "Google Maps";
+"Open Location In" = "Abrir ubicación en";
+"Open location in Maps" = "Abrir ubicación en Mapas";
+"Map" = "Mapa";

@@ -1,7 +1,124 @@
+import CoreLocation
+import Foundation
 import EventKit
 import EventKitUI
 import SwiftUI
+import UIKit
 import WeekViewKit
+
+/// Adds a native provider menu to EventKit's own event details screen.
+/// EventKit remains responsible for its native Edit and Done controls.
+@MainActor
+private final class GoogleMapsEventNavigationController: UINavigationController, UINavigationControllerDelegate {
+    private enum MapProvider { case apple, google }
+
+    private lazy var mapsItem: UIBarButtonItem = {
+        let apple = UIAction(title: String(localized: "Apple Maps"), image: UIImage(systemName: "map")) { [weak self] _ in
+            self?.openLocation(in: .apple)
+        }
+        let google = UIAction(title: String(localized: "Google Maps"), image: UIImage(systemName: "map.fill")) { [weak self] _ in
+            self?.openLocation(in: .google)
+        }
+        let item = UIBarButtonItem(title: String(localized: "Map"), style: .plain, target: nil, action: nil)
+        item.accessibilityIdentifier = "openLocationMenu"
+        item.accessibilityLabel = String(localized: "Open location in Maps")
+        item.menu = UIMenu(title: String(localized: "Open Location In"), children: [apple, google])
+        return item
+    }()
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        delegate = self
+    }
+
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        updateMapsItem()
+    }
+
+    func navigationController(_ navigationController: UINavigationController, didShow viewController: UIViewController, animated: Bool) {
+        updateMapsItem()
+    }
+
+    private func updateMapsItem() {
+        guard let detail = topViewController as? EKEventViewController else { return }
+        let useLeadingItems = detail.allowsEditing
+        var items = useLeadingItems
+            ? (detail.navigationItem.leftBarButtonItems ?? [])
+            : (detail.navigationItem.rightBarButtonItems ?? [])
+        if items.isEmpty {
+            let nativeItem = useLeadingItems
+                ? detail.navigationItem.leftBarButtonItem
+                : detail.navigationItem.rightBarButtonItem
+            if let nativeItem { items = [nativeItem] }
+        }
+        let mapsIndex = items.firstIndex(where: { $0 === mapsItem })
+        guard locationQuery(for: detail.event) != nil else {
+            guard let mapsIndex else { return }
+            items.remove(at: mapsIndex)
+            if useLeadingItems { detail.navigationItem.leftBarButtonItems = items }
+            else { detail.navigationItem.rightBarButtonItems = items }
+            return
+        }
+        guard mapsIndex == nil else { return }
+        items.insert(mapsItem, at: min(useLeadingItems ? 1 : 0, items.count))
+        if useLeadingItems { detail.navigationItem.leftBarButtonItems = items }
+        else { detail.navigationItem.rightBarButtonItems = items }
+    }
+
+    private func openLocation(in provider: MapProvider) {
+        guard let detail = topViewController as? EKEventViewController,
+              let url = destinationURL(for: detail.event, provider: provider) else { return }
+        UIApplication.shared.open(url, options: [:])
+    }
+
+    private func destinationURL(for event: EKEvent, provider: MapProvider) -> URL? {
+        guard let query = locationQuery(for: event),
+              var components = URLComponents(string: provider == .apple
+                  ? "https://maps.apple.com/"
+                  : "https://www.google.com/maps/search/") else { return nil }
+
+        switch provider {
+        case .apple:
+            if isCoordinateLocation(event) {
+                components.queryItems = [URLQueryItem(name: "ll", value: query)]
+            } else {
+                components.queryItems = [URLQueryItem(name: "q", value: query)]
+            }
+        case .google:
+            components.queryItems = [
+                URLQueryItem(name: "api", value: "1"),
+                URLQueryItem(name: "query", value: query)
+            ]
+        }
+        components.percentEncodedQuery = components.percentEncodedQuery?.replacingOccurrences(of: "+", with: "%2B")
+        return components.url
+    }
+
+    private func locationQuery(for event: EKEvent) -> String? {
+        if let coordinate = event.structuredLocation?.geoLocation?.coordinate,
+           CLLocationCoordinate2DIsValid(coordinate), coordinate.latitude.isFinite, coordinate.longitude.isFinite {
+            return String(format: "%.6f,%.6f", locale: Locale(identifier: "en_US_POSIX"), coordinate.latitude, coordinate.longitude)
+        }
+        return cleanedAddress(for: event)
+    }
+
+    private func isCoordinateLocation(_ event: EKEvent) -> Bool {
+        guard let coordinate = event.structuredLocation?.geoLocation?.coordinate else { return false }
+        return CLLocationCoordinate2DIsValid(coordinate) && coordinate.latitude.isFinite && coordinate.longitude.isFinite
+    }
+
+    private func cleanedAddress(for event: EKEvent) -> String? {
+        guard let address = event.location?.trimmingCharacters(in: .whitespacesAndNewlines), !address.isEmpty,
+              let detector = try? NSDataDetector(types: NSTextCheckingResult.CheckingType.link.rawValue) else { return nil }
+        let matches = detector.matches(in: address, range: NSRange(address.startIndex..., in: address))
+        guard !matches.isEmpty else { return address }
+        let sanitized = NSMutableString(string: address)
+        for match in matches.reversed() { sanitized.replaceCharacters(in: match.range, with: " ") }
+        let query = (sanitized as String).trimmingCharacters(in: .whitespacesAndNewlines)
+        return query.isEmpty ? nil : query
+    }
+}
 
 extension AttendeeStatus {
     var responseLabel: String {
@@ -263,6 +380,9 @@ struct SystemEventDetail: UIViewControllerRepresentable {
         // EventKit supplies Edit and Done for editable events.
         if !allowsEditing || !(controller is EKEventViewController) {
             controller.navigationItem.leftBarButtonItem = UIBarButtonItem(barButtonSystemItem: .close, target: coordinator, action: #selector(Coordinator.close))
+        }
+        if let detail = controller as? EKEventViewController {
+            return GoogleMapsEventNavigationController(rootViewController: detail)
         }
         return UINavigationController(rootViewController: controller)
     }
