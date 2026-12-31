@@ -12,8 +12,8 @@ root=Path(__file__).resolve().parent.parent/'docs'
 store_name='Weekspan – Weekly Planner'
 root.mkdir(exist_ok=True)
 (root/'.nojekyll').touch()
-paths=['index.html','pages/index.html','pages/quick-start.html','pages/widgets.html','support/index.html','privacy/index.html','pages/calendars.html','pages/settings.html']
-lines=Path(__file__).with_name('content.txt').read_text().splitlines()
+paths=['index.html','pages/index.html','pages/quick-start.html','pages/widgets.html','support/index.html','privacy/index.html','pages/calendars.html','pages/settings.html','pages/events.html']
+lines=Path(__file__).with_name('content.txt').read_text(encoding='utf-8-sig').splitlines()
 data={}
 for i in range(0,len(lines),23):
  fields=[list(map(escape,line.split('|'))) for line in lines[i:i+23]]
@@ -35,7 +35,7 @@ arrow=icon('M4 12h16m-7-7 7 7-7 7')
 globe=icon('M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M3 12h18M12 3q-8 9 0 18 8-9 0-18')
 devices=icon('M3 4h8v16H3zM14 3h7v18h-7M6 17h2')
 layout_copy={}
-for block in Path(__file__).with_name('layouts.txt').read_text().strip().split('\n\n'):
+for block in Path(__file__).with_name('layouts.txt').read_text(encoding='utf-8-sig').strip().split('\n\n'):
  rows=[list(map(escape,line.split('|'))) for line in block.splitlines()]
  assert list(map(len,rows))==[3,2,6,14,5,4],rows[0]
  layout_copy[rows[0][0]]=rows
@@ -63,7 +63,7 @@ controls=[
  '<span class="now-key" aria-hidden="true"><span>11:16</span></span>',
  icon('M3 11V9q0-3 3-3h14l-3-3m3 3-3 3m4 4v2q0 3-3 3H4l3 3m-3-3 3-3')+icon('M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6v6l4 2')+icon('M12 20V9m4-4a4 4 0 1 1-8 0 4 4 0 1 1 8 0M8 16a9 3 0 1 0 8 0'),
  '+2',
- icon('M12 2a10 10 0 1 0 0 20c4 0-1-6 4-6h2q4 0 4-5c0-5-5-9-10-9zM6 12h1m1-4h1m3-2h1m3 3h1')+icon('M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 11v6m0-10v.1')
+ icon('M12 2a10 10 0 1 0 0 20c4 0-1-6 4-6h2q4 0 4-5c0-5-5-9-10-9zM6 12h1m1-4h1m3-2h1m3 3h1')
 ]
 
 def illustrated_guide(lang,image,labels):
@@ -96,12 +96,19 @@ def illustrated_guide(lang,image,labels):
  return html+'</dl>'
 
 settings_copy={}
-for block in Path(__file__).with_name('settings.txt').read_text().strip().split('\n\n'):
+for block in Path(__file__).with_name('settings.txt').read_text(encoding='utf-8-sig').strip().split('\n\n'):
  steps,notes=[list(map(escape,row.split('|'))) for row in block.splitlines()]
  assert len(steps)==4 and len(notes)==6
  settings_copy[steps[0]]=(steps[1:],notes)
 assert settings_copy.keys()==data.keys()
 symbols[7]=controls[7]
+symbols[8]=icon('M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2M7 3v4m10-4v4M3 10h18M12 13v6m-3-3h6')
+
+events_copy={}
+for block in Path(__file__).with_name('events.txt').read_text(encoding='utf-8-sig').strip().split('\n\n'):
+ rows=[escape(row,quote=False).split('|') for row in block.splitlines()]
+ assert len(rows)==6 and len(rows[0])==3,rows[0]
+ events_copy[rows[0][0]]=rows
 
 def settings_page(lang,labels,image,calendar_link,topics):
  steps,notes=settings_copy[lang]
@@ -144,7 +151,11 @@ for lang,fields in data.items():
  (_,language),titles,hero,views,blurbs,start,choose,week,hours,editing,visibility,default,color,restricted,widgets,widget_sizes,faq,contact,topics,*policy=fields
  app_strings=root.parent/'src'/'Weekspan'/f'{lang}.lproj'/'Localizable.strings'
  app_labels={key:escape(value) for key,value in re.findall(r'^"([^"]+)" = "([^"]+)";',app_strings.read_text(),re.M)}
- titles=titles+[app_labels['Settings']]
+ events=events_copy[lang]
+ titles=titles+[app_labels['Settings'],events[0][1]]
+ # {Key} in the copy is the app's own label for that key. A wrong key stops the build.
+ def named(text):return re.sub(r'\{([^}]+)\}',lambda m:app_labels[m[1]],text)
+ color,restricted=[[row[0],named(row[1]).replace('¶','<br>')] for row in (color,restricted)]
  base=folder(lang)
  badge_width,badge_height=(round(float(v)) for v in re.search(r'width="([\d.]+)" height="([\d.]+)"',(root/'badges'/f'{lang}.svg').read_text()).groups())
  for n,path in enumerate(paths):
@@ -173,7 +184,7 @@ for lang,fields in data.items():
   def image(device,view,label):
    src=link(root/'images'/lang/device/(view+'.png'))
    w,h=(1320,2868) if device=='phone' else (2064,2752)
-   loading=' loading="lazy"' if (n==1 and view!="span") or (n==7 and view!="presets") or n==2 else ""
+   loading=' loading="lazy"' if (n==1 and view!="span") or (n==7 and view!="presets") or n in (2,6,8) else ""
    return f'<a class="{device}" href="{src}"><img{loading} width="{w}" height="{h}" alt="Weekspan · {label}" src="{src}"></a>'
   if n==0:
    body=f'''<main><section class="hero"><div>
@@ -190,6 +201,23 @@ for lang,fields in data.items():
     if n==1:
      shortcut=f'<a class="settings-link" href="{url(7)}">{symbols[7]}{titles[7]} · {app_labels["Days in Week View"]}{arrow}</a>'
      content=illustrated_guide(lang,image,app_labels)+shortcut+content
+   def shots(*names):
+    html='<div class="pair">'
+    for name,label in names:
+     for device,model in [('phone','iPhone'),('tablet','iPad')]:
+      html+=f'<figure>{image(device,name,model+" · "+label)}<figcaption>{model} · {label}</figcaption></figure>'
+    return html+'</div>'
+   def listed(rows):return '<ul class="facts">'+''.join(f'<li>{named(row)}</li>' for row in rows)+'</ul>'
+   if n==6:
+    parts=content.split('</section>')
+    parts[2]+=shots(('colors',app_labels['Settings']))
+    parts[3]+=shots(('colorpicker',app_labels['Calendar Color']))
+    content='</section>'.join(parts)
+   if n==8:
+    head,new,reminder,edit,details,mapcard=events
+    content=''
+    for heading,rows,shot in [(app_labels['New Event'],new,'newevent'),(app_labels['Reminder'],reminder,None),(app_labels['Edit Event'],edit,'editevent'),(app_labels['Event Details'],details,None),(named(head[2]),mapcard,'eventdetails')]:
+     content+=f'<section><h2>{heading}</h2>{listed(rows)}{shots((shot,heading)) if shot else ""}</section>'
    if n==7:
     content=settings_page(lang,app_labels,image,a(6),(visibility,default,color,hours))
    if n==3:
@@ -231,8 +259,8 @@ for lang,fields in data.items():
     content+=''.join(f'<h2>{topics[i]}</h2><p>{s[-1]}</p>' for i,s in enumerate(policy))
     content=content.replace('Open-Meteo','<a href="https://open-meteo.com/en/terms">Open-Meteo</a>').replace('MET Norway','<a href="https://api.met.no/doc/TermsOfService">MET Norway</a>')
    article='<article><small>Weekspan · iPhone &amp; iPad</small><h1>'+titles[n]+'</h1>'+content+'</article>'
-   if n in (1,7,6,3):
-    sidebar='<aside>'+''.join(a(i,True) for i in (1,7,6,3))+'</aside>'
+   if n in (1,7,8,6,3):
+    sidebar='<aside>'+''.join(a(i,True) for i in (1,7,8,6,3))+'</aside>'
     body='<main class="manual">'+sidebar+article+'</main>'
    else:
     body='<main class="standalone">'+article+'</main>'
