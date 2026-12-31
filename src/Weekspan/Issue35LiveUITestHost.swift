@@ -31,8 +31,8 @@ struct Issue35LiveUITestHost: View {
                 .safeAreaInset(edge: .bottom) {
                     HStack(spacing: 12) {
                         Text(status).accessibilityIdentifier("issue35FixtureStatus")
-                        Text(eventTitle).accessibilityIdentifier("issue35EventTitle")
-                        Text(customEventTitle).accessibilityIdentifier("issue35CustomEventTitle")
+                        Text(eventTitle).lineLimit(1).accessibilityIdentifier("issue35EventTitle")
+                        Text(customEventTitle).lineLimit(1).accessibilityIdentifier("issue35CustomEventTitle")
                         Text(readback).lineLimit(1).frame(maxWidth: 60).accessibilityIdentifier("issue35Readback")
                         Button("Read back") { readEvents() }.accessibilityIdentifier("issue35ReadbackButton")
                         Button("Remove test calendar", role: .destructive) { removeCalendar() }
@@ -41,6 +41,8 @@ struct Issue35LiveUITestHost: View {
                     .font(.caption)
                     .padding(8)
                     .background(.regularMaterial)
+                    // Keep the iPhone bottom toolbar, including plus, hittable.
+                    .padding(.bottom, 72)
                 }
                 .task { await prepareCalendar() }
         }

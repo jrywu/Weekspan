@@ -58,10 +58,15 @@ final class RecurringLocationLiveUITests: XCTestCase {
         element.tap()
     }
 
-    private func openEvent(_ eventTitle: String? = nil, repeating: Bool = true) {
+    private func openEvent(_ eventTitle: String? = nil, repeating: Bool? = true) {
         let target = eventTitle ?? title
-        let labelRule = repeating ? "label CONTAINS %@" : "NOT (label CONTAINS %@)"
-        let predicate = NSPredicate(format: "label BEGINSWITH %@ AND " + labelRule, target, "Repeating")
+        let predicate: NSPredicate
+        if let repeating {
+            let labelRule = repeating ? "label CONTAINS %@" : "NOT (label CONTAINS %@)"
+            predicate = NSPredicate(format: "label BEGINSWITH %@ AND " + labelRule, target, "Repeating")
+        } else {
+            predicate = NSPredicate(format: "label BEGINSWITH %@", target)
+        }
         // Not the results text, which also starts with the title.
         let result = app.otherElements.matching(predicate).firstMatch
         XCTAssertTrue(result.waitForExistence(timeout: 20), "Missing week-view event matching \(target)")
@@ -73,8 +78,8 @@ final class RecurringLocationLiveUITests: XCTestCase {
                       "Every event opens in Weekspan's own details page.")
     }
 
-    private func openEditor(_ eventTitle: String? = nil) {
-        openEvent(eventTitle)
+    private func openEditor(_ eventTitle: String? = nil, repeating: Bool? = true) {
+        openEvent(eventTitle, repeating: repeating)
         tap(app.buttons.matching(NSPredicate(format: "label == %@", "Edit")).firstMatch)
     }
 
@@ -141,6 +146,109 @@ final class RecurringLocationLiveUITests: XCTestCase {
         let unchanged = records.filter { $0[2] == "Old Example Place" }
         XCTAssertEqual(unchanged.count, 9, "Only the selected occurrence changes.")
         XCTAssertTrue(unchanged.allSatisfy { $0[3] == "25.0,121.5" }, "Every other occurrence keeps its coordinates.")
+    }
+
+    func testExactLocationTextSpacesReplaceSelectionAndClear() {
+        openEditor()
+        setTypedLocation("  Spaced Hall  ")
+        save("saveThisEventOnly")
+        tap(app.buttons["Done"])
+        var ordered = rows(for: title, in: readback().eventData).sorted { Double($0[1])! < Double($1[1])! }
+        XCTAssertEqual(ordered.count, 10)
+        let spaced = ordered[1][2]
+        let spacedEvidence = XCTAttachment(string: "stored=[\(spaced)] coords=\(ordered[1][3])")
+        spacedEvidence.name = "spaced-location-readback"
+        spacedEvidence.lifetime = .keepAlways
+        add(spacedEvidence)
+        XCTAssertEqual(ordered[1][3], "none", "Typed text, including surrounding spaces, must drop the old coordinates.")
+        XCTAssertTrue(spaced == "  Spaced Hall  " || spaced == "Spaced Hall",
+                      "EventKit should keep the raw typed text or show a recorded normalization of the surrounding spaces.")
+        XCTAssertEqual(ordered.filter { $0[2] == "Old Example Place" }.count, 9)
+
+        openEditor(repeating: nil)
+        tap(app.buttons["eventLocationRow"])
+        let search = app.textFields["locationSearchField"]
+        XCTAssertTrue(search.waitForExistence(timeout: 5))
+        search.tap()
+        if app.buttons["clearLocationSearch"].exists { app.buttons["clearLocationSearch"].tap() }
+        search.typeText("Apple Park")
+        let suggestion = app.buttons["locationSuggestion"].firstMatch
+        XCTAssertTrue(suggestion.waitForExistence(timeout: 20))
+        suggestion.tap()
+        save("saveThisEventOnly")
+        tap(app.buttons["Done"])
+        ordered = rows(for: title, in: readback().eventData).sorted { Double($0[1])! < Double($1[1])! }
+        let selected = ordered[1][2]
+        let selectedEvidence = XCTAttachment(string: "stored=[\(selected)] coords=\(ordered[1][3])")
+        selectedEvidence.name = "selected-location-readback"
+        selectedEvidence.lifetime = .keepAlways
+        add(selectedEvidence)
+        XCTAssertFalse(selected.isEmpty, "A selected Maps result must save a location string.")
+        XCTAssertNotEqual(selected, "Old Example Place")
+        XCTAssertNotEqual(ordered[1][3], "none", "A selected Apple Maps result must keep its coordinate.")
+
+        openEditor(repeating: nil)
+        setTypedLocation("Manual Hall")
+        save("saveThisEventOnly")
+        tap(app.buttons["Done"])
+        ordered = rows(for: title, in: readback().eventData).sorted { Double($0[1])! < Double($1[1])! }
+        XCTAssertEqual(ordered[1][2], "Manual Hall", "Typing after a selection is manual text.")
+        XCTAssertEqual(ordered[1][3], "none", "Replacing a selection must drop the earlier coordinate.")
+
+        openEditor(repeating: nil)
+        tap(app.buttons["eventLocationRow"])
+        XCTAssertTrue(search.waitForExistence(timeout: 5))
+        search.tap()
+        if app.buttons["clearLocationSearch"].exists { app.buttons["clearLocationSearch"].tap() }
+        tap(app.buttons["locationTypedChoice"])
+        save("saveThisEventOnly")
+        tap(app.buttons["Done"])
+        ordered = rows(for: title, in: readback().eventData).sorted { Double($0[1])! < Double($1[1])! }
+        XCTAssertEqual(ordered[1][2], "", "An actually empty field clears the location.")
+        XCTAssertEqual(ordered[1][3], "none")
+    }
+
+    private func setTypedLocation(_ text: String) {
+        tap(app.buttons["eventLocationRow"])
+        let search = app.textFields["locationSearchField"]
+        XCTAssertTrue(search.waitForExistence(timeout: 5))
+        search.tap()
+        let clearSearch = app.buttons["clearLocationSearch"]
+        if clearSearch.exists { clearSearch.tap() }
+        search.typeText(text)
+        tap(app.buttons["locationTypedChoice"])
+    }
+
+    func testSecondSaveAfterThisEventOnlyStillOffersScopeChoices() {
+        openEditor()
+        tap(app.buttons["eventLocationRow"])
+        let search = app.textFields["locationSearchField"]
+        XCTAssertTrue(search.waitForExistence(timeout: 5))
+        search.tap()
+        let clearSearch = app.buttons["clearLocationSearch"]
+        if clearSearch.exists { clearSearch.tap() }
+        search.typeText("Typed Test Hall")
+        tap(app.buttons["locationTypedChoice"])
+        save("saveThisEventOnly")
+        tap(app.buttons["Done"])
+        // A this-event save detaches the occurrence, so the week label may omit Repeating.
+        openEditor(repeating: nil)
+        tap(app.buttons["eventLocationRow"])
+        XCTAssertTrue(search.waitForExistence(timeout: 5))
+        search.tap()
+        if clearSearch.exists { clearSearch.tap() }
+        search.typeText("Second Test Hall")
+        tap(app.buttons["locationTypedChoice"])
+        tap(app.buttons["Save"])
+        let thisEvent = app.buttons["saveThisEventOnly"]
+        XCTAssertTrue(thisEvent.waitForExistence(timeout: 5), "A second save of the edited occurrence must still offer a save choice.")
+        tap(thisEvent)
+        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label == %@", "Edit")).firstMatch.waitForExistence(timeout: 10))
+        let records = rows(for: title, in: readback().eventData)
+        XCTAssertEqual(records.count, 10)
+        let ordered = records.sorted { Double($0[1])! < Double($1[1])! }
+        XCTAssertEqual(ordered[1][2], "Second Test Hall")
+        XCTAssertEqual(ordered.filter { $0[2] == "Old Example Place" }.count, 9)
     }
 
     func testFutureSuggestionKeepsCoordinatesAndEarlierOccurrence() {

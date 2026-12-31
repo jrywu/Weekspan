@@ -101,8 +101,7 @@ struct LocationSearchView: View {
     }
 
     private var typedText: String {
-        let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
-        return trimmed == initialText.trimmingCharacters(in: .whitespacesAndNewlines) ? initialText : trimmed
+        query == initialText ? initialText : query
     }
 
     @MainActor private func resolve(_ completion: MKLocalSearchCompletion) async {
@@ -138,8 +137,7 @@ struct LocationSearchView: View {
     }
 
     @MainActor private func selectFallback(_ completion: MKLocalSearchCompletion) {
-        let address = completion.subtitle.trimmingCharacters(in: .whitespacesAndNewlines)
-        let place = EventLocationDraft.Place(title: completion.title, address: address.isEmpty ? completion.title : address, coordinate: nil)
+        let place = EventLocationDraft.Place(title: completion.title, address: completion.subtitle, coordinate: nil)
         select(place, "")
         dismiss()
     }

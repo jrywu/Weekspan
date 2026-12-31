@@ -169,17 +169,24 @@ struct CalendarRoot: View {
                 }
             }
             .sheet(item: $state.editorContext) { context in
-                let customEditorForRepeat: Bool = {
-                    guard case .edit(let event) = context.mode else { return false }
-                    if #available(iOS 27.3, *) {
-                        return RecurringLocationEditPolicy.usesWeekspanEditor(onSupportedOS: true, isLiveStore: eventStore is LiveEventStoreClient,
-                                                                              isRepeating: event.isDetached || !event.recurrenceRules.isEmpty,
-                                                                              calendarAllowsChanges: event.calendarAllowsModifications,
-                                                                              isMovedOccurrence: event.isMovedOccurrence)
-                    }
+                let creatingEvent: Bool = {
+                    if case .create = context.mode { return true }
                     return false
                 }()
-                if !context.reminderOnly, !context.editsMovedOccurrence, !customEditorForRepeat, let live = eventStore as? LiveEventStoreClient {
+                let customEditorForRepeat: Bool = {
+                    guard case .edit(let event) = context.mode else { return false }
+                    return RecurringLocationEditPolicy.usesWeekspanEditor(
+                        isLiveStore: eventStore is LiveEventStoreClient,
+                        isRepeating: RecurringLocationEditPolicy.isRepeating(
+                            isDetached: event.isDetached,
+                            hasRecurrenceRules: !event.recurrenceRules.isEmpty,
+                            hasCustomRecurrence: event.hasCustomRecurrence
+                        ),
+                        calendarAllowsChanges: event.calendarAllowsModifications,
+                        isMovedOccurrence: event.isMovedOccurrence
+                    )
+                }()
+                if !creatingEvent, !context.reminderOnly, !context.editsMovedOccurrence, !customEditorForRepeat, let live = eventStore as? LiveEventStoreClient {
                     SystemEventEditor(mode: context.mode, defaultCalendarID: preferences.defaultCalendarID) { changed in
                         state.dismissEditor()
                         if changed {

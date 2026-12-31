@@ -6,14 +6,31 @@ public enum RecurringLocationEditPolicy {
     public enum Scope: Equatable, Sendable { case thisEvent, futureEvents, allEvents }
     public enum SaveResolution: Equatable, Sendable { case showUpdatedDetails, closeToCalendar }
 
+    /// Live events use Weekspan details on every supported iOS version.
+    public static func usesOwnDetails(isLiveStore: Bool) -> Bool {
+        isLiveStore
+    }
+
+    public static func isRepeating(isDetached: Bool, hasRecurrenceRules: Bool, hasCustomRecurrence: Bool) -> Bool {
+        isDetached || hasRecurrenceRules || hasCustomRecurrence
+    }
+
+    /// Repeating live events use Weekspan's editor. One-time events keep Apple's editor.
     public static func usesWeekspanEditor(
-        onSupportedOS: Bool,
         isLiveStore: Bool,
         isRepeating: Bool,
         calendarAllowsChanges: Bool,
         isMovedOccurrence: Bool
     ) -> Bool {
-        onSupportedOS && isLiveStore && isRepeating && calendarAllowsChanges && !isMovedOccurrence
+        isLiveStore && isRepeating && calendarAllowsChanges && !isMovedOccurrence
+    }
+
+    public static func usesAppleEditor(
+        isLiveStore: Bool,
+        isRepeating: Bool,
+        isMovedOccurrence: Bool
+    ) -> Bool {
+        isLiveStore && !isRepeating && !isMovedOccurrence
     }
 
     public static func scopes(
@@ -97,19 +114,29 @@ public struct EventLocationDraft: Equatable, Sendable {
     public let text: String?
     public let coordinate: MapCoordinate?
 
+    /// The Apple Maps value saved for a selection: the original address, or the original name when there is no address.
+    public static func savedText(for place: Place) -> String {
+        place.address.isEmpty ? place.title : place.address
+    }
+
     public init(originalText: String?, originalCoordinate: MapCoordinate?, editedText: String, selectedPlace: Place?) {
-        let trimmed = editedText.trimmingCharacters(in: .whitespacesAndNewlines)
-        if trimmed.isEmpty {
+        if editedText.isEmpty {
             text = nil
             coordinate = nil
         } else if let selectedPlace {
-            text = selectedPlace.address.isEmpty ? selectedPlace.title : selectedPlace.address
-            coordinate = selectedPlace.coordinate
-        } else if trimmed == (originalText ?? "") {
+            let saved = Self.savedText(for: selectedPlace)
+            if saved.isEmpty {
+                text = nil
+                coordinate = nil
+            } else {
+                text = saved
+                coordinate = selectedPlace.coordinate
+            }
+        } else if editedText == (originalText ?? "") {
             text = originalText
             coordinate = originalCoordinate
         } else {
-            text = trimmed
+            text = editedText
             coordinate = nil
         }
     }

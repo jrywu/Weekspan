@@ -225,6 +225,7 @@ struct EventEditor: View {
                         .padding(.horizontal, 12).padding(.vertical, 10)
                         .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 22))
                         .accessibilityIdentifier("eventTitle")
+                    locationRow
                     VStack(spacing: 0) {
                         dateRow("Starts", field: .start, selection: Binding(
                             get: { start },
@@ -343,27 +344,6 @@ struct EventEditor: View {
         }
         .disabled(locked)
 
-        Section("Location") {
-            HStack(spacing: 8) {
-                Button { showingLocationSearch = true } label: {
-                    Text(location.isEmpty ? "Location" : location)
-                        .foregroundStyle(location.isEmpty ? Color.secondary : Color.primary)
-                        .multilineTextAlignment(.leading).frame(maxWidth: .infinity, alignment: .leading)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.borderless)
-                .accessibilityIdentifier("eventLocationRow")
-                if !location.isEmpty {
-                    Button {
-                        location = ""
-                        selectedLocation = nil
-                    } label: { Image(systemName: "xmark.circle.fill").font(.title3).foregroundStyle(Color.secondary) }
-                        .buttonStyle(.borderless).accessibilityLabel("Clear Location").accessibilityIdentifier("clearEventLocation")
-                }
-            }
-        }
-        .disabled(locked)
-
         Section("Options") {
             Menu {
                 Picker("Calendar", selection: $calendarID) {
@@ -453,6 +433,28 @@ struct EventEditor: View {
                 }
             }
         }
+    }
+
+    private var locationRow: some View {
+        HStack(spacing: 8) {
+            Button { showingLocationSearch = true } label: {
+                Text(location.isEmpty ? "Location" : location)
+                    .foregroundStyle(location.isEmpty ? Color.secondary : Color.primary)
+                    .multilineTextAlignment(.leading).frame(maxWidth: .infinity, alignment: .leading)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.borderless)
+            .accessibilityIdentifier("eventLocationRow")
+            if !location.isEmpty {
+                Button {
+                    location = ""
+                    selectedLocation = nil
+                } label: { Image(systemName: "xmark.circle.fill").font(.title3).foregroundStyle(Color.secondary) }
+                    .buttonStyle(.borderless).accessibilityLabel("Clear Location").accessibilityIdentifier("clearEventLocation")
+            }
+        }
+        .padding(.horizontal, 12).padding(.vertical, 10)
+        .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 22))
     }
 
     /// Two accounts can have calendars with the same name, so the account is added then.
@@ -550,11 +552,7 @@ struct EventEditor: View {
     }
 
     private func locationText(for place: EventLocationDraft.Place) -> String {
-        let name = place.title.trimmingCharacters(in: .whitespacesAndNewlines)
-        let address = place.address.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !address.isEmpty else { return name }
-        guard !name.isEmpty, address.range(of: name, options: [.anchored, .caseInsensitive]) == nil else { return address }
-        return "\(name)\n\(address)"
+        EventLocationDraft.savedText(for: place)
     }
 
     private func dateRow(_ label: LocalizedStringKey, field: TimeField, selection: Binding<Date>) -> some View {
@@ -770,9 +768,8 @@ struct EventEditor: View {
     }
 
     private var editedLocationText: String? {
-        if let selectedLocation { return locationText(for: selectedLocation) }
-        return EventLocationDraft(originalText: originalLocation, originalCoordinate: originalLocationCoordinate,
-                                  editedText: location, selectedPlace: selectedLocation).text
+        EventLocationDraft(originalText: originalLocation, originalCoordinate: originalLocationCoordinate,
+                           editedText: location, selectedPlace: selectedLocation).text
     }
 
     private var formSignature: String {

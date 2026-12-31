@@ -72,12 +72,7 @@ final class LocalCalendarTests: XCTestCase {
                 event: event, state: detailState, store: client, hidden: [],
                 preferences: detailPreferences, refresh: {}
             ))
-            let ownPageOnly = if #available(iOS 27.3, *) { true } else { false }
-            if event.isMovedOccurrence || ownPageOnly {
-                XCTAssertNil(shown, "This event must open in Weekspan's own details page")
-            } else {
-                XCTAssertEqual(shown?.startDate, event.start)
-            }
+            XCTAssertNil(shown, "This event must open in Weekspan's own details page")
         }
     }
 
