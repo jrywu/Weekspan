@@ -13,7 +13,7 @@ store_name='Weekspan – Weekly Planner'
 root.mkdir(exist_ok=True)
 (root/'.nojekyll').touch()
 paths=['index.html','pages/index.html','pages/quick-start.html','pages/widgets.html','support/index.html','privacy/index.html','pages/calendars.html','pages/settings.html','pages/events.html']
-lines=Path(__file__).with_name('content.txt').read_text(encoding='utf-8-sig').splitlines()
+lines=Path(__file__).with_name('content.txt').read_text().splitlines()
 data={}
 for i in range(0,len(lines),23):
  fields=[list(map(escape,line.split('|'))) for line in lines[i:i+23]]
@@ -35,7 +35,7 @@ arrow=icon('M4 12h16m-7-7 7 7-7 7')
 globe=icon('M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M3 12h18M12 3q-8 9 0 18 8-9 0-18')
 devices=icon('M3 4h8v16H3zM14 3h7v18h-7M6 17h2')
 layout_copy={}
-for block in Path(__file__).with_name('layouts.txt').read_text(encoding='utf-8-sig').strip().split('\n\n'):
+for block in Path(__file__).with_name('layouts.txt').read_text().strip().split('\n\n'):
  rows=[list(map(escape,line.split('|'))) for line in block.splitlines()]
  assert list(map(len,rows))==[3,2,6,14,5,4],rows[0]
  layout_copy[rows[0][0]]=rows
@@ -96,7 +96,7 @@ def illustrated_guide(lang,image,labels):
  return html+'</dl>'
 
 settings_copy={}
-for block in Path(__file__).with_name('settings.txt').read_text(encoding='utf-8-sig').strip().split('\n\n'):
+for block in Path(__file__).with_name('settings.txt').read_text().strip().split('\n\n'):
  steps,notes=[list(map(escape,row.split('|'))) for row in block.splitlines()]
  assert len(steps)==4 and len(notes)==6
  settings_copy[steps[0]]=(steps[1:],notes)
@@ -105,7 +105,7 @@ symbols[7]=controls[7]
 symbols[8]=icon('M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2M7 3v4m10-4v4M3 10h18M12 13v6m-3-3h6')
 
 events_copy={}
-for block in Path(__file__).with_name('events.txt').read_text(encoding='utf-8-sig').strip().split('\n\n'):
+for block in Path(__file__).with_name('events.txt').read_text().strip().split('\n\n'):
  rows=[escape(row,quote=False).split('|') for row in block.splitlines()]
  assert len(rows)==6 and len(rows[0])==3,rows[0]
  events_copy[rows[0][0]]=rows

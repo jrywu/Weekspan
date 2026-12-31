@@ -1,4 +1,4 @@
-﻿# Weekspan website
+# Weekspan website
 
 The static website lives in docs. Publish only that directory. English is the default. The other languages use their app locale codes as subdirectories. All navigation uses relative URLs so the project can move without a domain change in the templates.
 
