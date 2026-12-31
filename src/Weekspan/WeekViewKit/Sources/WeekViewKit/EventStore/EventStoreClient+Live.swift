@@ -1,4 +1,5 @@
 ﻿#if canImport(EventKit)
+import CoreLocation
 import EventKit
 import Foundation
 
@@ -51,6 +52,13 @@ extension CalendarEvent {
 /// `EKEventStoreChangedNotification` to `changes`.
 public actor LiveEventStoreClient: EventStoreClient {
     private let store: EKEventStore
+    #if DEBUG && targetEnvironment(simulator)
+    private var shouldRejectNextSaveForUITest = false
+
+    public func rejectNextSaveForUITest() {
+        shouldRejectNextSaveForUITest = true
+    }
+    #endif
     private var observerToken: NSObjectProtocol?
     private let continuation: AsyncStream<Void>.Continuation
     public nonisolated let changes: AsyncStream<Void>
@@ -329,7 +337,23 @@ public actor LiveEventStoreClient: EventStoreClient {
 
     private func apply(_ event: CalendarEvent, to target: EKEvent, destination: EKCalendar) {
         if let title = event.titleToStore, target.title != title { target.title = title }
-        if target.location != event.location { target.location = event.location }
+        let existingCoordinate = target.structuredLocation?.geoLocation.flatMap {
+            MapCoordinate(latitude: $0.coordinate.latitude, longitude: $0.coordinate.longitude)
+        }
+        if target.location != event.location || existingCoordinate != event.locationCoordinate {
+            if let coordinate = event.locationCoordinate {
+                target.location = event.location
+                let structured = EKStructuredLocation(title: event.location ?? "")
+                structured.geoLocation = CLLocation(latitude: coordinate.latitude, longitude: coordinate.longitude)
+                target.structuredLocation = structured
+            } else if event.location == nil {
+                target.location = nil
+                target.structuredLocation = nil
+            } else {
+                // Assigning plain text lets EventKit discard the previous place metadata.
+                target.location = event.location
+            }
+        }
         if target.notes != event.notes { target.notes = event.notes }
         if target.url != event.url { target.url = event.url }
         // An all-day event drops the time of any date it is given, so this comes first.
@@ -352,6 +376,12 @@ public actor LiveEventStoreClient: EventStoreClient {
 
     @discardableResult
     public func save(_ event: CalendarEvent, span: EventSpan) async throws -> String {
+        #if DEBUG && targetEnvironment(simulator)
+        if shouldRejectNextSaveForUITest {
+            shouldRejectNextSaveForUITest = false
+            throw EventStoreError.underlying("Injected UI test save failure")
+        }
+        #endif
         if event.isDetached && span == .futureEvents { throw EventStoreError.accessDenied }
         if case let .series(original, anchorID, entire) = span {
             return try saveSeries(event, original: original, anchorID: anchorID, entire: entire)
@@ -601,8 +631,12 @@ extension EventKitFields {
         let alerts = EventAlarmPartition(ekEvent.alarms ?? [])
         self.init(
             identifier: ekEvent.eventIdentifier ?? UUID().uuidString,
+            seriesIdentifier: ekEvent.calendarItemExternalIdentifier,
             title: ekEvent.title ?? "",
             location: ekEvent.location,
+            locationCoordinate: ekEvent.structuredLocation?.geoLocation.flatMap {
+                MapCoordinate(latitude: $0.coordinate.latitude, longitude: $0.coordinate.longitude)
+            },
             notes: ekEvent.notes,
             url: ekEvent.url,
             start: ekEvent.startDate,

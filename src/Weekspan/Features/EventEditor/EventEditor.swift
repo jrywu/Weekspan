@@ -13,6 +13,13 @@ struct EventEditor: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var title: String = ""
     @State private var location: String = ""
+    @State private var originalLocation: String?
+    @State private var originalLocationCoordinate: MapCoordinate?
+    @State private var selectedLocation: EventLocationDraft.Place?
+    @State private var showingLocationSearch = false
+    @State private var showingTimeZone = false
+    @State private var timeZoneField: TimeField?
+    @State private var showingRepeatCustomization = false
     @State private var urlString: String = ""
     @State private var notes: String = ""
     @State private var start: Date = .now
@@ -92,6 +99,26 @@ struct EventEditor: View {
             .listSectionSpacing(18)
             .navigationTitle(LocalizedStringKey(navigationTitle))
             .navigationBarTitleDisplayMode(.inline)
+            .sheet(isPresented: $showingLocationSearch) {
+                NavigationStack {
+                    LocationSearchView(initialText: location) { place, text in
+                        if let place {
+                            selectedLocation = place
+                            location = locationText(for: place)
+                        } else if text != location {
+                            selectedLocation = nil
+                            location = text
+                        }
+                    }
+                }
+                .presentationSizing(.form)
+            }
+            .navigationDestination(isPresented: $showingTimeZone) {
+                EventTimeZoneList(selection: $eventZone, date: timeZoneField == .start ? start : end, locale: locale)
+            }
+            .navigationDestination(isPresented: $showingRepeatCustomization) {
+                EventRepeatCustomView(rule: $recurrence, start: start, zone: displayZone, readOnly: hasCustomRecurrence)
+            }
             .toolbar {
                 if case .create = mode, !reminderOnly {
                     ToolbarItem(placement: .principal) {
@@ -114,15 +141,36 @@ struct EventEditor: View {
                     .accessibilityLabel("Cancel").disabled(savingReminder)
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(action: handleSaveTap) { Image(systemName: "checkmark") }
-                        .accessibilityLabel("Save")
-                        .disabled(savingReminder || (isReminder ? reminder.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty : !isValid))
+                    Group {
+                        if #available(iOS 26.0, *) {
+                            Button(role: .confirm, action: handleSaveTap) {
+                                Image(systemName: "checkmark")
+                                    .font(.system(size: 18, weight: .semibold))
+                            }
+                            .accessibilityLabel("Save")
+                            .buttonStyle(.glassProminent)
+                            .tint(isSaveEnabled ? .accentColor : .gray)
+                            .disabled(!isSaveEnabled)
+                        } else {
+                            Button(action: handleSaveTap) {
+                                Image(systemName: "checkmark")
+                                    .font(.system(size: 18, weight: .semibold))
+                                    .foregroundStyle(.white)
+                                    .frame(width: 38, height: 38)
+                                    .background(isSaveEnabled ? Color.accentColor : Color.secondary.opacity(0.55), in: Circle())
+                            }
+                            .accessibilityLabel("Save")
+                            .disabled(!isSaveEnabled)
+                        }
+                    }
+                    .accessibilityLabel("Save")
                         .confirmationDialog("You’re changing a repeating event.",
-                                            isPresented: $showSaveSpanDialog, titleVisibility: .visible) {
+                                            isPresented: $showSaveSpanDialog, titleVisibility: .hidden) {
                             if let event = repeatingEvent {
                                 let payload = buildEvent()
                                 SeriesSaveChoices(event: event, targets: targets,
-                                                  ruleChanged: event.recurrenceRules != payload.recurrenceRules) { span in
+                                                  ruleChanged: event.recurrenceRules != payload.recurrenceRules,
+                                                  calendarChanged: event.calendarID != payload.calendarID) { span in
                                     onSave(payload, span)
                                 }
                             }
@@ -155,7 +203,7 @@ struct EventEditor: View {
                     scopeLookupFinished = true
                 }
             }
-            .alert("Discard unsaved changes?", isPresented: $showingDiscardConfirmation) {
+            .alert("Are you sure you want to discard your changes?", isPresented: $showingDiscardConfirmation) {
                 Button("Discard Changes", role: .destructive, action: onCancel)
                 Button("Keep Editing", role: .cancel) {}
             }
@@ -165,70 +213,130 @@ struct EventEditor: View {
     @ViewBuilder private var eventFields: some View {
         let locked = alertOnlyEvent != nil
         if locked {
-            Section {
-                Text("Only the organizer can change this meeting. You can still change the alert.")
-                    .font(.subheadline).foregroundStyle(.secondary)
-            }
+            Section { Text("Only the organizer can change this meeting. You can still change the alert.")
+                .font(.subheadline).foregroundStyle(.secondary) }
         }
+
         Section {
-            HStack(spacing: 12) {
-                Capsule().fill(accent).frame(width: 4, height: 34)
-                TextField("Title", text: $title).font(.title3.weight(.semibold))
+            HStack(alignment: .top, spacing: 12) {
+                Capsule().fill(accent).frame(width: 4).frame(maxHeight: .infinity)
+                VStack(spacing: 10) {
+                    TextField("Title", text: $title).font(.title3.weight(.semibold))
+                        .padding(.horizontal, 12).padding(.vertical, 10)
+                        .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 22))
+                        .accessibilityIdentifier("eventTitle")
+                    locationRow
+                    VStack(spacing: 0) {
+                        dateRow("Starts", field: .start, selection: Binding(
+                            get: { start },
+                            set: { newStart in
+                                end = end.addingTimeInterval(newStart.timeIntervalSince(start))
+                                start = newStart
+                            }
+                        ))
+                        Divider().padding(.leading, 14)
+                        dateRow("Ends", field: .end, selection: $end)
+                        Divider().padding(.leading, 14)
+                        Toggle("All-day", isOn: $isAllDay).padding(.horizontal, 14).frame(minHeight: 49)
+                    }
+                    .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 22))
+                }
             }
-            dateField("Starts", field: .start, selection: Binding(
-                get: { start },
-                set: { newStart in
-                    end = end.addingTimeInterval(newStart.timeIntervalSince(start))
-                    start = newStart
+            .padding(.vertical, 3)
+            .listRowInsets(EdgeInsets(top: 6, leading: 0, bottom: 6, trailing: 0))
+            .listRowBackground(Color.clear)
+        }
+        .disabled(locked)
+
+        Section {
+            Menu {
+                repeatMenuChoice("Never", selected: selectedRepeatPreset == "never", disabled: hasCustomRecurrence) {
+                    guard selectedRepeatPreset != "never" else { return }
+                    setRepeat(.none, interval: 1)
                 }
-            ))
-            dateField("Ends", field: .end, selection: $end)
-            Toggle("All day", isOn: $isAllDay)
+                repeatMenuChoice("Every Day", selected: selectedRepeatPreset == "daily", disabled: hasCustomRecurrence) {
+                    guard selectedRepeatPreset != "daily" else { return }
+                    setRepeat(.daily, interval: 1)
+                }
+                repeatMenuChoice("Every Week", selected: selectedRepeatPreset == "weekly", disabled: hasCustomRecurrence) {
+                    guard selectedRepeatPreset != "weekly" else { return }
+                    setRepeat(.weekly, interval: 1, weekdays: [startWeekday])
+                }
+                repeatMenuChoice("Every 2 Weeks", selected: selectedRepeatPreset == "biweekly", disabled: hasCustomRecurrence) {
+                    guard selectedRepeatPreset != "biweekly" else { return }
+                    setRepeat(.weekly, interval: 2, weekdays: [startWeekday])
+                }
+                repeatMenuChoice("Every Month", selected: selectedRepeatPreset == "monthly", disabled: hasCustomRecurrence) {
+                    guard selectedRepeatPreset != "monthly" else { return }
+                    setRepeat(.monthly, interval: 1)
+                }
+                repeatMenuChoice("Every Year", selected: selectedRepeatPreset == "yearly", disabled: hasCustomRecurrence) {
+                    guard selectedRepeatPreset != "yearly" else { return }
+                    setRepeat(.yearly, interval: 1)
+                }
+                Divider()
+                repeatMenuChoice("Custom…", selected: selectedRepeatPreset == "custom") {
+                    showingRepeatCustomization = true
+                }
+            } label: {
+                HStack {
+                    Text("Repeat").foregroundStyle(Color.primary)
+                    Spacer()
+                    Text(repeatRowLabel).foregroundStyle(Color.secondary)
+                    Image(systemName: "chevron.up.chevron.down").font(.caption2).foregroundStyle(Color.secondary)
+                }
+                .contentShape(Rectangle())
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text("Repeat"))
+            .accessibilityValue(Text(repeatRowLabel))
+            .accessibilityIdentifier("eventRepeat")
+            .disabled(repeatingEvent?.isDetached == true || locked)
+
             if repeatingEvent?.isDetached == true {
-                if let rule = targets?.displayRule {
-                    LabeledContent("Repeat") { Text(RecurrenceRuleEdit(rule: rule).intervalLabel) }
-                    if let date = rule.endDate {
-                        LabeledContent("Ends") { Text(date, style: .date).environment(\.timeZone, displayZone) }
-                    }
-                } else {
-                    LabeledContent("Repeat") { Text("Modified occurrence") }
+                if let rule = targets?.displayRule, let date = rule.endDate {
+                    LabeledContent("End Date") { Text(date, style: .date).environment(\.timeZone, displayZone) }
                 }
-            } else if hasCustomRecurrence {
-                LabeledContent("Repeat") { Text("Custom repeat") }
-            } else {
-                Picker("Repeat", selection: Binding(
-                    get: { recurrence.frequency == .weekly && recurrence.interval == 2 ? "biweekly" : recurrence.frequency.rawValue },
-                    set: { value in
-                        recurrence.frequency = value == "biweekly" ? .weekly : (RecurrenceRuleEdit.Frequency(rawValue: value) ?? .none)
-                        recurrence.interval = value == "biweekly" ? 2 : 1
-                    }
-                )) {
-                    ForEach(RecurrenceRuleEdit.Frequency.allCases) { freq in
-                        Text(LocalizedStringKey(freq.label)).tag(freq.rawValue)
-                        if freq == .weekly { Text("Every \(2) weeks").tag("biweekly") }
-                    }
+            } else if !hasCustomRecurrence && recurrence.frequency != .none {
+                Picker("End Repeat", selection: $recurrence.endKind) {
+                    Text("Never").tag(RecurrenceRuleEdit.EndKind.never)
+                    Text("On Date").tag(RecurrenceRuleEdit.EndKind.onDate)
+                    Text("After").tag(RecurrenceRuleEdit.EndKind.afterOccurrences)
                 }
-                if recurrence.frequency != .none {
-                    Stepper(value: $recurrence.interval, in: 1...365) {
-                        Text(recurrence.intervalLabel)
-                    }
-                    if recurrence.frequency == .weekly {
-                        RepeatWeekdays(days: $recurrence.weekdays, start: start,
-                                       zone: displayZone)
-                    }
-                    Picker("Ends", selection: $recurrence.endKind) {
-                        Text("Never").tag(RecurrenceRuleEdit.EndKind.never)
-                        Text("On date").tag(RecurrenceRuleEdit.EndKind.onDate)
-                        Text("After occurrences").tag(RecurrenceRuleEdit.EndKind.afterOccurrences)
-                    }
-                    if recurrence.endKind == .onDate {
-                        DatePicker("Ends", selection: Binding(
-                            get: { recurrence.endDate },
-                            set: { recurrence.endDate = $0 }
-                        ), displayedComponents: .date)
-                    } else if recurrence.endKind == .afterOccurrences {
-                        Stepper(value: $recurrence.occurrenceCount, in: 1...999) {
-                            Text("After \(recurrence.occurrenceCount) occurrences")
+                if recurrence.endKind == .onDate {
+                    DatePicker("End Date", selection: $recurrence.endDate, displayedComponents: .date)
+                } else if recurrence.endKind == .afterOccurrences {
+                    HStack {
+                        Text("End After").foregroundStyle(Color.primary)
+                        Spacer()
+                        HStack(spacing: 0) {
+                            Button {
+                                recurrence.occurrenceCount = max(1, recurrence.occurrenceCount - 1)
+                            } label: {
+                                Image(systemName: "minus").frame(width: 42, height: 36)
+                            }
+                            .accessibilityLabel("Decrease")
+                            Text("\(recurrence.occurrenceCount) times")
+                                .foregroundStyle(Color.secondary)
+                                .frame(minWidth: 72)
+                            Button {
+                                recurrence.occurrenceCount = min(999, recurrence.occurrenceCount + 1)
+                            } label: {
+                                Image(systemName: "plus").frame(width: 42, height: 36)
+                            }
+                            .accessibilityLabel("Increase")
+                        }
+                        .foregroundStyle(Color.primary)
+                        .background(Color(uiColor: .tertiarySystemFill), in: RoundedRectangle(cornerRadius: 10))
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel(Text("End After"))
+                        .accessibilityValue(Text("\(recurrence.occurrenceCount) times"))
+                        .accessibilityAdjustableAction { direction in
+                            switch direction {
+                            case .increment: recurrence.occurrenceCount = min(999, recurrence.occurrenceCount + 1)
+                            case .decrement: recurrence.occurrenceCount = max(1, recurrence.occurrenceCount - 1)
+                            @unknown default: break
+                            }
                         }
                     }
                 }
@@ -236,70 +344,89 @@ struct EventEditor: View {
         }
         .disabled(locked)
 
-        Section {
-            HStack {
-                Image(systemName: "mappin.and.ellipse").foregroundStyle(.secondary)
-                TextField("Location", text: $location)
-            }
-            HStack {
-                Image(systemName: "video").foregroundStyle(.secondary)
-                TextField("Video link or URL", text: $urlString)
-                    .textInputAutocapitalization(.never)
-                    .autocorrectionDisabled()
-                    .keyboardType(.URL)
-            }
-        }
-        .disabled(locked)
-        Section {
-            HStack {
-                Circle().fill(Color(calendarColor))
-                    .frame(width: 12, height: 12)
+        Section("Options") {
+            Menu {
                 Picker("Calendar", selection: $calendarID) {
-                    ForEach(writableCalendars) { calendar in
-                        Text("\(calendar.title) · \(calendar.sourceTitle)").tag(calendar.id)
+                    ForEach(Array(Set(writableCalendars.map(\.sourceTitle))).sorted(), id: \.self) { source in
+                        Section(source) {
+                            ForEach(writableCalendars.filter { $0.sourceTitle == source }) { calendar in
+                                Text(calendar.title).tag(calendar.id)
+                            }
+                        }
                     }
                 }
+                .pickerStyle(.inline)
+                .labelsHidden()
+            } label: {
+                HStack(spacing: 12) {
+                    Image(systemName: "calendar").foregroundStyle(Color.secondary)
+                    Text("Calendar").foregroundStyle(Color.primary)
+                    Spacer()
+                    Circle().fill(Color(calendarColor)).frame(width: 11, height: 11)
+                    Text(selectedCalendarName).foregroundStyle(Color.secondary)
+                    Image(systemName: "chevron.up.chevron.down").font(.caption2).foregroundStyle(Color.secondary)
+                }
+                .contentShape(Rectangle())
             }
-            if case .edit(let event) = mode, !event.attendees.isEmpty {
-                LabeledContent("Attendees", value: event.attendees.count, format: .number)
-            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text("Calendar"))
+            .accessibilityValue(Text(selectedCalendarName))
+            .accessibilityIdentifier("eventCalendar")
         }
         .disabled(locked)
+        if case .edit(let event) = mode, !event.attendees.isEmpty {
+            Section {
+                HStack {
+                    Label("Invitees", systemImage: "person.2")
+                    Spacer()
+                    Text(event.attendees.count, format: .number).foregroundStyle(.secondary)
+                }
+            }
+        }
 
         Section {
+            EventAlerts(offsets: $alarmOffsets, nativeAlert: editNativeAlert)
             if case .edit(let event) = mode, let duration = event.travelTime, duration > 0 {
-                LabeledContent("Travel Time") { Text(Duration.seconds(duration).formatted()) }
+                HStack {
+                    Label("Travel Time", systemImage: "car")
+                    Spacer()
+                    Text(Duration.seconds(duration).formatted()).foregroundStyle(.secondary)
+                }
+                .accessibilityIdentifier("eventTravelTime")
             }
-            EventAvailabilityPicker(
-                choices: writableCalendars.first { $0.id == calendarID }?.supportedAvailability ?? [],
-                availability: $availability
-            )
-            .disabled(locked)
-            if case .edit(let event) = mode {
-                EventAlerts(offsets: $alarmOffsets, nativeAlert: event.nativeAlert)
-            } else {
-                EventAlerts(offsets: $alarmOffsets)
-            }
+            EventAvailabilityPicker(choices: writableCalendars.first { $0.id == calendarID }?.supportedAvailability ?? [], availability: $availability)
+                .disabled(locked)
         }
 
-        Section {
-            Text("Notes").foregroundStyle(.secondary)
-                .accessibilityHidden(true)
-            TextEditor(text: $notes)
-                .frame(minHeight: 80)
-                .accessibilityLabel("Notes")
+        Section("Details") {
+            HStack(alignment: .top, spacing: 12) {
+                Image(systemName: "text.alignleft").foregroundStyle(.secondary).padding(.top, 5)
+                TextField("Notes", text: $notes, axis: .vertical)
+                    .lineLimit(1...)
+                    .accessibilityLabel("Notes").accessibilityIdentifier("eventNotes")
+            }
+            HStack(spacing: 12) {
+                Image(systemName: "link").foregroundStyle(.secondary)
+                TextField("URL", text: $urlString).textInputAutocapitalization(.never).autocorrectionDisabled()
+                    .keyboardType(.URL).accessibilityIdentifier("eventURL")
+                if !urlString.isEmpty {
+                    Button { urlString = "" } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(.tertiary) }
+                        .buttonStyle(.borderless).accessibilityLabel("Clear URL")
+                }
+            }
         }
         .disabled(locked)
+
         if case .create = mode {
             DisclosureGroup("Quick Add", isExpanded: $showQuickAdd) {
                 TextField("Lunch with Alex Friday at 1pm @ Tartine", text: $quickInput)
                 if let parsed = EventParser.parse(quickInput) {
                     Text("\(parsed.title) · \(parsed.start.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened).locale(locale)))")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .font(.caption).foregroundStyle(.secondary)
                     Button("Use Interpretation") {
                         title = parsed.title
                         location = parsed.location ?? ""
+                        selectedLocation = nil
                         start = parsed.start
                         end = parsed.start.addingTimeInterval(parsed.duration)
                     }
@@ -308,54 +435,180 @@ struct EventEditor: View {
         }
     }
 
-    private var hasChanges: Bool {
-        (baselineSignature.map { $0 != formSignature } ?? false)
-            || !reminder.title.isEmpty || !reminder.notes.isEmpty
+    private var locationRow: some View {
+        HStack(spacing: 8) {
+            Button { showingLocationSearch = true } label: {
+                Text(location.isEmpty ? "Location" : location)
+                    .foregroundStyle(location.isEmpty ? Color.secondary : Color.primary)
+                    .multilineTextAlignment(.leading).frame(maxWidth: .infinity, alignment: .leading)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.borderless)
+            .accessibilityIdentifier("eventLocationRow")
+            if !location.isEmpty {
+                Button {
+                    location = ""
+                    selectedLocation = nil
+                } label: { Image(systemName: "xmark.circle.fill").font(.title3).foregroundStyle(Color.secondary) }
+                    .buttonStyle(.borderless).accessibilityLabel("Clear Location").accessibilityIdentifier("clearEventLocation")
+            }
+        }
+        .padding(.horizontal, 12).padding(.vertical, 10)
+        .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 22))
+    }
+
+    /// Two accounts can have calendars with the same name, so the account is added then.
+    private var selectedCalendarName: String {
+        guard let selectedCalendar else { return "" }
+        let sameName = writableCalendars.filter { $0.title == selectedCalendar.title }
+        return sameName.count > 1 ? "\(selectedCalendar.title) · \(selectedCalendar.sourceTitle)" : selectedCalendar.title
+    }
+
+    private var selectedCalendar: CalendarSource? {
+        writableCalendars.first { $0.id == calendarID }
+    }
+
+    private var editNativeAlert: CalendarEvent.NativeAlert? {
+        if case .edit(let event) = mode { return event.nativeAlert }
+        return nil
+    }
+
+    private var detachedRepeatLabel: LocalizedStringKey {
+        if let rule = targets?.displayRule { return RecurrenceRuleEdit(rule: rule).intervalLabel }
+        return "Modified occurrence"
+    }
+
+    private var repeatRowLabel: LocalizedStringKey {
+        if hasCustomRecurrence { return "Custom repeat" }
+        if repeatingEvent?.isDetached == true { return detachedRepeatLabel }
+        return recurrenceDisplayLabel
+    }
+
+    private var recurrenceDisplayLabel: LocalizedStringKey {
+        guard recurrence.frequency != .none else { return "Never" }
+        if recurrence.frequency == .weekly && recurrence.interval == 2 { return "Every 2 Weeks" }
+        if recurrence.interval == 1 {
+            switch recurrence.frequency {
+            case .none: return "Never"
+            case .daily: return "Every Day"
+            case .weekly: return "Every Week"
+            case .monthly: return "Every Month"
+            case .yearly: return "Every Year"
+            }
+        }
+        return recurrence.intervalLabel
+    }
+
+    private var selectedRepeatPreset: String {
+        guard !hasCustomRecurrence, repeatingEvent?.isDetached != true else { return "custom" }
+        let defaultWeekday = startWeekday
+        let hasDefaultWeekdays = recurrence.weekdays == nil || recurrence.weekdays == [defaultWeekday]
+        switch recurrence.frequency {
+        case .none:
+            return "never"
+        case .daily where recurrence.interval == 1 && recurrence.weekdays == nil:
+            return "daily"
+        case .weekly where recurrence.interval == 1 && hasDefaultWeekdays:
+            return "weekly"
+        case .weekly where recurrence.interval == 2 && hasDefaultWeekdays:
+            return "biweekly"
+        case .monthly where recurrence.interval == 1 && recurrence.weekdays == nil:
+            return "monthly"
+        case .yearly where recurrence.interval == 1 && recurrence.weekdays == nil:
+            return "yearly"
+        default:
+            return "custom"
+        }
+    }
+
+    private var startWeekday: Int {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.locale = locale
+        calendar.timeZone = displayZone
+        return calendar.component(.weekday, from: start)
     }
 
     @ViewBuilder
-    private func dateField(
-        _ label: LocalizedStringKey,
-        field: TimeField,
-        selection: Binding<Date>
+    private func repeatMenuChoice(
+        _ title: LocalizedStringKey,
+        selected: Bool,
+        disabled: Bool = false,
+        action: @escaping () -> Void
     ) -> some View {
+        Button(action: action) {
+            HStack {
+                Text(title)
+                Spacer()
+                if selected { Image(systemName: "checkmark") }
+            }
+        }
+        .disabled(disabled)
+    }
+
+    private func setRepeat(_ frequency: RecurrenceRuleEdit.Frequency, interval: Int, weekdays: Set<Int>? = nil) {
+        recurrence.frequency = frequency
+        recurrence.interval = interval
+        recurrence.weekdays = frequency == .weekly ? (weekdays ?? [startWeekday]) : nil
+    }
+
+    private func locationText(for place: EventLocationDraft.Place) -> String {
+        EventLocationDraft.savedText(for: place)
+    }
+
+    private func dateRow(_ label: LocalizedStringKey, field: TimeField, selection: Binding<Date>) -> some View {
         let expanded = expandedTime == field
         let layout = dynamicTypeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading)) : AnyLayout(HStackLayout())
-        layout {
-            Text(label)
-            if !dynamicTypeSize.isAccessibilitySize { Spacer() }
-            DatePicker(label, selection: selection, displayedComponents: .date)
-                .labelsHidden()
-                .datePickerStyle(.compact)
-            if !isAllDay {
-                Button {
-                    withAnimation { expandedTime = expanded ? nil : field }
-                } label: {
-                    Text(selection.wrappedValue, style: .time)
-                        .foregroundStyle(expanded ? Color.accentColor : .primary)
-                        .padding(.horizontal, 11).padding(.vertical, 6)
-                        .background(.quaternary, in: RoundedRectangle(cornerRadius: 10))
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
+        return VStack(alignment: .leading, spacing: 8) {
+            layout {
+                Text(label)
+                if !dynamicTypeSize.isAccessibilitySize { Spacer(minLength: 4) }
+                DatePicker(label, selection: selection, displayedComponents: .date)
+                    .labelsHidden().datePickerStyle(.compact)
+                if !isAllDay {
+                    Button {
+                        withAnimation { expandedTime = expanded ? nil : field }
+                    } label: {
+                        Text(selection.wrappedValue, style: .time)
+                            .foregroundStyle(expanded ? Color.accentColor : .primary)
+                            .padding(.horizontal, 11).padding(.vertical, 6)
+                            .background(Color(uiColor: .tertiarySystemFill), in: RoundedRectangle(cornerRadius: 10))
+                    }
+                    .buttonStyle(.borderless)
+                    .accessibilityLabel(Text(label))
+                    .accessibilityValue(Text(selection.wrappedValue, style: .time))
+                    .accessibilityIdentifier(field == .start ? "startTime" : "endTime")
                 }
-                .buttonStyle(.borderless)
-                .accessibilityLabel(Text(label))
-                .accessibilityValue(Text(selection.wrappedValue, style: .time))
-                .accessibilityIdentifier(field == .start ? "startTime" : "endTime")
+            }
+            .environment(\.timeZone, displayZone)
+            if expanded && !isAllDay {
+                EventTimeWheel(date: selection, zone: displayZone,
+                               label: field == .start ? String(localized: "Starts", locale: locale) : String(localized: "Ends", locale: locale))
+                    .frame(maxWidth: .infinity).frame(height: 180).clipped()
+                Button {
+                    timeZoneField = field
+                    showingTimeZone = true
+                } label: {
+                    LabeledContent("Time Zone", value: ZoneCity(zone: displayZone, date: selection.wrappedValue, locale: locale)
+                        .displayName(at: selection.wrappedValue, locale: locale))
+                    .foregroundStyle(Color.primary)
+                }
+                .buttonStyle(.borderless).accessibilityIdentifier("eventTimeZone")
             }
         }
+        .padding(.horizontal, 14).padding(.vertical, 6).frame(minHeight: 49)
         .environment(\.timeZone, displayZone)
-        if expanded && !isAllDay {
-            EventTimeWheel(date: selection, zone: displayZone,
-                           label: field == .start ? String(localized: "Starts", locale: locale) : String(localized: "Ends", locale: locale))
-                .frame(maxWidth: .infinity).frame(height: 180)
-                .clipped()
-            NavigationLink {
-                EventTimeZoneList(selection: $eventZone, date: selection.wrappedValue, locale: locale)
-            } label: {
-                LabeledContent("Time Zone", value: ZoneCity(zone: displayZone, date: selection.wrappedValue, locale: locale).displayName(at: selection.wrappedValue, locale: locale))
-            }
-            .accessibilityIdentifier("eventTimeZone")
-        }
+    }
+
+    private var isSaveEnabled: Bool {
+        guard !savingReminder else { return false }
+        if isReminder { return !reminder.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+        return isValid
+    }
+
+    private var hasChanges: Bool {
+        (baselineSignature.map { $0 != formSignature } ?? false)
+            || !reminder.title.isEmpty || !reminder.notes.isEmpty
     }
 
     private var navigationTitle: String {
@@ -419,6 +672,8 @@ struct EventEditor: View {
         case .edit(let event):
             title = event.isUntitled ? "" : event.title
             location = event.location ?? ""
+            originalLocation = event.location
+            originalLocationCoordinate = event.locationCoordinate
             urlString = event.url?.absoluteString ?? ""
             notes = event.notes ?? ""
             start = event.start
@@ -444,7 +699,9 @@ struct EventEditor: View {
         var event = CalendarEvent(
             id: existingID ?? "user-\(UUID().uuidString)",
             title: title.trimmingCharacters(in: .whitespacesAndNewlines),
-            location: location.isEmpty ? nil : location,
+            location: editedLocationText,
+            locationCoordinate: EventLocationDraft(originalText: originalLocation, originalCoordinate: originalLocationCoordinate,
+                                                   editedText: location, selectedPlace: selectedLocation).coordinate,
             notes: notes.isEmpty ? nil : notes,
             url: URL(string: urlString),
             start: start,
@@ -461,7 +718,10 @@ struct EventEditor: View {
             event = original
             let newTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
             if !newTitle.isEmpty { event.title = newTitle }
-            event.location = location.isEmpty ? nil : location
+            let editedLocation = EventLocationDraft(originalText: originalLocation, originalCoordinate: originalLocationCoordinate,
+                                                    editedText: location, selectedPlace: selectedLocation)
+            event.location = editedLocationText
+            event.locationCoordinate = editedLocation.coordinate
             event.url = URL(string: urlString)
             event.notes = notes.isEmpty ? nil : notes
             event.start = start
@@ -484,8 +744,8 @@ struct EventEditor: View {
             populate()
             didPopulate = true
         }
-        let calendars = await eventStore.calendars()
-        let systemDefault = await eventStore.defaultCalendar()
+        let calendars = await eventStore.displayCalendars()
+        let systemDefault = await eventStore.displayDefaultCalendar()
         writableCalendars = calendars.filter(\.allowsContentModifications)
         if let original = repeatingEvent, original.isMovedOccurrence {
             writableCalendars = writableCalendars.filter { $0.id == original.calendarID }
@@ -507,9 +767,14 @@ struct EventEditor: View {
         if baselineSignature == nil { baselineSignature = formSignature }
     }
 
+    private var editedLocationText: String? {
+        EventLocationDraft(originalText: originalLocation, originalCoordinate: originalLocationCoordinate,
+                           editedText: location, selectedPlace: selectedLocation).text
+    }
+
     private var formSignature: String {
         [
-            title, location, urlString, notes, start.ISO8601Format(), end.ISO8601Format(),
+            title, location, String(describing: EventLocationDraft(originalText: originalLocation, originalCoordinate: originalLocationCoordinate, editedText: location, selectedPlace: selectedLocation).coordinate), urlString, notes, start.ISO8601Format(), end.ISO8601Format(),
             String(isAllDay), eventZone?.identifier ?? "", calendarID,
             String(describing: recurrence), alarmOffsets.map(String.init).joined(separator: ","),
             availability.rawValue,
@@ -546,10 +811,10 @@ struct RecurrenceRuleEdit {
         guard interval > 1 else { return LocalizedStringKey(frequency.label) }
         switch frequency {
         case .none: return "Never"
-        case .daily: return "Every \(interval) days"
-        case .weekly: return "Every \(interval) weeks"
-        case .monthly: return "Every \(interval) months"
-        case .yearly: return "Every \(interval) years"
+        case .daily: return "Every \(interval) Days"
+        case .weekly: return "Every \(interval) Weeks"
+        case .monthly: return "Every \(interval) Months"
+        case .yearly: return "Every \(interval) Years"
         }
     }
 
@@ -594,22 +859,80 @@ struct RecurrenceRuleEdit {
     }
 }
 
+struct EventRepeatCustomView: View {
+    @Binding var rule: RecurrenceRuleEdit
+    let start: Date
+    let zone: TimeZone
+    var readOnly = false
+
+    var body: some View {
+        Form {
+            Section {
+                Picker("Frequency", selection: Binding<RecurrenceRuleEdit.Frequency?>(
+                    get: { rule.frequency == .none ? nil : rule.frequency },
+                    set: { if let frequency = $0 { rule.frequency = frequency } }
+                )) {
+                    Text("Daily").tag(Optional(RecurrenceRuleEdit.Frequency.daily))
+                    Text("Weekly").tag(Optional(RecurrenceRuleEdit.Frequency.weekly))
+                    Text("Monthly").tag(Optional(RecurrenceRuleEdit.Frequency.monthly))
+                    Text("Yearly").tag(Optional(RecurrenceRuleEdit.Frequency.yearly))
+                }
+                .accessibilityIdentifier("repeatFrequency")
+            }
+            if rule.frequency != .none {
+                Section {
+                    Stepper(value: $rule.interval, in: 1...365) {
+                        LabeledContent("Every N") { Text(rule.interval, format: .number) }
+                    }
+                    .accessibilityIdentifier("repeatInterval")
+                }
+                if rule.frequency == .weekly {
+                    Section("Days") {
+                        RepeatWeekdays(days: $rule.weekdays, start: start, zone: zone)
+                    }
+                }
+            }
+        }
+        .disabled(readOnly)
+        .navigationTitle("Custom")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
 struct EventAvailabilityPicker: View {
     let choices: [CalendarEvent.Availability]
     @Binding var availability: CalendarEvent.Availability
+    var detailStyle = false
 
     var body: some View {
         if let first = choices.first {
             let selected = choices.contains(availability) ? availability : first
-            Picker(selection: Binding(get: { selected }, set: { availability = $0 })) {
-                ForEach(choices, id: \.self) { choice in
-                    Text(LocalizedStringKey(choice.rawValue.capitalized)).tag(choice)
+            if detailStyle {
+                Menu {
+                    picker(selected).pickerStyle(.inline)
+                } label: {
+                    DetailRow("Show As", systemImage: "hand.raised") {
+                        DetailMenuValue(Text(LocalizedStringKey(selected.rawValue.capitalized)))
+                    }
                 }
-            } label: {
-                Label("Show As", systemImage: "hand.raised")
+                .accessibilityLabel("Show As")
+                .accessibilityValue(Text(LocalizedStringKey(selected.rawValue.capitalized)))
+                .accessibilityIdentifier("eventAvailability")
+            } else {
+                picker(selected)
+                    .accessibilityValue(Text(LocalizedStringKey(selected.rawValue.capitalized)))
+                    .accessibilityIdentifier("eventAvailability")
             }
-            .accessibilityValue(Text(LocalizedStringKey(selected.rawValue.capitalized)))
-            .accessibilityIdentifier("eventAvailability")
+        }
+    }
+
+    private func picker(_ selected: CalendarEvent.Availability) -> some View {
+        Picker(selection: Binding(get: { selected }, set: { availability = $0 })) {
+            ForEach(choices, id: \.self) { choice in
+                Text(LocalizedStringKey(choice.rawValue.capitalized)).tag(choice)
+            }
+        } label: {
+            Label("Show As", systemImage: "hand.raised")
         }
     }
 }

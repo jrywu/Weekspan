@@ -1,7 +1,107 @@
+import CoreLocation
+import Foundation
 import EventKit
 import EventKitUI
 import SwiftUI
+import UIKit
 import WeekViewKit
+
+/// Adds a native directions action beside EventKit's own Edit and Done controls.
+@MainActor
+private final class MapDirectionsEventNavigationController: UINavigationController, UINavigationControllerDelegate {
+    var mapApplicationOverride: MapApplication?
+    private var googleMapsAvailable = false
+
+    private lazy var mapsItem: UIBarButtonItem = {
+        let item = UIBarButtonItem(title: String(localized: "Map"), style: .plain,
+                                   target: self, action: #selector(openLocation))
+        item.accessibilityIdentifier = "eventMapDirections"
+        item.accessibilityLabel = String(localized: "Open location in Maps")
+        return item
+    }()
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        delegate = self
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(appDidBecomeActive(_:)),
+            name: UIApplication.didBecomeActiveNotification,
+            object: nil
+        )
+        refreshGoogleMapsAvailability()
+    }
+
+    deinit {
+        NotificationCenter.default.removeObserver(self)
+    }
+
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        updateMapsItem()
+    }
+
+    func navigationController(_ navigationController: UINavigationController, didShow viewController: UIViewController, animated: Bool) {
+        updateMapsItem()
+    }
+
+    @objc private func appDidBecomeActive(_ notification: Notification) {
+        googleMapsAvailable = UIApplication.shared.canOpenURL(MapDirections.googleMapsAppURL)
+        updateMapsItem()
+    }
+
+    private func refreshGoogleMapsAvailability() {
+        googleMapsAvailable = UIApplication.shared.canOpenURL(MapDirections.googleMapsAppURL)
+    }
+
+    private func updateMapsItem() {
+        guard let detail = topViewController as? EKEventViewController else { return }
+        let useLeadingItems = detail.allowsEditing
+        var items = useLeadingItems
+            ? (detail.navigationItem.leftBarButtonItems ?? [])
+            : (detail.navigationItem.rightBarButtonItems ?? [])
+        if items.isEmpty {
+            let nativeItem = useLeadingItems
+                ? detail.navigationItem.leftBarButtonItem
+                : detail.navigationItem.rightBarButtonItem
+            if let nativeItem { items = [nativeItem] }
+        }
+        let mapsIndex = items.firstIndex(where: { $0 === mapsItem })
+        guard mapDestination(for: detail.event) != nil else {
+            guard let mapsIndex else { return }
+            items.remove(at: mapsIndex)
+            if useLeadingItems { detail.navigationItem.leftBarButtonItems = items }
+            else { detail.navigationItem.rightBarButtonItems = items }
+            return
+        }
+        guard mapsIndex == nil else { return }
+        items.insert(mapsItem, at: min(useLeadingItems ? 1 : 0, items.count))
+        if useLeadingItems { detail.navigationItem.leftBarButtonItems = items }
+        else { detail.navigationItem.rightBarButtonItems = items }
+    }
+
+    @objc private func openLocation() {
+        refreshGoogleMapsAvailability()
+        guard let detail = topViewController as? EKEventViewController,
+              let destination = mapDestination(for: detail.event),
+              let plan = MapDirections.openPlan(
+                for: destination,
+                override: mapApplicationOverride,
+                googleMapsAvailable: googleMapsAvailable
+              ) else { return }
+        UIApplication.shared.open(plan.primaryURL, options: [:]) { opened in
+            guard !opened, let fallbackURL = plan.fallbackURL else { return }
+            UIApplication.shared.open(fallbackURL, options: [:])
+        }
+    }
+
+    private func mapDestination(for event: EKEvent) -> MapDestination? {
+        let coordinate = event.structuredLocation?.geoLocation.flatMap {
+            MapCoordinate(latitude: $0.coordinate.latitude, longitude: $0.coordinate.longitude)
+        }
+        return MapDestination.make(address: event.location, coordinate: coordinate)
+    }
+}
 
 extension AttendeeStatus {
     var responseLabel: String {
@@ -34,8 +134,10 @@ extension AttendeeStatus {
 struct InvitationList: View {
     @Environment(\.locale) private var locale
     let inbox: InvitationInbox
+    let state: WeekViewState
     let store: any EventStoreClient
     let hidden: Set<String>
+    let preferences: Preferences
     let refresh: () async -> Void
     @Environment(\.dismiss) private var dismiss
     @State private var replied = false
@@ -73,7 +175,7 @@ struct InvitationList: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { Button("Done") { dismiss() } }
             .sheet(item: $selected) { event in
-                InboxEventDetail(event: event, store: store, hidden: hidden, refresh: refresh)
+                InboxEventDetail(event: event, state: state, store: store, hidden: hidden, preferences: preferences, refresh: refresh)
             }
         }
     }
@@ -110,19 +212,29 @@ struct InvitationList: View {
 }
 
 struct InboxEventDetail: View {
+    @Environment(\.dismiss) private var dismiss
     let event: CalendarEvent
+    let state: WeekViewState
     let store: any EventStoreClient
     let hidden: Set<String>
+    let preferences: Preferences
     let refresh: () async -> Void
 
     var body: some View {
-        // Apple's screen shows a moved occurrence at its original time.
-        if store is LiveEventStoreClient && !event.isMovedOccurrence {
-            SystemEventDetail(original: event, allowsEditing: event.calendarAllowsModifications,
-                              allowsPreview: hidden.isEmpty)
+        if store is LiveEventStoreClient {
+            SystemEventDetailWithEditor(
+                event: event,
+                state: state,
+                store: store,
+                preferences: preferences,
+                allowsPreview: hidden.isEmpty,
+                onUnresolvedSave: { dismiss() },
+                onClose: { dismiss() },
+                refresh: refresh
+            )
                 .onDisappear { Task { await refresh() } }
         } else {
-            InvitationDetail(event: event, store: store, hidden: hidden, refresh: refresh)
+            InvitationDetail(event: event, store: store, hidden: hidden, preferences: preferences, refresh: refresh)
         }
     }
 }
@@ -132,13 +244,14 @@ struct InvitationDetail: View {
     let event: CalendarEvent
     let store: any EventStoreClient
     let hidden: Set<String>
+    let preferences: Preferences
     let refresh: () async -> Void
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         NavigationStack {
             List {
-                InvitationReply(event: event, store: store, hidden: hidden, refresh: refresh) { dismiss() }
+                InvitationReply(event: event, store: store, hidden: hidden, preferences: preferences, refresh: refresh) { dismiss() }
                 Section {
                     EventSummary(event: event, tint: Color(event.calendarColor))
                     if let link = event.meetingLink {
@@ -191,6 +304,7 @@ struct InvitationReply: View {
     let event: CalendarEvent
     let store: any EventStoreClient
     let hidden: Set<String>
+    let preferences: Preferences
     let refresh: () async -> Void
     let onReply: () -> Void
     @State private var showingInvitation = false
@@ -213,7 +327,7 @@ struct InvitationReply: View {
                 .sheet(isPresented: $showingInvitation, onDismiss: {
                     Task {
                         await refresh()
-                        let updated = await store.event(id: event.id)
+                        let updated = await store.displayEvent(id: event.id)
                         if responseSaved || updated?.invitationStatus != event.invitationStatus { onReply() }
                     }
                 }) {
@@ -221,10 +335,12 @@ struct InvitationReply: View {
                     if let mock = store as? MockEventStoreClient {
                         TestInvitation(event: event, mock: mock)
                     } else {
-                        SystemEventDetail(original: event, allowsPreview: hidden.isEmpty) { responseSaved = true }
+                        SystemEventDetail(original: event, allowsPreview: hidden.isEmpty,
+                                          mapApplicationOverride: preferences.mapApplicationOverride) { responseSaved = true }
                     }
                     #else
-                    SystemEventDetail(original: event, allowsPreview: hidden.isEmpty) { responseSaved = true }
+                    SystemEventDetail(original: event, allowsPreview: hidden.isEmpty,
+                                      mapApplicationOverride: preferences.mapApplicationOverride) { responseSaved = true }
                     #endif
                 }
                 Label(LocalizedStringKey(status.responseLabel), systemImage: status.symbol)
@@ -238,6 +354,7 @@ struct SystemEventDetail: UIViewControllerRepresentable {
     let original: CalendarEvent
     var allowsEditing = false
     var allowsPreview = true
+    var mapApplicationOverride: MapApplication? = nil
     var didRespond: () -> Void = {}
     @Environment(\.dismiss) private var dismiss
 
@@ -263,6 +380,11 @@ struct SystemEventDetail: UIViewControllerRepresentable {
         // EventKit supplies Edit and Done for editable events.
         if !allowsEditing || !(controller is EKEventViewController) {
             controller.navigationItem.leftBarButtonItem = UIBarButtonItem(barButtonSystemItem: .close, target: coordinator, action: #selector(Coordinator.close))
+        }
+        if let detail = controller as? EKEventViewController {
+            let navigation = MapDirectionsEventNavigationController(rootViewController: detail)
+            navigation.mapApplicationOverride = mapApplicationOverride
+            return navigation
         }
         return UINavigationController(rootViewController: controller)
     }

@@ -49,6 +49,22 @@
 "City search unavailable. Try again." = "No se pueden buscar ciudades. Inténtalo de nuevo.";
 "Close" = "Cerrar";
 "Color for %@" = "Color de %@";
+"Changes how this calendar looks in Weekspan." = "Cambia cómo se ve este calendario en Weekspan.";
+"Changes how this calendar looks in Weekspan. Other apps keep the calendar’s own color." = "Cambia cómo se ve este calendario en Weekspan. Las demás apps conservan el color propio del calendario.";
+"Reset to Calendar Color" = "Restablecer el color del calendario";
+"Red" = "Rojo";
+"Orange" = "Naranja";
+"Gold" = "Dorado";
+"Green" = "Verde";
+"Teal" = "Verde azulado";
+"Sky" = "Celeste";
+"Blue" = "Azul";
+"Indigo" = "Índigo";
+"Purple" = "Morado";
+"Pink" = "Rosa";
+"Brown" = "Marrón";
+"Slate" = "Pizarra";
+"To change the calendar’s own color, open Apple Calendar, tap Calendars, then tap ⓘ beside this calendar." = "Para cambiar el color propio del calendario, abre Calendario de Apple, toca Calendarios y después ⓘ junto a este calendario.";
 "Colour Scheme" = "Tema de color";
 "Compact Mode" = "Modo compacto";
 "Continue" = "Continuar";
@@ -90,10 +106,6 @@
 "Ends" = "Fin";
 "Event" = "Evento";
 "Every %lld %@" = "Cada %lld %@";
-"Every %lld days" = "Cada %lld días";
-"Every %lld months" = "Cada %lld meses";
-"Every %lld weeks" = "Cada %lld semanas";
-"Every %lld years" = "Cada %lld años";
 "Every Day" = "Todos los días";
 "Fahrenheit (°F)" = "Fahrenheit (°F)";
 "Follow System" = "Usar idioma del sistema";
@@ -166,7 +178,7 @@
 "This and Future Events" = "Este evento y los siguientes";
 "Modified occurrence" = "Evento modificado de la serie";
 "Entire Series" = "Toda la serie";
-"Save For This Event Only" = "Guardar solo este evento";
+"Save for This Event Only" = "Guardar solo este evento";
 "Save" = "Guardar";
 "Search cities" = "Buscar ciudades";
 "Search events from one year back through two years ahead." = "Busca eventos desde hace un año hasta dentro de dos años.";
@@ -238,7 +250,6 @@
 "Due" = "Vencimiento";
 "Time" = "Hora";
 "Saves to your default reminders list." = "Se guarda en tu lista de recordatorios predeterminada.";
-"Video link or URL" = "Enlace de vídeo o URL";
 "Allow Reminders access in Settings." = "Permite el acceso a Recordatorios en Ajustes.";
 "No writable reminders list." = "No hay listas de recordatorios editables.";
 "Could not save reminder." = "No se pudo guardar el recordatorio.";
@@ -258,3 +269,70 @@
 "Only the organizer can change this meeting. You can still change the alert." = "Solo el organizador puede cambiar esta reunión. Tú puedes cambiar el aviso.";
 "Couldn’t move the event. Please try again." = "No se pudo mover el evento. Vuelve a intentarlo.";
 "Privacy Policy" = "Política de privacidad";
+
+"Apple Maps" = "Mapas de Apple";
+"Google Maps" = "Google Maps";
+"Open Location In" = "Abrir ubicación en";
+"Open location in Maps" = "Abrir ubicación en Mapas";
+"Map" = "Mapa";
+"Map App" = "Aplicación de mapas";
+"Directions" = "Indicaciones";
+"Opens directions in the preferred maps app" = "Abre las indicaciones en la app de mapas preferida";
+"Map preview" = "Vista previa del mapa";
+
+
+"Clear Location" = "Borrar ubicación";
+
+"Search Maps" = "Buscar en Mapas";
+
+"Save for Future Events" = "Guardar para eventos futuros";
+
+"Save for All Events" = "Guardar para todos los eventos";
+
+"Every Week" = "Cada semana";
+"Every 2 Weeks" = "Cada 2 semanas";
+"Every Month" = "Cada mes";
+"Every Year" = "Cada año";
+"End Repeat" = "Finalizar repetición";
+"On Date" = "En una fecha";
+"End Date" = "Fecha de finalización";
+"End After" = "Finalizar después de";
+"%lld times" = "%lld veces";
+"Map Locations" = "Lugares en Mapas";
+"Second Alert" = "Segunda alerta";
+"All-day" = "Todo el día";
+"None" = "Ninguna";
+"Clear URL" = "Borrar URL";
+"Are you sure you want to discard your changes?" = "¿Seguro que quieres descartar los cambios?";
+"Searching Maps" = "Buscando en Mapas";
+"Frequency" = "Frecuencia";
+"Every N" = "Cada N";
+"Days" = "Días";
+"Alert %lld" = "Alerta %lld";
+"Every %lld Days" = "Cada %lld días";
+"Every %lld Weeks" = "Cada %lld semanas";
+"Every %lld Months" = "Cada %lld meses";
+"Every %lld Years" = "Cada %lld años";
+"Custom…" = "Personalizado…";
+"Event Details" = "Detalles";
+"Options" = "Opciones";
+"Details" = "Detalles";
+"Open" = "Abrir";
+"Noon" = "12:00";
+"Delete Event" = "Eliminar evento";
+"Delete This Event Only" = "Eliminar solo este evento";
+"Delete All Future Events" = "Eliminar todos los eventos futuros";
+"Are you sure you want to delete this event?" = "¿Seguro que quieres eliminar este evento?";
+"Are you sure you want to delete this event? This is a repeating event." = "¿Seguro que quieres eliminar este evento? Es un evento recurrente.";
+"Repeats daily" = "Se repite cada día";
+"Repeats weekly" = "Se repite cada semana";
+"Repeats monthly" = "Se repite cada mes";
+"Repeats yearly" = "Se repite cada año";
+"Repeats every %lld days" = "Se repite cada %lld días";
+"Repeats every %lld weeks" = "Se repite cada %lld semanas";
+"Repeats every %lld months" = "Se repite cada %lld meses";
+"Repeats every %lld years" = "Se repite cada %lld años";
+"Alert" = "Aviso";
+"Attendee" = "Asistente";
+"Pending" = "Pendiente";
+"Unknown" = "Desconocido";

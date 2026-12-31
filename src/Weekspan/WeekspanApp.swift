@@ -26,6 +26,8 @@ struct WeekspanApp: App {
                     } else {
                         UITestCalendar()
                     }
+                } else if ProcessInfo.processInfo.arguments.contains("-WeekspanIssue35LiveUITesting") {
+                    Issue35LiveUITestHost(client: client, coordinator: coordinator, preferences: preferences)
                 } else {
                     liveCalendar
                 }
@@ -299,6 +301,10 @@ private struct UITestCalendar: View {
                     for key in ["weather.enabled", "weather.city", "weather.fahrenheit", CalendarForecast.cacheKey] {
                         defaults.removeObject(forKey: key)
                     }
+                }
+                if !args.contains("-KeepColors") {
+                    preferences.calendarColorOverrides = [:]
+                    await preferences.flush()
                 }
                 if !args.contains("-KeepLunar") {
                     preferences.showLunarDates = args.contains("-ShowLunar")

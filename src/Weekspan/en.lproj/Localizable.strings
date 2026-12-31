@@ -49,6 +49,22 @@
 "City search unavailable. Try again." = "City search unavailable. Try again.";
 "Close" = "Close";
 "Color for %@" = "Color for %@";
+"Changes how this calendar looks in Weekspan." = "Changes how this calendar looks in Weekspan.";
+"Changes how this calendar looks in Weekspan. Other apps keep the calendar’s own color." = "Changes how this calendar looks in Weekspan. Other apps keep the calendar’s own color.";
+"Reset to Calendar Color" = "Reset to Calendar Color";
+"Red" = "Red";
+"Orange" = "Orange";
+"Gold" = "Gold";
+"Green" = "Green";
+"Teal" = "Teal";
+"Sky" = "Sky";
+"Blue" = "Blue";
+"Indigo" = "Indigo";
+"Purple" = "Purple";
+"Pink" = "Pink";
+"Brown" = "Brown";
+"Slate" = "Slate";
+"To change the calendar’s own color, open Apple Calendar, tap Calendars, then tap ⓘ beside this calendar." = "To change the calendar’s own color, open Apple Calendar, tap Calendars, then tap ⓘ beside this calendar.";
 "Colour Scheme" = "Colour Scheme";
 "Compact Mode" = "Compact Mode";
 "Continue" = "Continue";
@@ -90,10 +106,6 @@
 "Ends" = "Ends";
 "Event" = "Event";
 "Every %lld %@" = "Every %lld %@";
-"Every %lld days" = "Every %lld days";
-"Every %lld months" = "Every %lld months";
-"Every %lld weeks" = "Every %lld weeks";
-"Every %lld years" = "Every %lld years";
 "Every Day" = "Every Day";
 "Fahrenheit (°F)" = "Fahrenheit (°F)";
 "Follow System" = "Follow System";
@@ -166,7 +178,7 @@
 "This and Future Events" = "This and Future Events";
 "Modified occurrence" = "Modified occurrence";
 "Entire Series" = "Entire Series";
-"Save For This Event Only" = "Save For This Event Only";
+"Save for This Event Only" = "Save for This Event Only";
 "Save" = "Save";
 "Search cities" = "Search cities";
 "Search events from one year back through two years ahead." = "Search events from one year back through two years ahead.";
@@ -238,7 +250,6 @@
 "Due" = "Due";
 "Time" = "Time";
 "Saves to your default reminders list." = "Saves to your default reminders list.";
-"Video link or URL" = "Video link or URL";
 "Allow Reminders access in Settings." = "Allow Reminders access in Settings.";
 "No writable reminders list." = "No writable reminders list.";
 "Could not save reminder." = "Could not save reminder.";
@@ -258,3 +269,72 @@
 "Only the organizer can change this meeting. You can still change the alert." = "Only the organizer can change this meeting. You can still change the alert.";
 "Couldn’t move the event. Please try again." = "Couldn’t move the event. Please try again.";
 "Privacy Policy" = "Privacy policy";
+
+"Apple Maps" = "Apple Maps";
+"Google Maps" = "Google Maps";
+"Open Location In" = "Open Location In";
+"Open location in Maps" = "Open location in Maps";
+"Map" = "Map";
+"Map App" = "Map App";
+"Directions" = "Directions";
+"Opens directions in the preferred maps app" = "Opens directions in the preferred maps app";
+"Map preview" = "Map preview";
+
+
+"Clear Location" = "Clear Location";
+
+"Search Maps" = "Search Maps";
+
+"Save for Future Events" = "Save for Future Events";
+
+"Save for All Events" = "Save for All Events";
+
+"Every Week" = "Every Week";
+"Every 2 Weeks" = "Every 2 Weeks";
+"Every Month" = "Every Month";
+"Every Year" = "Every Year";
+"End Repeat" = "End Repeat";
+"On Date" = "On Date";
+"End Date" = "End Date";
+"End After" = "End After";
+"%lld times" = "%lld times";
+"Map Locations" = "Map Locations";
+"Second Alert" = "Second Alert";
+"All-day" = "All-day";
+"None" = "None";
+"Clear URL" = "Clear URL";
+
+
+"Are you sure you want to discard your changes?" = "Are you sure you want to discard your changes?";
+"Searching Maps" = "Searching Maps";
+"Frequency" = "Frequency";
+"Every N" = "Every N";
+"Days" = "Days";
+"Alert %lld" = "Alert %lld";
+"Every %lld Days" = "Every %lld Days";
+"Every %lld Weeks" = "Every %lld Weeks";
+"Every %lld Months" = "Every %lld Months";
+"Every %lld Years" = "Every %lld Years";
+"Custom…" = "Custom…";
+"Event Details" = "Event Details";
+"Options" = "Options";
+"Details" = "Details";
+"Open" = "Open";
+"Noon" = "Noon";
+"Delete Event" = "Delete Event";
+"Delete This Event Only" = "Delete This Event Only";
+"Delete All Future Events" = "Delete All Future Events";
+"Are you sure you want to delete this event?" = "Are you sure you want to delete this event?";
+"Are you sure you want to delete this event? This is a repeating event." = "Are you sure you want to delete this event? This is a repeating event.";
+"Repeats daily" = "Repeats daily";
+"Repeats weekly" = "Repeats weekly";
+"Repeats monthly" = "Repeats monthly";
+"Repeats yearly" = "Repeats yearly";
+"Repeats every %lld days" = "Repeats every %lld days";
+"Repeats every %lld weeks" = "Repeats every %lld weeks";
+"Repeats every %lld months" = "Repeats every %lld months";
+"Repeats every %lld years" = "Repeats every %lld years";
+"Alert" = "Alert";
+"Attendee" = "Attendee";
+"Pending" = "Pending";
+"Unknown" = "Unknown";

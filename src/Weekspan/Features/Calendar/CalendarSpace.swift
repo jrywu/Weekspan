@@ -80,7 +80,7 @@ struct CalendarSidebar: View {
             }
         }
         .listStyle(.sidebar)
-        .task(id: revision) { calendars = await eventStore.calendars() }
+        .task(id: revision) { calendars = await eventStore.displayCalendars() }
     }
 }
 

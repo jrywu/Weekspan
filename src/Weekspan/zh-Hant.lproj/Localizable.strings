@@ -49,6 +49,22 @@
 "City search unavailable. Try again." = "無法搜尋城市，請再試一次。";
 "Close" = "關閉";
 "Color for %@" = "%@ 的顏色";
+"Changes how this calendar looks in Weekspan." = "更改此行事曆在 Weekspan 中的顯示顏色。";
+"Changes how this calendar looks in Weekspan. Other apps keep the calendar’s own color." = "更改此行事曆在 Weekspan 中的顯示顏色。其他 App 仍使用行事曆本身的顏色。";
+"Reset to Calendar Color" = "回復行事曆顏色";
+"Red" = "紅色";
+"Orange" = "橘色";
+"Gold" = "金色";
+"Green" = "綠色";
+"Teal" = "藍綠色";
+"Sky" = "天藍色";
+"Blue" = "藍色";
+"Indigo" = "靛藍色";
+"Purple" = "紫色";
+"Pink" = "粉紅色";
+"Brown" = "棕色";
+"Slate" = "岩灰色";
+"To change the calendar’s own color, open Apple Calendar, tap Calendars, then tap ⓘ beside this calendar." = "若要更改行事曆本身的顏色，請打開 Apple「行事曆」，點一下「行事曆」，再點一下此行事曆旁的 ⓘ。";
 "Colour Scheme" = "配色主題";
 "Compact Mode" = "精簡模式";
 "Continue" = "繼續";
@@ -90,10 +106,6 @@
 "Ends" = "結束";
 "Event" = "行程";
 "Every %lld %@" = "每 %lld %@";
-"Every %lld days" = "每 %lld 天";
-"Every %lld months" = "每 %lld 個月";
-"Every %lld weeks" = "每 %lld 週";
-"Every %lld years" = "每 %lld 年";
 "Every Day" = "每天";
 "Fahrenheit (°F)" = "華氏 (°F)";
 "Follow System" = "跟隨系統";
@@ -166,7 +178,7 @@
 "This and Future Events" = "此行程與未來的行程";
 "Modified occurrence" = "已個別修改的行程";
 "Entire Series" = "整個系列";
-"Save For This Event Only" = "僅儲存此行程";
+"Save for This Event Only" = "僅儲存此行程";
 "Save" = "儲存";
 "Search cities" = "搜尋城市";
 "Search events from one year back through two years ahead." = "搜尋過去一年至未來兩年的行程。";
@@ -238,7 +250,6 @@
 "Due" = "到期日";
 "Time" = "時間";
 "Saves to your default reminders list." = "儲存至預設的提醒事項列表。";
-"Video link or URL" = "視訊連結或網址";
 "Allow Reminders access in Settings." = "請在設定中允許取用提醒事項。";
 "No writable reminders list." = "沒有可寫入的提醒事項列表。";
 "Could not save reminder." = "無法儲存提醒事項。";
@@ -258,3 +269,70 @@
 "Only the organizer can change this meeting. You can still change the alert." = "只有主辦人可以更改這場會議，但您仍可更改提示。";
 "Couldn’t move the event. Please try again." = "無法移動行程。請再試一次。";
 "Privacy Policy" = "隱私權政策";
+
+"Apple Maps" = "Apple 地圖";
+"Google Maps" = "Google 地圖";
+"Open Location In" = "在以下地圖中打開";
+"Open location in Maps" = "在地圖中打開位置";
+"Map" = "地圖";
+"Map App" = "地圖 App";
+"Directions" = "路線";
+"Opens directions in the preferred maps app" = "在偏好的地圖 App 中打開路線";
+"Map preview" = "地圖預覽";
+
+
+"Clear Location" = "清除位置";
+
+"Search Maps" = "搜尋地圖";
+
+"Save for Future Events" = "儲存此行程及未來行程";
+
+"Save for All Events" = "儲存所有行程";
+
+"Every Week" = "每週";
+"Every 2 Weeks" = "每兩週";
+"Every Month" = "每月";
+"Every Year" = "每年";
+"End Repeat" = "結束重複";
+"On Date" = "指定日期";
+"End Date" = "結束日期";
+"End After" = "結束於";
+"%lld times" = "%lld 次";
+"Map Locations" = "地圖位置";
+"Second Alert" = "第二個提示";
+"All-day" = "整天";
+"None" = "無";
+"Clear URL" = "清除網址";
+"Are you sure you want to discard your changes?" = "確定要放棄所做的更改嗎？";
+"Searching Maps" = "正在搜尋地圖";
+"Frequency" = "頻率";
+"Every N" = "間隔";
+"Days" = "星期";
+"Alert %lld" = "第 %lld 個提示";
+"Every %lld Days" = "每 %lld 天";
+"Every %lld Weeks" = "每 %lld 週";
+"Every %lld Months" = "每 %lld 個月";
+"Every %lld Years" = "每 %lld 年";
+"Custom…" = "自訂…";
+"Event Details" = "行程詳細資訊";
+"Options" = "選項";
+"Details" = "詳細資訊";
+"Open" = "打開";
+"Noon" = "中午";
+"Delete Event" = "刪除行程";
+"Delete This Event Only" = "只刪除此行程";
+"Delete All Future Events" = "刪除所有將來的行程";
+"Are you sure you want to delete this event?" = "確定要刪除此行程嗎？";
+"Are you sure you want to delete this event? This is a repeating event." = "確定要刪除此行程嗎？此為重複行程。";
+"Repeats daily" = "每天重複";
+"Repeats weekly" = "每週重複";
+"Repeats monthly" = "每月重複";
+"Repeats yearly" = "每年重複";
+"Repeats every %lld days" = "每 %lld 天重複";
+"Repeats every %lld weeks" = "每 %lld 週重複";
+"Repeats every %lld months" = "每 %lld 個月重複";
+"Repeats every %lld years" = "每 %lld 年重複";
+"Alert" = "提示";
+"Attendee" = "參與者";
+"Pending" = "待回覆";
+"Unknown" = "未知";

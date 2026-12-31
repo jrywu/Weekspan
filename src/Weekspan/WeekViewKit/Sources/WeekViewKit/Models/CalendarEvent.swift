@@ -6,8 +6,11 @@
 /// instances as immutable from the rendering layer's perspective.
 public struct CalendarEvent: Identifiable, Hashable, Sendable, Codable {
     public let id: String
+    /// Stable identity shared by an EventKit series and its detached occurrences.
+    public var seriesIdentifier: String?
     public var title: String
     public var location: String?
+    public var locationCoordinate: MapCoordinate?
     public var notes: String?
     public var url: URL?
     public var start: Date
@@ -42,8 +45,10 @@ public struct CalendarEvent: Identifiable, Hashable, Sendable, Codable {
 
     public init(
         id: String,
+        seriesIdentifier: String? = nil,
         title: String,
         location: String? = nil,
+        locationCoordinate: MapCoordinate? = nil,
         notes: String? = nil,
         url: URL? = nil,
         start: Date,
@@ -67,8 +72,10 @@ public struct CalendarEvent: Identifiable, Hashable, Sendable, Codable {
         calendarAllowsModifications: Bool = true
     ) {
         self.id = id
+        self.seriesIdentifier = seriesIdentifier
         self.title = title
         self.location = location
+        self.locationCoordinate = locationCoordinate
         self.notes = notes
         self.url = url
         self.start = start

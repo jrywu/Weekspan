@@ -94,7 +94,7 @@ struct SearchView: View {
         let start = cal.date(byAdding: .year, value: -1, to: now) ?? now
         let end = cal.date(byAdding: .year, value: 2, to: now) ?? now
         let interval = DateInterval(start: start, end: end)
-        let found = await eventStore.search(query: trimmed, in: interval)
+        let found = await eventStore.displaySearch(query: trimmed, in: interval)
             .filter { !state.hiddenCalendarIDs.contains($0.calendarID) }
         guard !Task.isCancelled else { return }
         let groups = Dictionary(grouping: found, by: \.parentIdentifier)

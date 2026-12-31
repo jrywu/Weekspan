@@ -78,7 +78,9 @@ public struct EventCacheEnvelope: Codable, Sendable {
     /// The events to show in `timeZone`. An all-day event belongs to a calendar date, but the
     /// file stores the moments where that date began and ended in the zone it was written in.
     public func events(in timeZone: TimeZone) -> [CalendarEvent] {
-        guard let written = timeZoneID.flatMap(TimeZone.init(identifier:)), written != timeZone else { return events }
+        guard let written = timeZoneID.flatMap(TimeZone.init(identifier:)), written != timeZone else {
+            return CalendarColorOverride.apply(events)
+        }
         var old = Calendar(identifier: .gregorian)
         old.timeZone = written
         var new = old
@@ -86,13 +88,14 @@ public struct EventCacheEnvelope: Codable, Sendable {
         func sameDate(_ date: Date) -> Date {
             new.date(from: old.dateComponents([.year, .month, .day, .hour, .minute, .second], from: date)) ?? date
         }
-        return events.map { event in
+        let shifted = events.map { event in
             guard event.isAllDay else { return event }
             var event = event
             event.start = sameDate(event.start)
             event.end = sameDate(event.end)
             return event
         }
+        return CalendarColorOverride.apply(shifted)
     }
 
     // MARK: - Computed properties

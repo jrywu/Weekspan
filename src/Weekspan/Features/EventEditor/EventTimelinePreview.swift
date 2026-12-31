@@ -1,128 +1,173 @@
 import SwiftUI
 import WeekViewKit
 
+/// The part of the day around an event, with the other events near it.
 struct EventTimelinePreview: View {
     let event: CalendarEvent
     let tint: Color
     let store: any EventStoreClient
     let hidden: Set<String>
     @Environment(\.dynamicTypeSize) private var typeSize
-    @State private var overlaps: [CalendarEvent] = []
+    @Environment(\.colorScheme) private var appearance
+    @Environment(\.locale) private var locale
+    @State private var nearby: [CalendarEvent] = []
 
-    static func conflicts(with event: CalendarEvent, in events: [CalendarEvent], hidden: Set<String>) -> [CalendarEvent] {
+    private static let margin: TimeInterval = 1.45 * 3600
+    private static let labelWidth: CGFloat = 60
+
+    /// Visible events that overlap the event, or the time around it when a margin is given.
+    static func conflicts(
+        with event: CalendarEvent, in events: [CalendarEvent], hidden: Set<String>, margin: TimeInterval = 0
+    ) -> [CalendarEvent] {
         var seen = Set([event.id])
         return events.filter {
             !$0.isAllDay && $0.status != .canceled && !hidden.contains($0.calendarID)
-                && $0.end > $0.start && $0.start < event.end && $0.end > event.start
+                && $0.end > $0.start && $0.start < event.end.addingTimeInterval(margin)
+                && $0.end > event.start.addingTimeInterval(-margin)
                 && seen.insert($0.id).inserted
         }.sorted { $0.start < $1.start }
     }
 
+    private var window: DateInterval {
+        DateInterval(start: event.start.addingTimeInterval(-Self.margin), end: event.end.addingTimeInterval(Self.margin))
+    }
+
+    private func overlaps(_ item: CalendarEvent) -> Bool { item.start < event.end && item.end > event.start }
+
     var body: some View {
-        let items = [event] + overlaps
-        let start = items.map(\.start).min() ?? event.start
-        let end = items.map(\.end).max() ?? event.end
-        let span = end.timeIntervalSince(start)
-        VStack(spacing: 0) {
-            if overlaps.isEmpty && !typeSize.isAccessibilitySize && span <= 4 * 3600 {
-                singleTimeline
-            } else if typeSize.isAccessibilitySize || items.count > 3 || span >= 86400 ||
-                items.contains(where: { $0.duration < span * 0.32 }) {
+        Group {
+            if typeSize.isAccessibilitySize {
                 VStack(spacing: 5) {
-                    ForEach(items) { item in
-                        block(item, expanded: true)
-                    }
+                    ForEach([event] + nearby.filter(overlaps)) { block($0, height: nil) }
                 }
+                .padding(12)
             } else {
-                let height: CGFloat = 156
-                HStack(alignment: .top, spacing: 6) {
-                    VStack(alignment: .trailing, spacing: 0) {
-                        Text(start, style: .time)
-                        Spacer()
-                        Text(end, style: .time)
-                    }
-                    .font(.caption.monospacedDigit())
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: true, vertical: false)
-                    HStack(alignment: .top, spacing: 3) {
-                        ForEach(items) { item in
-                            block(item, expanded: false)
-                                .frame(height: height * item.duration / span)
-                                .padding(.top, height * item.start.timeIntervalSince(start) / span)
-                        }
-                    }
-                    .frame(height: height, alignment: .top)
-                    .overlay(alignment: .top) { Rectangle().fill(.separator).frame(height: 0.5) }
-                    .overlay(alignment: .bottom) { Rectangle().fill(.separator).frame(height: 0.5) }
-                }
-                .frame(height: height)
-                .padding(.vertical, 10)
+                timeline
             }
         }
         .accessibilityElement(children: .contain)
         .environment(\.timeZone, event.timeZone ?? .current)
         .task(id: event) {
-            overlaps = []
+            nearby = []
             let ids = await store.calendars().map(\.id).filter { !hidden.contains($0) }
             guard !ids.isEmpty else { return }
-            let events = await store.events(in: DateInterval(start: event.start, end: event.end), calendars: ids)
+            let events = await store.displayEvents(in: window, calendars: ids)
             guard !Task.isCancelled else { return }
-            overlaps = Self.conflicts(with: event, in: events, hidden: hidden)
+            nearby = Self.conflicts(with: event, in: events, hidden: hidden, margin: Self.margin)
         }
     }
 
-    private var singleTimeline: some View {
-        var calendar = Calendar.current
-        calendar.timeZone = event.timeZone ?? .current
-        let start = calendar.dateInterval(of: .hour, for: event.start)?.start ?? event.start
-        let hours = max(1, Int(ceil(event.end.timeIntervalSince(start) / 3600)))
-        let height: CGFloat = hours == 1 ? 76 : 60
-        let total = CGFloat(hours) * height
-        let duration = max(42, height * event.duration / 3600)
-        let top = min(total - duration, height * event.start.timeIntervalSince(start) / 3600)
-        return HStack(spacing: 8) {
-            VStack(alignment: .trailing, spacing: 0) {
-                ForEach(0...hours, id: \.self) { index in
-                    Text(start.addingTimeInterval(Double(index) * 3600), format: .dateTime.hour())
-                        .frame(height: height)
-                }
-            }
-            .fixedSize()
-            .font(.caption.monospacedDigit())
-            .foregroundStyle(.secondary)
-            .frame(height: total)
-            ZStack(alignment: .topLeading) {
-                ForEach(0...hours, id: \.self) { index in
+    private var timeline: some View {
+        let window = window
+        // Long events are drawn on a tighter scale so the card stays small.
+        let hourHeight = min(40, 320 / (window.duration / 3600))
+        let total = hourHeight * window.duration / 3600
+        let position = { (date: Date) in hourHeight * date.timeIntervalSince(window.start) / 3600 }
+        let items = DeOverlap.compute(events: [event] + nearby)
+        return ZStack(alignment: .topLeading) {
+            ForEach(hours(every: [1, 2, 3, 6, 12, 24].first { hourHeight * CGFloat($0) >= 18 } ?? 24), id: \.self) { hour in
+                HStack(spacing: 6) {
+                    hourLabel(hour).frame(width: Self.labelWidth, alignment: .trailing)
                     Rectangle().fill(.separator).frame(height: 0.5)
-                        .offset(y: CGFloat(index) * height)
                 }
-                block(event, expanded: false)
-                    .frame(height: duration)
-                    .offset(y: top)
+                .padding(.trailing, 16)
+                .frame(height: 16)
+                .offset(y: position(hour) - 8)
+                .accessibilityHidden(true)
             }
-            .frame(height: total, alignment: .top)
+            GeometryReader { space in
+                ForEach(items, id: \.event.id) { item in
+                    let column = space.size.width / CGFloat(item.columnsInCluster)
+                    let height = max(16, position(item.event.end) - position(item.event.start) - 2)
+                    block(item.event, height: height)
+                        .frame(width: max(0, column * CGFloat(item.span) - 2), height: height)
+                        .offset(x: column * CGFloat(item.column), y: position(item.event.start) + 1)
+                }
+            }
+            .padding(.leading, Self.labelWidth + 11)
+            .padding(.trailing, 26)
         }
-        .padding(.vertical, 10)
+        .frame(height: total, alignment: .top)
+        .frame(maxWidth: .infinity)
+        .clipped()
     }
 
-    private func block(_ item: CalendarEvent, expanded: Bool) -> some View {
+    private func hours(every step: Int) -> [Date] {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = event.timeZone ?? .current
+        guard var hour = calendar.dateInterval(of: .hour, for: window.start)?.start else { return [] }
+        var result: [Date] = []
+        while hour < window.end {
+            if hour >= window.start, calendar.component(.hour, from: hour).isMultiple(of: step) { result.append(hour) }
+            hour.addTimeInterval(3600)
+        }
+        return result
+    }
+
+    private func hourLabel(_ date: Date) -> Text {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = event.timeZone ?? .current
+        if [.oneToTwelve, .zeroToEleven].contains(locale.hourCycle), calendar.component(.hour, from: date) == 12 {
+            return Text("Noon").font(.footnote.weight(.semibold)).foregroundStyle(Color.primary.opacity(0.7))
+        }
+        let twelve = [.oneToTwelve, .zeroToEleven].contains(locale.hourCycle)
+        let style = Date.FormatStyle(timeZone: event.timeZone ?? .current).locale(locale)
+        var label = (twelve ? style.hour() : style.hour().minute()).attributed.format(date)
+        for run in label.runs where run.dateField == .amPM {
+            label[run.range].font = .caption2
+            label[run.range].foregroundColor = Color(.tertiaryLabel)
+        }
+        return Text(label).font(.subheadline).foregroundStyle(Color.primary.opacity(0.7))
+    }
+
+    /// Apple's page leaves out the minutes of full hours on a 12-hour clock.
+    private func interval(_ item: CalendarEvent) -> String {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = event.timeZone ?? .current
+        let style = Date.IntervalFormatStyle(locale: locale, timeZone: calendar.timeZone)
+        let fullHours = locale.language.languageCode == .english
+            && [.oneToTwelve, .zeroToEleven].contains(locale.hourCycle)
+            && [item.start, item.end].allSatisfy { calendar.component(.minute, from: $0) == 0 }
+        return (item.start..<item.end).formatted(fullHours ? style.hour() : style.hour().minute())
+    }
+
+    /// One event. Without a height, every line is shown.
+    private func block(_ item: CalendarEvent, height: CGFloat?) -> some View {
         let selected = item.id == event.id
         let color = selected ? tint : Color(item.calendarColor)
-        return VStack(alignment: .leading, spacing: 2) {
-            Text(verbatim: item.title)
-                .font(.subheadline.weight(selected ? .bold : .medium))
-                .lineLimit(expanded ? nil : 2)
-            Text(item.start..<item.end, format: .interval.hour().minute())
-                .font(.caption2)
+        let words = selected ? Color.white : color.mix(with: appearance == .dark ? .white : .black, by: 0.45)
+        let time = interval(item)
+        let place = item.location.flatMap { $0.isEmpty ? nil : $0 }
+        let repeats = item.isDetached || !item.recurrenceRules.isEmpty
+        return HStack(alignment: .top, spacing: 4) {
+            VStack(alignment: .leading, spacing: 1) {
+                Text(verbatim: item.title)
+                    .font(.caption.weight(.semibold))
+                    .lineLimit(height == nil ? nil : 1)
+                if (height ?? 40) >= 30 {
+                    HStack(spacing: 3) {
+                        Image(systemName: place == nil ? "clock" : "location.circle").imageScale(.small)
+                        Text(verbatim: place ?? time).lineLimit(height == nil ? nil : 1)
+                    }
+                    .font(.caption)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            if repeats { Image(systemName: "repeat").font(.caption2) }
         }
-        .padding(.leading, 8)
-        .padding(.trailing, 3)
-        .padding(.vertical, 4)
-        .frame(maxWidth: .infinity, maxHeight: expanded ? nil : .infinity, alignment: .topLeading)
-        .background(color.opacity(selected ? 0.22 : 0.09), in: RoundedRectangle(cornerRadius: 5))
-        .overlay(alignment: .leading) { Capsule().fill(color).frame(width: selected ? 4 : 2) }
-        .accessibilityElement(children: .combine)
-        .accessibilityHidden(selected)
-        .accessibilityIdentifier(selected ? "detailSelection" : "detailOverlap")
+        .foregroundStyle(words)
+        .padding(.leading, 11)
+        .padding(.trailing, 8)
+        .padding(.vertical, (height ?? 40) >= 22 ? 3 : 0)
+        .frame(maxWidth: .infinity, maxHeight: height == nil ? nil : .infinity, alignment: .topLeading)
+        .background(color.opacity(selected ? 0.9 : 0.17), in: RoundedRectangle(cornerRadius: 5))
+        .overlay(alignment: .leading) {
+            if !selected { Capsule().fill(color).frame(width: 3).padding(.vertical, 3).padding(.leading, 4) }
+        }
+        .clipped()
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: "\(item.title), \(time)"))
+        .accessibilityAddTraits(.isStaticText)
+        .accessibilityIdentifier(selected ? "detailSelection" : (overlaps(item) ? "detailOverlap" : "detailNearby"))
     }
 }

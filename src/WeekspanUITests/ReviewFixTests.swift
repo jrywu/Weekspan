@@ -53,7 +53,7 @@ final class ReviewFixTests: XCTestCase {
         tap(title)
         title.typeText(" updated")
         tap(app.buttons["Save"])
-        tap(app.buttons["Save For This Event Only"])
+        tap(app.buttons["Save for This Event Only"].firstMatch)
         expectAlert("Failed save")
         app.alerts.firstMatch.buttons["Retry"].tap()
         expectAlert("Failed retry")
@@ -65,7 +65,7 @@ final class ReviewFixTests: XCTestCase {
     func testFailedDeleteShowsErrorOverDetail() {
         launch("-MovedException", "-RejectMoves")
         tap(block())
-        tap(app.buttons["Delete"])
+        tap(app.buttons["Delete Event"].firstMatch)
         tap(app.buttons["confirmDeleteEvent"].firstMatch)
         expectAlert("Failed delete", retry: false)
         dismissAlert()
@@ -77,13 +77,12 @@ final class ReviewFixTests: XCTestCase {
     func testFailedSaveInDetailKeepsChanges() {
         launch("-MovedException", "-RejectMoves")
         tap(block())
-        tap(app.buttons["Add Alert"])
-        tap(app.buttons["15 minutes before"])
+        app.addAlert("15 minutes before")
         tap(app.buttons["Save"])
-        tap(app.buttons["Save For This Event Only"])
+        tap(app.buttons["Save for This Event Only"].firstMatch)
         expectAlert("Failed detail save")
         dismissAlert()
-        XCTAssertTrue(app.buttons["15 minutes before"].exists)
+        XCTAssertTrue(app.alertRow("15 minutes before").exists)
         XCTAssertTrue(app.buttons["Save"].isEnabled)
     }
 
@@ -96,7 +95,7 @@ final class ReviewFixTests: XCTestCase {
         tap(title)
         title.typeText(" updated")
         tap(app.buttons["Save"])
-        tap(app.buttons["Save For This Event Only"])
+        tap(app.buttons["Save for This Event Only"].firstMatch)
         expectAlert("Earlier save")
         dismissAlert()
         tap(app.buttons["Cancel"])
@@ -117,34 +116,33 @@ final class ReviewFixTests: XCTestCase {
         // An empty field reports its prompt as its value.
         XCTAssertEqual(title.value as? String, "Title")
         XCTAssertFalse(app.buttons["Save"].isEnabled)
-        tap(app.buttons["Add Alert"])
-        tap(app.buttons["15 minutes before"])
+        app.addAlert("15 minutes before")
         XCTAssertTrue(app.navigationBars["Edit Event"].waitForExistence(timeout: 5))
         capture("Untitled editor")
         tap(app.buttons["Save"])
-        tap(app.buttons["Save For This Event Only"])
+        tap(app.buttons["Save for This Event Only"].firstMatch)
         XCTAssertTrue(title.waitForNonExistence(timeout: 5))
         tap(event)
-        XCTAssertTrue(app.buttons["15 minutes before"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.alertRow("15 minutes before").waitForExistence(timeout: 5))
         tap(app.buttons["Edit"])
         tap(title)
         title.typeText("Kites")
         tap(app.buttons["Save"])
-        tap(app.buttons["Save For This Event Only"])
+        tap(app.buttons["Save for This Event Only"].firstMatch)
         XCTAssertTrue(block("Kites").waitForExistence(timeout: 5))
     }
 
     func testAlertPresetReactsWhileTheKeyboardIsOpen() {
         launch()
         tap(block())
-        tap(app.buttons["Add Alert"])
+        app.openMenu(app.nextAlertRow, choose: "Custom…")
         let minutes = app.textFields["Minutes before"]
         tap(minutes)
         minutes.typeText("45")
         tap(app.buttons["5 minutes before"])
         XCTAssertTrue(minutes.waitForNonExistence(timeout: 5))
-        XCTAssertTrue(app.buttons["5 minutes before"].waitForExistence(timeout: 5))
-        XCTAssertFalse(app.buttons["45 minutes before"].exists)
+        XCTAssertTrue(app.alertRow("5 minutes before").waitForExistence(timeout: 5))
+        XCTAssertFalse(app.alertRow("45 minutes before").exists)
     }
 
     func testInvitationRowReactsBetweenItsTexts() {

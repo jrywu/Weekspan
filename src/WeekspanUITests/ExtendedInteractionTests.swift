@@ -33,18 +33,16 @@ final class ExtendedInteractionTests: XCTestCase {
     func testInlineRecurringAlertScope() {
         launch("-RecurringMeeting")
         tap(block())
-        tap(app.buttons["Add Alert"])
-        tap(app.buttons["15 minutes before"])
+        app.addAlert("15 minutes before")
         tap(app.buttons["Save"])
-        XCTAssertTrue(app.buttons["This and Future Events"].waitForExistence(timeout: 5))
-        tap(app.buttons["Save For This Event Only"])
+        XCTAssertTrue(app.buttons["Save for Future Events"].firstMatch.waitForExistence(timeout: 5))
+        tap(app.buttons["Save for This Event Only"].firstMatch)
         XCTAssertTrue(app.buttons["Save"].waitForNonExistence(timeout: 5))
         tap(block())
-        XCTAssertTrue(app.buttons["15 minutes before"].waitForExistence(timeout: 5))
-        tap(app.buttons["15 minutes before"])
-        tap(app.buttons["Remove"])
+        XCTAssertTrue(app.alertRow("15 minutes before").waitForExistence(timeout: 5))
+        app.openMenu(app.alertRow("15 minutes before"), choose: "None")
         tap(app.buttons["Cancel"])
-        XCTAssertTrue(app.buttons["15 minutes before"].exists)
+        XCTAssertTrue(app.alertRow("15 minutes before").exists)
     }
 
     func testCreateAllDayAndDiscard() {
@@ -52,7 +50,7 @@ final class ExtendedInteractionTests: XCTestCase {
         tap(app.buttons["Add event"])
         tap(app.buttons["startTime"])
         XCTAssertTrue(app.buttons["eventTimeZone"].waitForExistence(timeout: 5))
-        let allDay = app.switches["All day"].firstMatch
+        let allDay = app.switches["All-day"].firstMatch
         XCTAssertTrue(allDay.exists)
         allDay.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap()
         XCTAssertTrue(app.buttons["startTime"].waitForNonExistence(timeout: 5))
@@ -92,18 +90,18 @@ final class ExtendedInteractionTests: XCTestCase {
     func testDetailAvailability() {
         launch("-WeeklyMeeting", "-PartialHour")
         tap(block())
+        reveal(app.buttons["eventAvailability"])
         XCTAssertTrue(app.buttons["eventAvailability"].waitForExistence(timeout: 5))
         capture("85 Series details")
-        tap(app.buttons["eventAvailability"])
-        tap(app.buttons["Free"])
+        app.openMenu(app.buttons["eventAvailability"], choose: "Free")
         tap(app.buttons["Cancel"])
         XCTAssertTrue(app.buttons["Edit"].exists)
-        tap(app.buttons["eventAvailability"])
-        tap(app.buttons["Free"])
+        app.openMenu(app.buttons["eventAvailability"], choose: "Free")
         tap(app.buttons["Save"])
-        tap(app.buttons["Save For This Event Only"])
+        tap(app.buttons["Save for This Event Only"].firstMatch)
         XCTAssertTrue(app.buttons["Save"].waitForNonExistence(timeout: 5))
         tap(block())
+        reveal(app.buttons["eventAvailability"])
         XCTAssertTrue(app.buttons["eventAvailability"].waitForExistence(timeout: 5))
         capture("86 Availability saved")
         XCTAssertEqual(app.buttons["eventAvailability"].value as? String, "Free")
@@ -112,20 +110,20 @@ final class ExtendedInteractionTests: XCTestCase {
     func testMixedAlerts() {
         launch("-MixedAlerts")
         tap(block("Workshop"))
-        XCTAssertTrue(app.buttons["15 minutes before"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.alertRow("15 minutes before").waitForExistence(timeout: 5))
         let system = app.staticTexts["Other Alerts"]
         reveal(system)
         XCTAssertTrue(system.exists)
-        XCTAssertFalse(app.buttons["At time of event"].exists)
+        XCTAssertFalse(app.alertRow("At time of event").exists)
         capture("80 Mixed alerts")
-        tap(app.buttons["15 minutes before"])
+        tap(app.alertRow("15 minutes before"))
         XCTAssertTrue(app.buttons["30 minutes before"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["At time of event"].isEnabled)
         tap(app.buttons["30 minutes before"])
         tap(app.buttons["Save"])
         XCTAssertTrue(app.buttons["Save"].waitForNonExistence(timeout: 5))
         tap(block("Workshop"))
-        XCTAssertTrue(app.buttons["30 minutes before"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.alertRow("30 minutes before").waitForExistence(timeout: 5))
         reveal(system)
         XCTAssertTrue(system.exists)
         tap(app.buttons["Edit"])
@@ -138,38 +136,34 @@ final class ExtendedInteractionTests: XCTestCase {
     func testEventStartWithMinuteAlert() {
         launch()
         tap(block())
-        tap(app.buttons["Add Alert"])
-        tap(app.buttons["15 minutes before"])
-        tap(app.buttons["Add Alert"])
-        tap(app.buttons["At time of event"])
+        app.addAlert("15 minutes before")
+        app.addAlert("At time of event")
         tap(app.buttons["Save"])
         XCTAssertTrue(app.buttons["Save"].waitForNonExistence(timeout: 5))
         tap(block())
-        XCTAssertTrue(app.buttons["15 minutes before"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.buttons["At time of event"].exists)
+        XCTAssertTrue(app.alertRow("15 minutes before").waitForExistence(timeout: 5))
+        XCTAssertTrue(app.alertRow("At time of event").exists)
         capture("81 Paired reminders")
     }
 
     func testInlineAlert() {
         launch()
         tap(block())
-        tap(app.buttons["Add Alert"])
-        tap(app.buttons["15 minutes before"])
+        app.addAlert("15 minutes before")
         tap(app.buttons["Save"])
         XCTAssertTrue(app.buttons["Edit"].waitForNonExistence(timeout: 5))
         tap(block())
-        XCTAssertTrue(app.buttons["15 minutes before"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.alertRow("15 minutes before").waitForExistence(timeout: 5))
         XCTAssertFalse(app.buttons["checkDeparture"].exists)
         XCTAssertFalse(app.staticTexts["Other Alerts"].exists)
         capture("79 Saved inline alert")
-        tap(app.buttons["15 minutes before"])
-        tap(app.buttons["30 minutes before"])
-        XCTAssertFalse(app.buttons["15 minutes before"].exists)
+        app.openMenu(app.alertRow("15 minutes before"), choose: "30 minutes before")
+        XCTAssertFalse(app.alertRow("15 minutes before").exists)
         tap(app.buttons["Save"])
         XCTAssertTrue(app.buttons["Save"].waitForNonExistence(timeout: 5))
         tap(block())
-        XCTAssertTrue(app.buttons["30 minutes before"].waitForExistence(timeout: 5))
-        XCTAssertFalse(app.buttons["15 minutes before"].exists)
+        XCTAssertTrue(app.alertRow("30 minutes before").waitForExistence(timeout: 5))
+        XCTAssertFalse(app.alertRow("15 minutes before").exists)
     }
 
     private func launch(_ options: String...) { launch(options) }
@@ -223,6 +217,7 @@ final class ExtendedInteractionTests: XCTestCase {
         tap(block())
         if #available(iOS 26, *) {
             let link = app.links["https://teams.microsoft.com/meet/12345?p=abc"]
+            reveal(link)
             XCTAssertTrue(link.waitForExistence(timeout: 5))
             XCTAssertTrue(app.links["https://example.safelinks.protection.outlook.com/?url=abc"].exists)
             capture("01 Plain links")
@@ -723,7 +718,7 @@ final class ExtendedInteractionTests: XCTestCase {
         capture("31 Updated")
         tap(edited)
         capture("32 Reopened")
-        tap(app.buttons["Delete"])
+        tap(app.buttons["Delete Event"].firstMatch)
         let confirm = app.buttons["confirmDeleteEvent"].firstMatch
         XCTAssertTrue(confirm.waitForExistence(timeout: 5))
         capture("34 Confirm delete")
@@ -735,7 +730,7 @@ final class ExtendedInteractionTests: XCTestCase {
         }
         XCTAssertTrue(confirm.waitForNonExistence(timeout: 5))
         XCTAssertTrue(app.buttons["Edit"].exists)
-        tap(app.buttons["Delete"])
+        tap(app.buttons["Delete Event"].firstMatch)
         tap(confirm)
         XCTAssertTrue(app.buttons["Create event"].waitForExistence(timeout: 5))
         XCTAssertFalse(edited.exists)
@@ -842,7 +837,7 @@ final class ExtendedInteractionTests: XCTestCase {
     }
 
     private func revealDetailAlert(_ label: String) {
-        let button = app.buttons[label]
+        let button = app.alertRow(label)
         if !button.exists || !button.isHittable {
             app.staticTexts["detailSelection"].firstMatch.swipeUp()
         }
@@ -852,7 +847,7 @@ final class ExtendedInteractionTests: XCTestCase {
     func testMovedExceptionDetailAndEdit() {
         launch("-MovedException")
         tap(block())
-        let date = Date.now.formatted(Date.FormatStyle().weekday(.wide).year().month().day().locale(Locale(identifier: "en_US")))
+        let date = Date.now.formatted(Date.FormatStyle().weekday(.wide).year().month(.wide).day().locale(Locale(identifier: "en_US")))
         XCTAssertTrue(app.staticTexts[date].waitForExistence(timeout: 5))
         capture("Moved detail")
         tap(app.buttons["Edit"])
@@ -861,10 +856,10 @@ final class ExtendedInteractionTests: XCTestCase {
         capture("Moved editor")
         title.typeText(" updated")
         tap(app.buttons["Save"])
-        let only = app.buttons["Save For This Event Only"]
+        let only = app.buttons["Save for This Event Only"].firstMatch
         XCTAssertTrue(only.waitForExistence(timeout: 5))
-        XCTAssertFalse(app.buttons["Entire Series"].exists)
-        XCTAssertFalse(app.buttons["This and Future Events"].exists)
+        XCTAssertFalse(app.buttons["Save for All Events"].firstMatch.exists)
+        XCTAssertFalse(app.buttons["Save for Future Events"].firstMatch.exists)
         tap(only)
         XCTAssertTrue(block("Planning updated").waitForExistence(timeout: 5))
     }
@@ -895,20 +890,22 @@ final class ExtendedInteractionTests: XCTestCase {
         tap(app.buttons["Edit"])
         XCTAssertTrue(app.staticTexts[organizerOnly].waitForExistence(timeout: 5))
         capture("Moved invitation editor")
-        for field in ["Title", "Location", "Video link or URL"] {
-            XCTAssertFalse(app.textFields[field].isEnabled, field)
-        }
+        XCTAssertFalse(app.textFields["eventTitle"].isEnabled)
+        XCTAssertFalse(app.buttons["eventLocationRow"].isEnabled)
         XCTAssertFalse(app.buttons["startTime"].isEnabled)
-        XCTAssertFalse(app.switches["All day"].firstMatch.isEnabled)
+        XCTAssertFalse(app.switches["All-day"].firstMatch.isEnabled)
         XCTAssertFalse(app.buttons["Save"].isEnabled)
-        if !app.buttons["Add Alert"].isHittable { app.swipeUp() }
-        tap(app.buttons["Add Alert"])
-        tap(app.buttons["15 minutes before"])
+        app.swipeUp()
+        XCTAssertTrue(app.textFields["eventURL"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.textFields["eventURL"].isEnabled)
+        XCTAssertFalse(app.descendants(matching: .any)["eventNotes"].firstMatch.isEnabled)
+        app.addAlert("15 minutes before")
         tap(app.buttons["Save"])
-        tap(app.buttons["Save For This Event Only"])
+        tap(app.buttons["Save for This Event Only"].firstMatch)
         XCTAssertTrue(app.textFields["Title"].waitForNonExistence(timeout: 5))
         tap(block())
-        XCTAssertTrue(app.buttons["15 minutes before"].waitForExistence(timeout: 5))
+        reveal(app.alertRow("15 minutes before"))
+        XCTAssertTrue(app.alertRow("15 minutes before").waitForExistence(timeout: 5))
     }
 
     func testMovedInvitationCannotBeDragged() {
@@ -933,10 +930,9 @@ final class ExtendedInteractionTests: XCTestCase {
         launch("-MovedException")
         tap(block())
         tap(app.buttons["Edit"])
-        tap(app.buttons["Add Alert"])
-        tap(app.buttons["15 minutes before"])
+        app.addAlert("15 minutes before")
         XCTAssertTrue(app.navigationBars["Edit Event"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.buttons["15 minutes before"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.alertRow("15 minutes before").waitForExistence(timeout: 5))
         capture("Moved editor after alert")
         tap(app.buttons["Cancel"])
         let keep = app.buttons["Keep Editing"]
@@ -944,10 +940,10 @@ final class ExtendedInteractionTests: XCTestCase {
         tap(keep)
         XCTAssertTrue(app.buttons["Save"].isEnabled)
         tap(app.buttons["Save"])
-        tap(app.buttons["Save For This Event Only"])
+        tap(app.buttons["Save for This Event Only"].firstMatch)
         XCTAssertTrue(app.textFields["Title"].waitForNonExistence(timeout: 5))
         tap(block())
-        XCTAssertTrue(app.buttons["15 minutes before"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.alertRow("15 minutes before").waitForExistence(timeout: 5))
     }
 
     func testMovedOccurrenceNotesScope() {
@@ -957,13 +953,13 @@ final class ExtendedInteractionTests: XCTestCase {
         XCTAssertTrue(app.buttons["startTime"].waitForExistence(timeout: 5))
         XCTAssertTrue((app.buttons["startTime"].value as? String)?.contains("11:15") == true)
         app.swipeUp()
-        let notes = app.textViews.firstMatch
+        let notes = app.descendants(matching: .any)["eventNotes"].firstMatch
         tap(notes)
         notes.typeText("Bring paper")
         tap(app.buttons["Save"])
-        let future = app.buttons["This and Future Events"]
+        let future = app.buttons["Save for Future Events"].firstMatch
         XCTAssertTrue(future.waitForExistence(timeout: 5))
-        XCTAssertTrue(app.buttons["Save For This Event Only"].exists)
+        XCTAssertTrue(app.buttons["Save for This Event Only"].firstMatch.exists)
         capture("90 Notes scope")
         tap(future)
         XCTAssertTrue(app.textFields["Title"].waitForNonExistence(timeout: 5))
@@ -978,22 +974,20 @@ final class ExtendedInteractionTests: XCTestCase {
         XCTAssertTrue(grid.waitForExistence(timeout: 5))
         XCTAssertTrue(grid.label.contains("11:15") && grid.label.contains("12:15"))
         tap(grid)
-        XCTAssertTrue(app.staticTexts["Daily"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Repeats daily"].waitForExistence(timeout: 5))
         XCTAssertFalse(app.staticTexts["Modified occurrence"].exists)
         let range = NSPredicate(format: "label CONTAINS %@ AND label CONTAINS %@", "11:15", "12:15")
         XCTAssertTrue(app.staticTexts.matching(identifier: "detailTimeRange").matching(range).firstMatch.exists)
         XCTAssertTrue(app.staticTexts.matching(identifier: "detailSelection").matching(range).firstMatch.exists)
         XCTAssertFalse(app.descendants(matching: .any).matching(identifier: "detailOverlap").firstMatch.exists)
         capture("86 Moved details")
-        revealDetailAlert("Add Alert")
-        tap(app.buttons["Add Alert"])
-        tap(app.buttons["15 minutes before"])
+        app.addAlert("15 minutes before")
         tap(app.buttons["Save"])
-        XCTAssertTrue(app.buttons["Entire Series"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.buttons["Save For This Event Only"].exists)
-        XCTAssertTrue(app.buttons["This and Future Events"].exists)
+        XCTAssertTrue(app.buttons["Save for All Events"].firstMatch.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Save for This Event Only"].firstMatch.exists)
+        XCTAssertTrue(app.buttons["Save for Future Events"].firstMatch.exists)
         capture("87 Series from details")
-        tap(app.buttons["Entire Series"])
+        tap(app.buttons["Save for All Events"].firstMatch)
         XCTAssertTrue(app.buttons["Save"].waitForNonExistence(timeout: 5))
         tap(block())
         XCTAssertTrue(app.buttons["Edit"].waitForExistence(timeout: 5))
@@ -1003,13 +997,12 @@ final class ExtendedInteractionTests: XCTestCase {
         XCTAssertTrue((app.buttons["startTime"].value as? String)?.contains("11:15") == true)
         XCTAssertTrue((app.buttons["endTime"].value as? String)?.contains("12:15") == true)
         capture("84 Moved editor")
-        tap(app.textFields["Location"])
-        app.textFields["Location"].typeText(" B")
+        app.typeLocation("Studio B")
         tap(app.buttons["Save"])
-        XCTAssertTrue(app.buttons["Entire Series"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.buttons["Save For This Event Only"].exists)
+        XCTAssertTrue(app.buttons["Save for All Events"].firstMatch.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Save for This Event Only"].firstMatch.exists)
         capture("89 Series from editor")
-        tap(app.buttons["This and Future Events"])
+        tap(app.buttons["Save for Future Events"].firstMatch)
         XCTAssertTrue(app.textFields["Title"].waitForNonExistence(timeout: 5))
         tap(block())
         XCTAssertTrue(app.staticTexts["Studio B"].waitForExistence(timeout: 5))
@@ -1019,13 +1012,12 @@ final class ExtendedInteractionTests: XCTestCase {
         launch("-DetachedMeeting")
         tap(block())
         tap(app.buttons["Edit"])
-        tap(app.textFields["Location"])
-        app.textFields["Location"].typeText(" B")
+        app.typeLocation("Studio B")
         tap(app.buttons["Save"])
-        let single = app.buttons["Save For This Event Only"]
+        let single = app.buttons["Save for This Event Only"].firstMatch
         XCTAssertTrue(single.waitForExistence(timeout: 5))
-        XCTAssertFalse(app.buttons["This and Future Events"].exists)
-        XCTAssertFalse(app.buttons["Entire Series"].exists)
+        XCTAssertFalse(app.buttons["Save for Future Events"].firstMatch.exists)
+        XCTAssertFalse(app.buttons["Save for All Events"].firstMatch.exists)
         capture("88 Single occurrence")
         tap(single)
         XCTAssertTrue(app.textFields["Title"].waitForNonExistence(timeout: 5))
@@ -1037,18 +1029,18 @@ final class ExtendedInteractionTests: XCTestCase {
         launch()
         tap(block())
         tap(app.buttons["Edit"])
-        tap(app.buttons["Add Alert"])
+        app.openMenu(app.nextAlertRow, choose: "Custom…")
         let minutes = app.textFields["Minutes before"]
         XCTAssertTrue(minutes.waitForExistence(timeout: 5))
         capture("73 Alert choices")
         tap(minutes)
         minutes.typeText("45")
         tap(app.buttons["addCustomAlert"])
-        XCTAssertTrue(app.buttons["45 minutes before"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.alertRow("45 minutes before").waitForExistence(timeout: 5))
         tap(app.buttons["Save"])
         XCTAssertTrue(app.textFields["Title"].waitForNonExistence(timeout: 5))
         tap(block())
-        XCTAssertTrue(app.buttons["45 minutes before"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.alertRow("45 minutes before").waitForExistence(timeout: 5))
     }
 
     func testEditEventTimeZone() {
@@ -1100,20 +1092,24 @@ final class ExtendedInteractionTests: XCTestCase {
         launch("-WeeklyMeeting")
         tap(block())
         tap(app.buttons["Edit"])
+        app.openMenu(app.descendants(matching: .any)["eventRepeat"].firstMatch, choose: "Custom…")
         let day = app.buttons["repeatDay-4"]
         XCTAssertTrue(day.waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["repeatDay-2"].isSelected)
         XCTAssertTrue(app.buttons["repeatDay-5"].isSelected)
         tap(day)
         capture("72 Weekly days")
+        tap(app.navigationBars.buttons["Edit Event"])
         tap(app.buttons["Save"])
-        let future = app.buttons["This and Future Events"]
-        XCTAssertTrue(future.waitForExistence(timeout: 5))
-        XCTAssertFalse(app.buttons["Save For This Event Only"].exists)
-        tap(future)
+        // Apple also saves a new repeat rule for all events only.
+        let all = app.buttons["Save for All Events"].firstMatch
+        XCTAssertTrue(all.waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["Save for This Event Only"].firstMatch.exists)
+        tap(all)
         XCTAssertTrue(app.textFields["Title"].waitForNonExistence(timeout: 5))
         tap(block())
         tap(app.buttons["Edit"])
+        app.openMenu(app.descendants(matching: .any)["eventRepeat"].firstMatch, choose: "Custom…")
         XCTAssertTrue(day.waitForExistence(timeout: 5))
         XCTAssertTrue(day.isSelected)
     }
@@ -1122,19 +1118,18 @@ final class ExtendedInteractionTests: XCTestCase {
         launch("-RecurringMeeting")
         tap(block())
         tap(app.buttons["Edit"])
-        tap(app.textFields["Location"])
-        app.textFields["Location"].typeText(" B")
+        app.typeLocation("Studio B")
         tap(app.buttons["Save"])
-        XCTAssertTrue(app.buttons["This and Future Events"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Save for Future Events"].firstMatch.waitForExistence(timeout: 5))
         capture("38 Edit scope")
-        tap(app.buttons["Save For This Event Only"])
+        tap(app.buttons["Save for This Event Only"].firstMatch)
         XCTAssertTrue(app.textFields["Title"].waitForNonExistence(timeout: 5))
         tap(block())
         XCTAssertTrue(app.staticTexts["Studio B"].waitForExistence(timeout: 5))
         app.swipeUp()
-        tap(app.buttons["Delete"])
+        tap(app.buttons["Delete Event"].firstMatch)
         capture("39 Delete scope")
-        tap(app.buttons["This event only"])
+        tap(app.buttons["Delete This Event Only"])
         XCTAssertTrue(app.buttons["Create event"].waitForExistence(timeout: 5))
     }
 
@@ -1370,39 +1365,149 @@ final class ExtendedInteractionTests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 5))
         reveal(app.buttons["Color for Test Calendar"])
         tap(app.buttons["Color for Test Calendar"])
-        let help = app.alerts["Calendar Color"]
-        XCTAssertTrue(help.waitForExistence(timeout: 5))
-        capture("77 Calendar color help")
-        tap(help.buttons["Cancel"])
-        XCTAssertFalse(app.buttons["Purple"].exists)
+        XCTAssertTrue(app.navigationBars["Calendar Color"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.alerts["Calendar Color"].exists)
+        capture("77 Display calendar color")
+        tap(app.buttons["Purple"])
+        tap(app.buttons["saveCalendarColor"])
         tap(app.navigationBars["Settings"].buttons["Done"])
         XCTAssertTrue(block().waitForExistence(timeout: 5))
+        capture("78 Display purple calendar")
+        app.terminate()
+        launch("-FixedCalendar", "-KeepColors")
+        capture("78 Purple after relaunch")
+        tap(app.buttons["Settings"])
+        reveal(app.buttons["Color for Test Calendar"])
+        tap(app.buttons["Color for Test Calendar"])
+        XCTAssertTrue(app.buttons["resetCalendarColor"].waitForExistence(timeout: 5))
+        tap(app.buttons["resetCalendarColor"])
+        tap(app.navigationBars["Settings"].buttons["Done"])
+        XCTAssertTrue(block().waitForExistence(timeout: 5))
+    }
+
+    /// Choose a color for a calendar that cannot be edited, then look at each place that shows it.
+    func testDisplayColorSurfaces() {
+        launch("-FixedCalendar")
+        tap(app.buttons["Settings"])
+        reveal(app.buttons["Color for Test Calendar"])
+        tap(app.buttons["Color for Test Calendar"])
+        tap(app.buttons["Purple"])
+        tap(app.buttons["saveCalendarColor"])
+        XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 5))
+        capture("S01 Settings row")
+        tap(app.navigationBars["Settings"].buttons["Done"])
+        XCTAssertTrue(block().waitForExistence(timeout: 5))
+        capture("S02 Day")
+        changeMode("Day", "Week")
+        XCTAssertTrue(block().waitForExistence(timeout: 5))
+        capture("S03 Week")
+        changeMode("Week", "Agenda")
+        XCTAssertTrue(app.staticTexts["Planning"].firstMatch.waitForExistence(timeout: 5))
+        capture("S04 Agenda")
+        changeMode("Agenda", "Month")
+        capture("S05 Month")
+        changeMode("Month", "Day")
+        tap(block())
+        XCTAssertTrue(app.buttons["Edit"].waitForExistence(timeout: 6))
+        capture("S06 Details")
+        tap(app.buttons["Edit"])
+        XCTAssertTrue(app.textFields["Title"].waitForExistence(timeout: 6))
+        app.swipeUp()
+        capture("S07 Editor")
+
+        launch("-FixedCalendar", "-KeepColors")
+        tap(app.buttons["Search"])
+        let search = app.searchFields.firstMatch
+        tap(search)
+        search.typeText("Planning")
+        let result = app.cells.staticTexts["Planning"].firstMatch
+        XCTAssertTrue(result.waitForExistence(timeout: 5))
+        capture("S08 Search")
+        tap(result)
+        XCTAssertTrue(app.buttons["Edit"].waitForExistence(timeout: 6))
+        capture("S09 Details from search")
+
+        launch("-FixedCalendar", "-KeepColors", "-Invitations")
+        tap(app.buttons["Inbox"])
+        let review = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Design review")).firstMatch
+        XCTAssertTrue(review.waitForExistence(timeout: 8))
+        capture("S10 Inbox")
+        tap(review)
+        XCTAssertTrue(app.buttons["View Invitation"].waitForExistence(timeout: 8))
+        capture("S11 Invitation details")
+    }
+
+    /// The sidebar stays on screen behind Settings, so it must pick up a new color and a reset.
+    func testDisplayColorSidebar() throws {
+        launch("-FixedCalendar")
+        let toggle = app.buttons["sidebarToggle"]
+        try XCTSkipUnless(toggle.exists, "This window has no room for the sidebar")
+        let calendar = app.buttons["sidebar.calendar.test"]
+        if !calendar.exists { toggle.tap() }
+        XCTAssertTrue(calendar.waitForExistence(timeout: 5))
+        capture("S12 Sidebar provider color")
+        for (action, name) in [("saveCalendarColor", "S13 Sidebar purple"), ("resetCalendarColor", "S14 Sidebar reset")] {
+            tap(app.buttons["Settings"])
+            reveal(app.buttons["Color for Test Calendar"])
+            tap(app.buttons["Color for Test Calendar"])
+            if action == "saveCalendarColor" { tap(app.buttons["Purple"]) }
+            tap(app.buttons[action])
+            tap(app.navigationBars["Settings"].buttons["Done"])
+            XCTAssertTrue(calendar.waitForExistence(timeout: 5))
+            Thread.sleep(forTimeInterval: 1.5)
+            capture(name)
+        }
+    }
+
+    /// The owner's case: Settings in Traditional Chinese with dark appearance.
+    func testDisplayColorTraditionalChineseDark() {
+        continueAfterFailure = false
+        app.launchArguments = ["-WeekspanUITesting", "-SeedMeeting", "-FixedCalendar", "-MultipleAccounts", "-Dusk",
+                               "-AppleLanguages", "(zh-Hant)", "-AppleLocale", "zh_TW"]
+        app.launch()
+        tap(app.buttons["設定"])
+        reveal(app.buttons["Test Calendar 的顏色"].firstMatch)
+        capture("Z01 Settings dark")
+        tap(app.buttons.matching(identifier: "calendarColor.test").firstMatch)
+        XCTAssertTrue(app.navigationBars["行事曆顏色"].waitForExistence(timeout: 5))
+        capture("Z02 Picker dark")
+        XCTAssertTrue(app.buttons["紫色"].exists)
+        tap(app.buttons["紫色"])
+        tap(app.buttons["saveCalendarColor"])
+        capture("Z03 Settings purple dark")
+        tap(app.buttons.matching(identifier: "calendarColor.test").firstMatch)
+        XCTAssertTrue(app.buttons["resetCalendarColor"].waitForExistence(timeout: 5))
+        capture("Z04 Picker with reset dark")
     }
 
     func testCalendarHandoff() {
         launch("-FixedCalendar")
         tap(app.buttons["Settings"])
-        app.swipeUp()
+        // One swipe goes past the row on a small iPad.
+        if !app.buttons["Color for Test Calendar"].waitForExistence(timeout: 2) { app.swipeUp() }
         tap(app.buttons["Color for Test Calendar"])
-        tap(app.alerts["Calendar Color"].buttons["Open Apple Calendar"])
+        XCTAssertTrue(app.navigationBars["Calendar Color"].waitForExistence(timeout: 5))
+        tap(app.buttons["Open Apple Calendar"])
         let calendar = XCUIApplication(bundleIdentifier: "com.apple.mobilecal")
         XCTAssertTrue(calendar.wait(for: .runningForeground, timeout: 10))
         app.activate()
-        XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 8))
-        capture("79 Returned to Settings")
+        XCTAssertTrue(app.navigationBars["Calendar Color"].waitForExistence(timeout: 8))
+        capture("79 Returned to color picker")
     }
 
     func testCalendarUnavailable() {
         launch("-FixedCalendar", "-CalendarUnavailable")
         tap(app.buttons["Settings"])
-        app.swipeUp()
+        // One swipe goes past the row on a small iPad.
+        if !app.buttons["Color for Test Calendar"].waitForExistence(timeout: 2) { app.swipeUp() }
         tap(app.buttons["Color for Test Calendar"])
-        tap(app.alerts["Calendar Color"].buttons["Open Apple Calendar"])
+        XCTAssertTrue(app.navigationBars["Calendar Color"].waitForExistence(timeout: 5))
+        tap(app.buttons["Open Apple Calendar"])
         let failure = app.alerts["Could not open Apple Calendar."]
         XCTAssertTrue(failure.waitForExistence(timeout: 6))
         capture("80 Calendar unavailable")
         tap(failure.buttons["OK"])
-        XCTAssertTrue(app.navigationBars["Settings"].exists)
+        XCTAssertTrue(app.navigationBars["Calendar Color"].exists)
     }
 
     func testCalendarColor() {

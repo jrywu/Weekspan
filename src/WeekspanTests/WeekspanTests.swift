@@ -764,6 +764,31 @@ final class WeekspanTests: XCTestCase {
         XCTAssertEqual(state.failedDraftSpan, .futureEvents)
     }
 
+    @MainActor
+    func testSaveKeepingDetailRefreshesStoreWithoutClosingSelection() async throws {
+        let store = MockEventStoreClient()
+        let calendar = CalendarSource(
+            id: "local", title: "Local", sourceTitle: "On My Device", sourceType: .local,
+            color: .placeholder, allowsContentModifications: true, isSubscribed: false
+        )
+        let start = Date(timeIntervalSince1970: 1_800_000_000)
+        let original = CalendarEvent(id: "weekly", title: "Planning", start: start,
+                                     end: start.addingTimeInterval(3600), calendarID: calendar.id)
+        await store.seed(calendars: [calendar], events: [original])
+        let state = WeekViewState(weekAnchor: start)
+        state.selectedEvent = original
+        var draft = original
+        draft.location = "Typed venue"
+
+        let savedID = await state.saveDraftKeepingDetail(draft, span: .thisEventOnly, using: store)
+
+        XCTAssertEqual(savedID, original.id)
+        XCTAssertEqual(state.selectedEvent, original)
+        XCTAssertNil(state.writeFailure)
+        let saved = await store.event(id: original.id)
+        XCTAssertEqual(saved?.location, "Typed venue")
+    }
+
     func testEveryPermissionLevelRoutesWithoutTreatingWriteOnlyAsContent() {
         XCTAssertEqual(PermissionRoute(.notDetermined), .explainer)
         XCTAssertEqual(PermissionRoute(.fullAccess), .content)

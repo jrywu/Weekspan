@@ -23,6 +23,7 @@ final class EventStoreMappingTests: XCTestCase {
             identifier: "evt-1",
             title: "Standup",
             location: "Zoom",
+            locationCoordinate: MapCoordinate(latitude: 25.0330, longitude: 121.5654),
             notes: "Daily sync",
             url: URL(string: "https://example.com/standup"),
             start: start,
@@ -51,6 +52,7 @@ final class EventStoreMappingTests: XCTestCase {
         XCTAssertEqual(event.id, "evt-1")
         XCTAssertEqual(event.title, "Standup")
         XCTAssertEqual(event.location, "Zoom")
+        XCTAssertEqual(event.locationCoordinate, MapCoordinate(latitude: 25.0330, longitude: 121.5654))
         XCTAssertEqual(event.notes, "Daily sync")
         XCTAssertEqual(event.url?.absoluteString, "https://example.com/standup")
         XCTAssertEqual(event.start, start)

@@ -34,7 +34,14 @@ extension CalendarEvent {
               anchor.calendarAllowsModifications else { throw EventStoreError.accessDenied }
         var result = anchor
         if title != original.title { result.title = title }
-        if location != original.location { result.location = location }
+        // New text takes its coordinate along, even none, so no stale pin remains.
+        // A change of the pin alone must not replace the series location text.
+        if location != original.location {
+            result.location = location
+            result.locationCoordinate = locationCoordinate
+        } else if locationCoordinate != original.locationCoordinate {
+            result.locationCoordinate = locationCoordinate
+        }
         if notes != original.notes { result.notes = notes }
         if url != original.url { result.url = url }
         if availability != original.availability { result.availability = availability }

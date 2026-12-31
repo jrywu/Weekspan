@@ -83,6 +83,45 @@ extension RecurrenceRuleTests {
         other.calendarID = "other"
         XCTAssertThrowsError(try draft.applyingChanges(from: exception, to: other))
     }
+
+    func testSeriesSaveCopiesLocationTextAndCoordinatesOnlyWhenChanged() throws {
+        let oldCoordinate = try XCTUnwrap(MapCoordinate(latitude: 25.0, longitude: 121.5))
+        let anchorCoordinate = try XCTUnwrap(MapCoordinate(latitude: 24.0, longitude: 120.5))
+        let selectedCoordinate = try XCTUnwrap(MapCoordinate(latitude: 23.0, longitude: 119.5))
+        let start = Date(timeIntervalSince1970: 1_800_000_000)
+        let original = CalendarEvent(id: "selected", title: "Weekly", location: "Old place", locationCoordinate: oldCoordinate,
+                                     start: start, end: start.addingTimeInterval(3600), calendarID: "work", isDetached: true)
+        let anchor = CalendarEvent(id: "series", title: "Weekly", location: "Anchor place", locationCoordinate: anchorCoordinate,
+                                   start: start, end: start.addingTimeInterval(3600), calendarID: "work",
+                                   recurrenceRules: [.init(frequency: .weekly)])
+
+        var alertOnly = original
+        alertOnly.alarms = [.init(offsetMinutes: -15)]
+        let unchangedLocation = try alertOnly.applyingChanges(from: original, to: anchor)
+        XCTAssertEqual(unchangedLocation.location, "Anchor place")
+        XCTAssertEqual(unchangedLocation.locationCoordinate, anchorCoordinate)
+        XCTAssertEqual(unchangedLocation.alarms, alertOnly.alarms)
+
+        var changedLocation = original
+        changedLocation.location = "New place, Example City"
+        changedLocation.locationCoordinate = selectedCoordinate
+        let copiedLocation = try changedLocation.applyingChanges(from: original, to: anchor)
+        XCTAssertEqual(copiedLocation.location, "New place, Example City")
+        XCTAssertEqual(copiedLocation.locationCoordinate, selectedCoordinate)
+
+        var coordinateOnlyChange = original
+        coordinateOnlyChange.locationCoordinate = selectedCoordinate
+        let copiedCoordinate = try coordinateOnlyChange.applyingChanges(from: original, to: anchor)
+        XCTAssertEqual(copiedCoordinate.location, "Anchor place")
+        XCTAssertEqual(copiedCoordinate.locationCoordinate, selectedCoordinate)
+
+        var typedLocation = original
+        typedLocation.location = "Typed place"
+        typedLocation.locationCoordinate = nil
+        let copiedText = try typedLocation.applyingChanges(from: original, to: anchor)
+        XCTAssertEqual(copiedText.location, "Typed place")
+        XCTAssertNil(copiedText.locationCoordinate)
+    }
 }
 
 extension RecurrenceRuleTests {

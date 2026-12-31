@@ -43,6 +43,8 @@ final class LocalCalendarTests: XCTestCase {
         let start = Calendar.current.startOfDay(for: .now).addingTimeInterval(9 * 3600)
         let range = DateInterval(start: start.addingTimeInterval(-3600), duration: 40 * 86400)
         let client = LiveEventStoreClient()
+        let detailState = WeekViewState()
+        let detailPreferences = Preferences(defaults: UserDefaults(suiteName: "WeekspanLocalCalendarTests")!)
         for (title, rules) in [("Weekly", [RecurrenceRule(frequency: .weekly, occurrenceCount: 3)]), ("Single", [])] {
             try await client.save(CalendarEvent(id: "user-\(UUID())", title: title, start: start,
                                                 end: start.addingTimeInterval(3600), calendarID: id,
@@ -66,12 +68,11 @@ final class LocalCalendarTests: XCTestCase {
             let record = try XCTUnwrap(LiveEventStoreClient.resolveEditorEvent(event, in: editorStore))
             XCTAssertEqual(record.startDate, event.start)
             XCTAssertEqual(record.occurrenceDate, event.isMovedOccurrence ? slot : event.start)
-            let shown = try await systemEvent(in: InboxEventDetail(event: event, store: client, hidden: [], refresh: {}))
-            if event.isMovedOccurrence {
-                XCTAssertNil(shown, "A moved occurrence must stay on Weekspan's own detail")
-            } else {
-                XCTAssertEqual(shown?.startDate, event.start)
-            }
+            let shown = try await systemEvent(in: InboxEventDetail(
+                event: event, state: detailState, store: client, hidden: [],
+                preferences: detailPreferences, refresh: {}
+            ))
+            XCTAssertNil(shown, "This event must open in Weekspan's own details page")
         }
     }
 

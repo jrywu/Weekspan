@@ -30,12 +30,15 @@ final class CalendarInteractionTests: XCTestCase {
         tap(app.buttons["Create event"])
         let title = app.textFields["Title"]
         XCTAssertTrue(title.waitForExistence(timeout: 5))
+        let location = app.buttons["eventLocationRow"]
+        XCTAssertTrue(location.waitForExistence(timeout: 5))
+        XCTAssertLessThan(title.frame.minY, location.frame.minY)
+        XCTAssertLessThan(location.frame.minY, app.buttons["startTime"].frame.minY)
         XCTAssertFalse(app.buttons["Save"].isEnabled)
         capture("02 New event")
         title.tap()
         title.typeText("Weekly review")
-        tap(app.textFields["Location"])
-        app.textFields["Location"].typeText("Studio")
+        app.typeLocation("Studio")
         capture("03 Draft")
         tap(app.buttons["Save"])
         XCTAssertTrue(title.waitForNonExistence(timeout: 5))

@@ -42,17 +42,20 @@ final class PreferencesTests: XCTestCase {
         XCTAssertEqual(preferences.hourHeight, 80)
         XCTAssertEqual(preferences.lastViewMode, "span")
         XCTAssertEqual(preferences.hiddenCalendarIDs, [])
+        XCTAssertEqual(preferences.calendarColorOverrides, [:])
         XCTAssertNil(preferences.defaultCalendarID)
+        XCTAssertNil(preferences.mapApplicationOverride)
         XCTAssertFalse(preferences.showLunarDates)
         XCTAssertFalse(preferences.compactMode)
         XCTAssertNil(preferences.colorSchemeName)
         XCTAssertFalse(preferences.onboardingCompleted)
     }
 
-    func testRetiresLegacyCalendarColors() {
+    func testRestoresLegacyCalendarColorsByIdentifier() {
         defaults.set(["studio": "00BBCC"], forKey: "preferences.calendarColors")
-        _ = Preferences(defaults: defaults)
-        XCTAssertNil(defaults.object(forKey: "preferences.calendarColors"))
+        let preferences = Preferences(defaults: defaults)
+        XCTAssertEqual(preferences.calendarColorOverrides, ["studio": "00BBCC"])
+        XCTAssertEqual(defaults.dictionary(forKey: "preferences.calendarColors") as? [String: String], ["studio": "00BBCC"])
     }
 
     func testPreferencesRoundTripThroughSuite() async {
@@ -82,6 +85,22 @@ final class PreferencesTests: XCTestCase {
         XCTAssertTrue(restored.compactMode)
         XCTAssertEqual(restored.colorSchemeName, "signal")
         XCTAssertTrue(restored.onboardingCompleted)
+    }
+
+    func testExplicitMapApplicationChoicePersistsAcrossAvailabilityChanges() async {
+        let preferences = Preferences(defaults: defaults, debounce: .zero)
+        preferences.mapApplicationOverride = .google
+        await preferences.flush()
+
+        let restored = Preferences(defaults: defaults)
+        XCTAssertEqual(restored.mapApplicationOverride, .google)
+        XCTAssertEqual(MapApplication.resolved(override: restored.mapApplicationOverride, googleMapsAvailable: false), .apple)
+        XCTAssertEqual(restored.mapApplicationOverride, .google)
+        XCTAssertEqual(MapApplication.resolved(override: restored.mapApplicationOverride, googleMapsAvailable: true), .google)
+
+        restored.mapApplicationOverride = .apple
+        await restored.flush()
+        XCTAssertEqual(Preferences(defaults: defaults).mapApplicationOverride, .apple)
     }
 
     func testCorruptValuesFallBackIndependently() {

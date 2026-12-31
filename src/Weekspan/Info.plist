@@ -29,6 +29,10 @@
 	</array>
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>LSApplicationQueriesSchemes</key>
+	<array>
+		<string>comgooglemaps</string>
+	</array>
 	<key>NSCalendarsFullAccessUsageDescription</key>
 	<string>Weekspan needs full calendar access to show and edit your events.</string>
 	<key>NSRemindersFullAccessUsageDescription</key>
