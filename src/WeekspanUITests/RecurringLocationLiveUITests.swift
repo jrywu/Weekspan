@@ -74,7 +74,7 @@ final class RecurringLocationLiveUITests: XCTestCase {
         Thread.sleep(forTimeInterval: 1)
         XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label == %@", "Edit")).firstMatch.waitForExistence(timeout: 5),
                       "The event details page should open with its Edit button.")
-        XCTAssertTrue(app.descendants(matching: .any)["detailCalendar"].firstMatch.waitForExistence(timeout: 5),
+        XCTAssertTrue(app.buttons["detailDone"].waitForExistence(timeout: 5),
                       "Every event opens in Weekspan's own details page.")
     }
 
@@ -240,7 +240,7 @@ final class RecurringLocationLiveUITests: XCTestCase {
         search.typeText("Second Test Hall")
         tap(app.buttons["locationTypedChoice"])
         tap(app.buttons["Save"])
-        let thisEvent = app.buttons["saveThisEventOnly"]
+        let thisEvent = app.buttons["saveThisEventOnly"].firstMatch
         XCTAssertTrue(thisEvent.waitForExistence(timeout: 5), "A second save of the edited occurrence must still offer a save choice.")
         tap(thisEvent)
         XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label == %@", "Edit")).firstMatch.waitForExistence(timeout: 10))
