@@ -425,12 +425,12 @@ struct EventDetailView: View {
                     }
                     if mapDestination != nil {
                         Button(action: openDirections) {
-                            Text("Directions")
-                                .font(.body.weight(.semibold))
-                                .padding(.horizontal, 12)
-                                .frame(minWidth: 44, minHeight: 44)
+                            Image(systemName: "arrow.triangle.turn.up.right.diamond.fill")
+                                .font(.title3)
+                                .frame(minWidth: 32, minHeight: 32)
                         }
                         .buttonStyle(.borderedProminent)
+                        .buttonBorderShape(.circle)
                         .fixedSize()
                         .accessibilityLabel("Directions")
                         .accessibilityHint("Opens directions in the preferred maps app")
