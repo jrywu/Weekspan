@@ -327,7 +327,7 @@ struct InvitationReply: View {
                 .sheet(isPresented: $showingInvitation, onDismiss: {
                     Task {
                         await refresh()
-                        let updated = await store.event(id: event.id)
+                        let updated = await store.displayEvent(id: event.id)
                         if responseSaved || updated?.invitationStatus != event.invitationStatus { onReply() }
                     }
                 }) {

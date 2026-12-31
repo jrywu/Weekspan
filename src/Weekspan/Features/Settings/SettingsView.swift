@@ -11,10 +11,8 @@ struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.locale) private var locale
     @Environment(\.scenePhase) private var scenePhase
-    @Environment(\.openURL) private var openURL
-    @State private var showColorHelp = false
-    @State private var calendarUnavailable = false
     @State private var editingColor: CalendarSource?
+    @State private var editingDisplayColor: CalendarSource?
     @State private var systemCalendar: CalendarSource?
     @State private var calendars: [CalendarSource] = []
     @State private var activitiesAllowed = ActivityAuthorizationInfo().areActivitiesEnabled
@@ -87,18 +85,18 @@ struct SettingsView: View {
                             HStack(spacing: 10) {
                                 Button {
                                     if calendar.isImmutable {
-                                        showColorHelp = true
+                                        editingDisplayColor = calendar
                                     } else {
                                         editingColor = calendar
                                     }
                                 } label: {
                                     HStack {
                                         Circle()
-                                            .fill(Color(calendar.color))
+                                            .fill(Color(preferences.displayColor(for: calendar.id, provider: calendar.color)))
                                             .overlay(Circle().stroke(.primary.opacity(0.18), lineWidth: 1))
                                             .frame(width: 20, height: 20)
                                         Text(calendar.title).foregroundStyle(.primary)
-                                        Image(systemName: calendar.isImmutable ? "info.circle" : "paintpalette")
+                                        Image(systemName: "paintpalette")
                                             .font(.caption)
                                             .foregroundStyle(.secondary)
                                     }
@@ -107,6 +105,10 @@ struct SettingsView: View {
                                 }
                                 .buttonStyle(.borderless)
                                 .accessibilityLabel("Color for \(calendar.title)")
+                                .accessibilityIdentifier("calendarColor.\(calendar.id)")
+                                .accessibilityHint(calendar.isImmutable
+                                    ? "Changes how this calendar looks in Weekspan."
+                                    : "Changes the calendar color in other apps and may sync to other devices.")
                                 Toggle(calendar.title, isOn: calendarVisibility(calendar.id))
                                     .labelsHidden()
                                     .accessibilityLabel("Show \(calendar.title)")
@@ -180,27 +182,17 @@ struct SettingsView: View {
                     LabeledContent("Version", value: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "–")
                 }
             }
-            .alert("Calendar Color", isPresented: $showColorHelp) {
-                Button("Open Apple Calendar") {
-                    // Launch only. No account or event data leaves Weekspan.
-                    openURL(URL(string: "calshow://")!) { opened in
-                        calendarUnavailable = !opened
-                    }
-                }
-                Button("Cancel", role: .cancel) {}
-            } message: {
-                Text("To change this color, open Apple Calendar, tap Calendars, then tap ⓘ beside this calendar.")
-            }
-            .alert("Could not open Apple Calendar.", isPresented: $calendarUnavailable) {
-                Button("OK", role: .cancel) {}
-            } message: {
-                Text("To change this color, open Apple Calendar, tap Calendars, then tap ⓘ beside this calendar.")
-            }
             .sheet(item: $editingColor) { calendar in
-                CalendarColorPicker(calendar: calendar, client: eventStore) {
+                CalendarColorPicker(calendar: calendar, preferences: preferences, client: eventStore) {
                     await state.loadEvents(using: eventStore)
                     calendars = await eventStore.calendars()
                     systemCalendar = await eventStore.defaultCalendar()
+                }
+                    .presentationDetents([.medium, .large])
+            }
+            .sheet(item: $editingDisplayColor) { calendar in
+                DisplayCalendarColorPicker(calendar: calendar, preferences: preferences) {
+                    await state.loadEvents(using: eventStore)
                 }
                     .presentationDetents([.medium, .large])
             }
@@ -234,7 +226,7 @@ struct SettingsView: View {
         return HStack(spacing: 10) {
             if let calendar {
                 Circle()
-                    .fill(Color(calendar.color))
+                    .fill(Color(preferences.displayColor(for: calendar.id, provider: calendar.color)))
                     .overlay(Circle().stroke(.primary.opacity(0.18), lineWidth: 1))
                     .frame(width: 18, height: 18)
             }
@@ -401,8 +393,146 @@ private struct CustomWeekEditor: View {
     }
 }
 
+private struct ColorSwatches: View {
+    let selection: ColorRGBA
+    let choose: (ColorRGBA) -> Void
+
+    private let swatches = [
+        ("Red", "D95650"), ("Orange", "EB832E"), ("Gold", "E6AF18"),
+        ("Green", "32A85A"), ("Teal", "0A9D9B"), ("Sky", "159BDC"),
+        ("Blue", "3774DB"), ("Indigo", "5856D6"), ("Purple", "A153CA"),
+        ("Pink", "E45189"), ("Brown", "99644B"), ("Slate", "64748B")
+    ]
+
+    var body: some View {
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 0), count: 6), spacing: 4) {
+            ForEach(swatches, id: \.0) { name, hex in
+                let color = ColorRGBA(hex: hex)
+                let selected = selection.hex == hex
+                Button {
+                    choose(color)
+                } label: {
+                    Circle()
+                        .fill(Color(color))
+                        .frame(width: 32, height: 32)
+                        .overlay {
+                            if selected {
+                                Image(systemName: "checkmark").font(.headline)
+                                    .foregroundStyle(Color(EventTitleColor.forBackground(color)))
+                            }
+                        }
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.borderless)
+                .accessibilityLabel(LocalizedStringKey(name))
+                .accessibilityAddTraits(selected ? .isSelected : [])
+            }
+        }
+    }
+}
+
+private struct DisplayCalendarColorPicker: View {
+    let calendar: CalendarSource
+    @Bindable var preferences: Preferences
+    let reload: () async -> Void
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.self) private var environment
+    @Environment(\.openURL) private var openURL
+    @State private var draft: ColorRGBA?
+    @State private var calendarUnavailable = false
+
+    private var providerColor: ColorRGBA { calendar.color }
+
+    private var selection: ColorRGBA {
+        draft ?? preferences.displayColor(for: calendar.id, provider: providerColor)
+    }
+
+    private var hasOverride: Bool {
+        preferences.calendarColorOverrides[calendar.id] != nil
+    }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    ColorSwatches(selection: selection) { draft = $0 }
+                    ColorPicker("Custom Color", selection: customColor, supportsOpacity: false)
+                    if hasOverride {
+                        Button("Reset to Calendar Color") {
+                            preferences.resetCalendarColorOverride(calendarID: calendar.id)
+                            Task {
+                                await preferences.flush()
+                                await reload()
+                                dismiss()
+                            }
+                        }
+                        .accessibilityIdentifier("resetCalendarColor")
+                    }
+                } header: {
+                    Text(calendar.title)
+                } footer: {
+                    Text("Changes how this calendar looks in Weekspan. Other apps keep the calendar’s own color.")
+                }
+                Section {
+                    Button("Open Apple Calendar") {
+                        // Launch only. No account or event data leaves Weekspan.
+                        openURL(URL(string: "calshow://")!) { opened in
+                            calendarUnavailable = !opened
+                        }
+                    }
+                } footer: {
+                    Text("To change the calendar’s own color, open Apple Calendar, tap Calendars, then tap ⓘ beside this calendar.")
+                }
+            }
+            .alert("Could not open Apple Calendar.", isPresented: $calendarUnavailable) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text("To change this color, open Apple Calendar, tap Calendars, then tap ⓘ beside this calendar.")
+            }
+            .navigationTitle("Calendar Color")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") {
+                        if let draft {
+                            if draft.hex == providerColor.hex {
+                                preferences.resetCalendarColorOverride(calendarID: calendar.id)
+                            } else {
+                                preferences.setCalendarColorOverride(draft, calendarID: calendar.id)
+                            }
+                        }
+                        Task {
+                            await preferences.flush()
+                            await reload()
+                            dismiss()
+                        }
+                    }
+                    .accessibilityIdentifier("saveCalendarColor")
+                }
+            }
+        }
+    }
+
+    private var customColor: Binding<Color> {
+        Binding(get: { Color(selection) }, set: { value in
+            let rgb = value.resolve(in: environment)
+            func channel(_ component: Float) -> Double {
+                min(1, max(0, Double(component)))
+            }
+            draft = ColorRGBA(
+                red: channel(rgb.red), green: channel(rgb.green), blue: channel(rgb.blue)
+            )
+        })
+    }
+}
+
 private struct CalendarColorPicker: View {
     let calendar: CalendarSource
+    let preferences: Preferences
     @Environment(\.dismiss) private var dismiss
     @Environment(\.self) private var environment
 
@@ -412,46 +542,27 @@ private struct CalendarColorPicker: View {
     @State private var saving = false
     @State private var failed = false
 
-    private let swatches = [
-        ("Red", "D95650"), ("Orange", "EB832E"), ("Gold", "E6AF18"),
-        ("Green", "32A85A"), ("Teal", "0A9D9B"), ("Sky", "159BDC"),
-        ("Blue", "3774DB"), ("Indigo", "5856D6"), ("Purple", "A153CA"),
-        ("Pink", "E45189"), ("Brown", "99644B"), ("Slate", "64748B")
-    ]
-
     private var selection: ColorRGBA {
-        draft ?? calendar.color
+        draft ?? preferences.displayColor(for: calendar.id, provider: calendar.color)
     }
 
     var body: some View {
         NavigationStack {
             Form {
                 Section {
-                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 0), count: 6), spacing: 4) {
-                        ForEach(swatches, id: \.0) { name, hex in
-                            let color = ColorRGBA(hex: hex)
-                            let selected = selection.hex == hex
-                            Button {
-                                draft = color
-                            } label: {
-                                Circle()
-                                    .fill(Color(color))
-                                    .frame(width: 32, height: 32)
-                                    .overlay {
-                                        if selected {
-                                            Image(systemName: "checkmark").font(.headline)
-                                                .foregroundStyle(Color(EventTitleColor.forBackground(color)))
-                                        }
-                                    }
-                                    .frame(maxWidth: .infinity, minHeight: 44)
-                                    .contentShape(Rectangle())
-                            }
-                            .buttonStyle(.borderless)
-                            .accessibilityLabel(name)
-                            .accessibilityAddTraits(selected ? .isSelected : [])
-                        }
-                    }
+                    ColorSwatches(selection: selection) { draft = $0 }
                     ColorPicker("Custom Color", selection: customColor, supportsOpacity: false)
+                    if preferences.calendarColorOverrides[calendar.id] != nil {
+                        Button("Reset to Calendar Color") {
+                            preferences.resetCalendarColorOverride(calendarID: calendar.id)
+                            Task {
+                                await preferences.flush()
+                                await reload()
+                                dismiss()
+                            }
+                        }
+                        .accessibilityIdentifier("resetCalendarColor")
+                    }
                 } header: {
                     Text(calendar.title)
                 } footer: {
@@ -474,6 +585,8 @@ private struct CalendarColorPicker: View {
                             defer { saving = false }
                             do {
                                 try await client.setCalendarColor(draft, id: calendar.id)
+                                preferences.resetCalendarColorOverride(calendarID: calendar.id)
+                                await preferences.flush()
                                 await reload()
                                 dismiss()
                             } catch {

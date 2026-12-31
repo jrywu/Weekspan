@@ -27,8 +27,8 @@ struct CreateEventIntent: AppIntent {
     @MainActor
     static func create(_ title: String, start: Date, minutes: Int, in store: any EventStoreClient,
                        coordinator: RefreshCoordinator, defaults: UserDefaults = AppGroup.defaults) async throws -> String? {
-        let calendars = await store.calendars()
-        let systemDefault = await store.defaultCalendar()
+        let calendars = await store.displayCalendars()
+        let systemDefault = await store.displayDefaultCalendar()
         let overrideID = defaults.string(forKey: PreferencesKey.defaultCalendarID.rawValue)
         guard await store.authorizationStatus() == .fullAccess,
               let calendar = EditorCalendarSelection.resolve(

@@ -18,6 +18,11 @@ public final class Preferences {
         }
     }
     public var hiddenCalendarIDs: Set<String> { didSet { changed(.hiddenCalendarIDs) } }
+    /// Display-only hex colors keyed by calendar identifier. Empty means every calendar uses the provider color.
+    public var calendarColorOverrides: [String: String] {
+        // Calendar reloads and widgets read the stored value at once, so it cannot wait for the debounce.
+        didSet { changed(.calendarColors); persistPendingChanges() }
+    }
     public var defaultCalendarID: String? { didSet { changed(.defaultCalendarID) } }
     public var mapApplicationOverride: MapApplication? { didSet { changed(.mapApplicationOverride) } }
     public var showLunarDates: Bool { didSet { changed(.showLunarDates) } }
@@ -39,8 +44,6 @@ public final class Preferences {
         debounce: Duration = .milliseconds(300)
     ) {
         self.defaults = defaults
-        // EventKit owns calendar colors. Discard obsolete per-calendar overrides.
-        defaults.removeObject(forKey: "preferences.calendarColors")
         self.debounce = debounce
         let (changes, continuation) = AsyncStream<Set<PreferencesKey>>.makeStream()
         self.changes = changes
@@ -55,6 +58,7 @@ public final class Preferences {
         let previous = Self.mode(defaults, .monthReturnMode)
         monthReturnMode = previous == "month" ? "span" : (previous ?? "span")
         hiddenCalendarIDs = Self.stringSet(defaults, .hiddenCalendarIDs) ?? []
+        calendarColorOverrides = CalendarColorOverride.storedMap(in: defaults)
         defaultCalendarID = Self.optionalString(defaults, .defaultCalendarID)
         mapApplicationOverride = Self.mapApplication(defaults, .mapApplicationOverride)
         showLunarDates = Self.bool(defaults, .showLunarDates) ?? false
@@ -78,6 +82,27 @@ public final class Preferences {
         writeTask?.cancel()
         writeTask = nil
         persistPendingChanges()
+    }
+
+    public func displayColor(for calendarID: String, provider: ColorRGBA) -> ColorRGBA {
+        guard let hex = calendarColorOverrides[calendarID],
+              let normalized = CalendarColorOverride.normalizedHex(hex)
+        else { return provider }
+        return ColorRGBA(hex: normalized)
+    }
+
+    public func setCalendarColorOverride(_ color: ColorRGBA, calendarID: String) {
+        guard !calendarID.isEmpty, let hex = CalendarColorOverride.normalizedHex(color.hex) else { return }
+        var next = calendarColorOverrides
+        next[calendarID] = hex
+        calendarColorOverrides = next
+    }
+
+    public func resetCalendarColorOverride(calendarID: String) {
+        guard calendarColorOverrides[calendarID] != nil else { return }
+        var next = calendarColorOverrides
+        next.removeValue(forKey: calendarID)
+        calendarColorOverrides = next
     }
 
     private func changed(_ key: PreferencesKey) {
@@ -107,6 +132,10 @@ public final class Preferences {
             case .monthReturnMode: defaults.set(monthReturnMode, forKey: key.rawValue)
             case .lastViewMode: defaults.set(lastViewMode, forKey: key.rawValue)
             case .hiddenCalendarIDs: defaults.set(hiddenCalendarIDs.sorted(), forKey: key.rawValue)
+            case .calendarColors:
+                let sanitized = CalendarColorOverride.sanitized(calendarColorOverrides)
+                if sanitized.isEmpty { defaults.removeObject(forKey: key.rawValue) }
+                else { defaults.set(sanitized, forKey: key.rawValue) }
             case .defaultCalendarID: defaults.set(defaultCalendarID, forKey: key.rawValue)
             case .mapApplicationOverride:
                 if let mapApplicationOverride { defaults.set(mapApplicationOverride.rawValue, forKey: key.rawValue) }

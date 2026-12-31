@@ -8,6 +8,7 @@ public enum PreferencesKey: String, CaseIterable, Hashable, Sendable {
     case monthReturnMode = "preferences.monthReturnMode"
     case lastViewMode = "preferences.lastViewMode"
     case hiddenCalendarIDs = "preferences.hiddenCalendarIDs"
+    case calendarColors = "preferences.calendarColors"
     case defaultCalendarID = "preferences.defaultCalendarID"
     case mapApplicationOverride = "preferences.mapApplicationOverride"
     case showLunarDates = "preferences.showLunarDates"

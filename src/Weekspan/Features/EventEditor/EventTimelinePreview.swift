@@ -51,7 +51,7 @@ struct EventTimelinePreview: View {
             nearby = []
             let ids = await store.calendars().map(\.id).filter { !hidden.contains($0) }
             guard !ids.isEmpty else { return }
-            let events = await store.events(in: window, calendars: ids)
+            let events = await store.displayEvents(in: window, calendars: ids)
             guard !Task.isCancelled else { return }
             nearby = Self.conflicts(with: event, in: events, hidden: hidden, margin: Self.margin)
         }

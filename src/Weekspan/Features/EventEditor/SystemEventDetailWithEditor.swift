@@ -97,7 +97,7 @@ struct SystemEventDetailWithEditor: View {
     @MainActor private func finishAppleEdit(of event: CalendarEvent, changed: Bool) async {
         guard changed else { editingEvent = nil; return }
         if let live = store as? LiveEventStoreClient { await live.editorDidChangeEvents() }
-        guard let updated = await store.event(id: event.id) else {
+        guard let updated = await store.displayEvent(id: event.id) else {
             // Deleted, or saved under a new identifier.
             editingEvent = nil
             onClose()
@@ -120,7 +120,7 @@ struct SystemEventDetailWithEditor: View {
         defer { isSaving = false }
         guard let savedID = await state.saveDraftKeepingDetail(draft, span: span, using: store) else { return }
         let interval = DateInterval(start: draft.start.addingTimeInterval(-1), duration: 2)
-        let candidates = await store.events(in: interval, calendars: [draft.calendarID])
+        let candidates = await store.displayEvents(in: interval, calendars: [draft.calendarID])
         let resolved = RecurringLocationEditPolicy.savedOccurrence(
             scope: RecurringLocationEditPolicy.scope(for: span),
             originalID: draft.id,

@@ -59,4 +59,28 @@ extension EventStoreClient {
     public func invitationEvents(in interval: DateInterval, calendars: [String]) async -> [CalendarEvent] {
         await events(in: interval, calendars: calendars)
     }
+
+    public func displayCalendars() async -> [CalendarSource] {
+        CalendarColorOverride.apply(await calendars())
+    }
+
+    public func displayDefaultCalendar() async -> CalendarSource? {
+        await defaultCalendar().map { CalendarColorOverride.apply($0) }
+    }
+
+    public func displayEvents(in interval: DateInterval, calendars: [String]?) async -> [CalendarEvent] {
+        CalendarColorOverride.apply(await events(in: interval, calendars: calendars))
+    }
+
+    public func displayEvent(id: String) async -> CalendarEvent? {
+        await event(id: id).map { CalendarColorOverride.apply($0) }
+    }
+
+    public func displaySearch(query: String, in interval: DateInterval) async -> [CalendarEvent] {
+        CalendarColorOverride.apply(await search(query: query, in: interval))
+    }
+
+    public func displayInvitationEvents(in interval: DateInterval, calendars: [String]) async -> [CalendarEvent] {
+        CalendarColorOverride.apply(await invitationEvents(in: interval, calendars: calendars))
+    }
 }

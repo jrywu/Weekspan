@@ -744,8 +744,8 @@ struct EventEditor: View {
             populate()
             didPopulate = true
         }
-        let calendars = await eventStore.calendars()
-        let systemDefault = await eventStore.defaultCalendar()
+        let calendars = await eventStore.displayCalendars()
+        let systemDefault = await eventStore.displayDefaultCalendar()
         writableCalendars = calendars.filter(\.allowsContentModifications)
         if let original = repeatingEvent, original.isMovedOccurrence {
             writableCalendars = writableCalendars.filter { $0.id == original.calendarID }

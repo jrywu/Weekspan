@@ -286,8 +286,10 @@ struct EventDetailView: View {
     }
 
     private var calendarSwiftColor: Color {
-        if let destination { return Color(destination.color) }
-        return Color(event.calendarColor)
+        if let destination {
+            return Color(preferences.displayColor(for: destination.id, provider: destination.color))
+        }
+        return Color(preferences.displayColor(for: event.calendarID, provider: event.calendarColor))
     }
 
     private var repeats: Bool { event.isDetached || !event.recurrenceRules.isEmpty }
@@ -345,7 +347,7 @@ struct EventDetailView: View {
             .navigationBarTitleDisplayMode(.inline)
             .interactiveDismissDisabled(dirty)
             .task {
-                calendars = await store.calendars()
+                calendars = await store.displayCalendars()
                 if event.calendarAllowsModifications && repeats {
                     if !event.isMovedOccurrence { targets = await store.seriesTargets(for: event) }
                     scopeLookupFinished = true

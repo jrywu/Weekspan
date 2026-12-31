@@ -302,6 +302,10 @@ private struct UITestCalendar: View {
                         defaults.removeObject(forKey: key)
                     }
                 }
+                if !args.contains("-KeepColors") {
+                    preferences.calendarColorOverrides = [:]
+                    await preferences.flush()
+                }
                 if !args.contains("-KeepLunar") {
                     preferences.showLunarDates = args.contains("-ShowLunar")
                 }

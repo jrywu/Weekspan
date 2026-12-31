@@ -42,6 +42,7 @@ final class PreferencesTests: XCTestCase {
         XCTAssertEqual(preferences.hourHeight, 80)
         XCTAssertEqual(preferences.lastViewMode, "span")
         XCTAssertEqual(preferences.hiddenCalendarIDs, [])
+        XCTAssertEqual(preferences.calendarColorOverrides, [:])
         XCTAssertNil(preferences.defaultCalendarID)
         XCTAssertNil(preferences.mapApplicationOverride)
         XCTAssertFalse(preferences.showLunarDates)
@@ -50,10 +51,11 @@ final class PreferencesTests: XCTestCase {
         XCTAssertFalse(preferences.onboardingCompleted)
     }
 
-    func testRetiresLegacyCalendarColors() {
+    func testRestoresLegacyCalendarColorsByIdentifier() {
         defaults.set(["studio": "00BBCC"], forKey: "preferences.calendarColors")
-        _ = Preferences(defaults: defaults)
-        XCTAssertNil(defaults.object(forKey: "preferences.calendarColors"))
+        let preferences = Preferences(defaults: defaults)
+        XCTAssertEqual(preferences.calendarColorOverrides, ["studio": "00BBCC"])
+        XCTAssertEqual(defaults.dictionary(forKey: "preferences.calendarColors") as? [String: String], ["studio": "00BBCC"])
     }
 
     func testPreferencesRoundTripThroughSuite() async {

@@ -1365,13 +1365,119 @@ final class ExtendedInteractionTests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 5))
         reveal(app.buttons["Color for Test Calendar"])
         tap(app.buttons["Color for Test Calendar"])
-        let help = app.alerts["Calendar Color"]
-        XCTAssertTrue(help.waitForExistence(timeout: 5))
-        capture("77 Calendar color help")
-        tap(help.buttons["Cancel"])
-        XCTAssertFalse(app.buttons["Purple"].exists)
+        XCTAssertTrue(app.navigationBars["Calendar Color"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.alerts["Calendar Color"].exists)
+        capture("77 Display calendar color")
+        tap(app.buttons["Purple"])
+        tap(app.buttons["saveCalendarColor"])
         tap(app.navigationBars["Settings"].buttons["Done"])
         XCTAssertTrue(block().waitForExistence(timeout: 5))
+        capture("78 Display purple calendar")
+        app.terminate()
+        launch("-FixedCalendar", "-KeepColors")
+        capture("78 Purple after relaunch")
+        tap(app.buttons["Settings"])
+        reveal(app.buttons["Color for Test Calendar"])
+        tap(app.buttons["Color for Test Calendar"])
+        XCTAssertTrue(app.buttons["resetCalendarColor"].waitForExistence(timeout: 5))
+        tap(app.buttons["resetCalendarColor"])
+        tap(app.navigationBars["Settings"].buttons["Done"])
+        XCTAssertTrue(block().waitForExistence(timeout: 5))
+    }
+
+    /// Choose a color for a calendar that cannot be edited, then look at each place that shows it.
+    func testDisplayColorSurfaces() {
+        launch("-FixedCalendar")
+        tap(app.buttons["Settings"])
+        reveal(app.buttons["Color for Test Calendar"])
+        tap(app.buttons["Color for Test Calendar"])
+        tap(app.buttons["Purple"])
+        tap(app.buttons["saveCalendarColor"])
+        XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 5))
+        capture("S01 Settings row")
+        tap(app.navigationBars["Settings"].buttons["Done"])
+        XCTAssertTrue(block().waitForExistence(timeout: 5))
+        capture("S02 Day")
+        changeMode("Day", "Week")
+        XCTAssertTrue(block().waitForExistence(timeout: 5))
+        capture("S03 Week")
+        changeMode("Week", "Agenda")
+        XCTAssertTrue(app.staticTexts["Planning"].firstMatch.waitForExistence(timeout: 5))
+        capture("S04 Agenda")
+        changeMode("Agenda", "Month")
+        capture("S05 Month")
+        changeMode("Month", "Day")
+        tap(block())
+        XCTAssertTrue(app.buttons["Edit"].waitForExistence(timeout: 6))
+        capture("S06 Details")
+        tap(app.buttons["Edit"])
+        XCTAssertTrue(app.textFields["Title"].waitForExistence(timeout: 6))
+        app.swipeUp()
+        capture("S07 Editor")
+
+        launch("-FixedCalendar", "-KeepColors")
+        tap(app.buttons["Search"])
+        let search = app.searchFields.firstMatch
+        tap(search)
+        search.typeText("Planning")
+        let result = app.cells.staticTexts["Planning"].firstMatch
+        XCTAssertTrue(result.waitForExistence(timeout: 5))
+        capture("S08 Search")
+        tap(result)
+        XCTAssertTrue(app.buttons["Edit"].waitForExistence(timeout: 6))
+        capture("S09 Details from search")
+
+        launch("-FixedCalendar", "-KeepColors", "-Invitations")
+        tap(app.buttons["Inbox"])
+        let review = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Design review")).firstMatch
+        XCTAssertTrue(review.waitForExistence(timeout: 8))
+        capture("S10 Inbox")
+        tap(review)
+        XCTAssertTrue(app.buttons["View Invitation"].waitForExistence(timeout: 8))
+        capture("S11 Invitation details")
+    }
+
+    /// The sidebar stays on screen behind Settings, so it must pick up a new color and a reset.
+    func testDisplayColorSidebar() throws {
+        launch("-FixedCalendar")
+        let toggle = app.buttons["sidebarToggle"]
+        try XCTSkipUnless(toggle.exists, "This window has no room for the sidebar")
+        let calendar = app.buttons["sidebar.calendar.test"]
+        if !calendar.exists { toggle.tap() }
+        XCTAssertTrue(calendar.waitForExistence(timeout: 5))
+        capture("S12 Sidebar provider color")
+        for (action, name) in [("saveCalendarColor", "S13 Sidebar purple"), ("resetCalendarColor", "S14 Sidebar reset")] {
+            tap(app.buttons["Settings"])
+            reveal(app.buttons["Color for Test Calendar"])
+            tap(app.buttons["Color for Test Calendar"])
+            if action == "saveCalendarColor" { tap(app.buttons["Purple"]) }
+            tap(app.buttons[action])
+            tap(app.navigationBars["Settings"].buttons["Done"])
+            XCTAssertTrue(calendar.waitForExistence(timeout: 5))
+            Thread.sleep(forTimeInterval: 1.5)
+            capture(name)
+        }
+    }
+
+    /// The owner's case: Settings in Traditional Chinese with dark appearance.
+    func testDisplayColorTraditionalChineseDark() {
+        continueAfterFailure = false
+        app.launchArguments = ["-WeekspanUITesting", "-SeedMeeting", "-FixedCalendar", "-MultipleAccounts", "-Dusk",
+                               "-AppleLanguages", "(zh-Hant)", "-AppleLocale", "zh_TW"]
+        app.launch()
+        tap(app.buttons["設定"])
+        reveal(app.buttons["Test Calendar 的顏色"].firstMatch)
+        capture("Z01 Settings dark")
+        tap(app.buttons.matching(identifier: "calendarColor.test").firstMatch)
+        XCTAssertTrue(app.navigationBars["行事曆顏色"].waitForExistence(timeout: 5))
+        capture("Z02 Picker dark")
+        XCTAssertTrue(app.buttons["紫色"].exists)
+        tap(app.buttons["紫色"])
+        tap(app.buttons["saveCalendarColor"])
+        capture("Z03 Settings purple dark")
+        tap(app.buttons.matching(identifier: "calendarColor.test").firstMatch)
+        XCTAssertTrue(app.buttons["resetCalendarColor"].waitForExistence(timeout: 5))
+        capture("Z04 Picker with reset dark")
     }
 
     func testCalendarHandoff() {
@@ -1380,12 +1486,13 @@ final class ExtendedInteractionTests: XCTestCase {
         // One swipe goes past the row on a small iPad.
         if !app.buttons["Color for Test Calendar"].waitForExistence(timeout: 2) { app.swipeUp() }
         tap(app.buttons["Color for Test Calendar"])
-        tap(app.alerts["Calendar Color"].buttons["Open Apple Calendar"])
+        XCTAssertTrue(app.navigationBars["Calendar Color"].waitForExistence(timeout: 5))
+        tap(app.buttons["Open Apple Calendar"])
         let calendar = XCUIApplication(bundleIdentifier: "com.apple.mobilecal")
         XCTAssertTrue(calendar.wait(for: .runningForeground, timeout: 10))
         app.activate()
-        XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 8))
-        capture("79 Returned to Settings")
+        XCTAssertTrue(app.navigationBars["Calendar Color"].waitForExistence(timeout: 8))
+        capture("79 Returned to color picker")
     }
 
     func testCalendarUnavailable() {
@@ -1394,12 +1501,13 @@ final class ExtendedInteractionTests: XCTestCase {
         // One swipe goes past the row on a small iPad.
         if !app.buttons["Color for Test Calendar"].waitForExistence(timeout: 2) { app.swipeUp() }
         tap(app.buttons["Color for Test Calendar"])
-        tap(app.alerts["Calendar Color"].buttons["Open Apple Calendar"])
+        XCTAssertTrue(app.navigationBars["Calendar Color"].waitForExistence(timeout: 5))
+        tap(app.buttons["Open Apple Calendar"])
         let failure = app.alerts["Could not open Apple Calendar."]
         XCTAssertTrue(failure.waitForExistence(timeout: 6))
         capture("80 Calendar unavailable")
         tap(failure.buttons["OK"])
-        XCTAssertTrue(app.navigationBars["Settings"].exists)
+        XCTAssertTrue(app.navigationBars["Calendar Color"].exists)
     }
 
     func testCalendarColor() {

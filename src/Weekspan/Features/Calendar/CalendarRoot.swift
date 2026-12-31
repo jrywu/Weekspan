@@ -262,6 +262,7 @@ struct CalendarRoot: View {
         .onReceive(NotificationCenter.default.publisher(for: .EKEventStoreChanged)) { _ in inboxRevision += 1 }
         .onChange(of: scenePhase) { _, phase in if phase == .active { inboxRevision += 1 } }
         .onChange(of: preferences.hiddenCalendarIDs) { _, _ in inboxRevision += 1 }
+        .onChange(of: preferences.calendarColorOverrides) { _, _ in inboxRevision += 1 }
         .environment(\.calendarForecast, weather.weekForecast)
         .task(id: weather.enabled ? weather.city?.id : nil) {
             await weather.refresh()

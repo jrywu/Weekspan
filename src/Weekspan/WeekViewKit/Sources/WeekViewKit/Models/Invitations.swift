@@ -28,7 +28,7 @@ public struct InvitationInbox: Sendable {
         let calendars = await store.calendars().map(\.id).filter { !hidden.contains($0) }
         guard !calendars.isEmpty else { return Self() }
         let interval = DateInterval(start: now.addingTimeInterval(-30 * 86400), end: now.addingTimeInterval(365 * 86400))
-        let events = await store.invitationEvents(in: interval, calendars: calendars)
+        let events = await store.displayInvitationEvents(in: interval, calendars: calendars)
         return Self(events: events, now: now)
     }
 }

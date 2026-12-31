@@ -173,7 +173,7 @@ final class WeekViewState {
         let interval = DateInterval(start: start, end: end)
         let sources = await client.calendars()
         let visibleCalendarIDs = sources.map(\.id).filter { !hiddenCalendarIDs.contains($0) }
-        let events = await client.events(in: interval, calendars: visibleCalendarIDs)
+        let events = await client.displayEvents(in: interval, calendars: visibleCalendarIDs)
         guard request == loadID, weekAnchor == anchor, visibleDayStarts == days else { return }
         await apply(events: events)
     }
@@ -461,7 +461,7 @@ final class WeekViewState {
             weekAnchor = date
             await loadEvents(using: client)
         case let .event(id):
-            guard let event = await client.event(id: id), !hiddenCalendarIDs.contains(event.calendarID) else {
+            guard let event = await client.displayEvent(id: id), !hiddenCalendarIDs.contains(event.calendarID) else {
                 deepLinkError = "This event no longer exists."
                 return
             }

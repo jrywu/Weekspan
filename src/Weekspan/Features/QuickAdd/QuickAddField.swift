@@ -40,8 +40,8 @@ struct QuickAddField: View {
                 }
             }
             .task {
-                let calendars = await eventStore.calendars()
-                let systemDefault = await eventStore.defaultCalendar()
+                let calendars = await eventStore.displayCalendars()
+                let systemDefault = await eventStore.displayDefaultCalendar()
                 calendar = EditorCalendarSelection.resolve(
                     calendars: calendars,
                     overrideID: preferences.defaultCalendarID,
