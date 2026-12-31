@@ -438,7 +438,7 @@ struct EventEditor: View {
     private var locationRow: some View {
         HStack(spacing: 8) {
             Button { showingLocationSearch = true } label: {
-                Text(location.isEmpty ? "Location" : location)
+                (location.isEmpty ? Text("Location") : Text(verbatim: location))
                     .foregroundStyle(location.isEmpty ? Color.secondary : Color.primary)
                     .multilineTextAlignment(.leading).frame(maxWidth: .infinity, alignment: .leading)
                     .contentShape(Rectangle())

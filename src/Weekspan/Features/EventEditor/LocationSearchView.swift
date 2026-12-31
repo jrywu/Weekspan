@@ -48,7 +48,11 @@ struct LocationSearchView: View {
                     closeSearch()
                     select(nil, typedText)
                 } label: {
-                    Label(query.isEmpty ? "Location" : query, systemImage: "text.magnifyingglass")
+                    Label {
+                        query.isEmpty ? Text("Location") : Text(verbatim: query)
+                    } icon: {
+                        Image(systemName: "text.magnifyingglass")
+                    }
                         .foregroundStyle(query.isEmpty ? Color.secondary : Color.primary)
                 }
                 .accessibilityIdentifier("locationTypedChoice")
