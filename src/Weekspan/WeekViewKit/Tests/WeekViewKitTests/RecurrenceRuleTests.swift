@@ -114,6 +114,13 @@ extension RecurrenceRuleTests {
         let copiedCoordinate = try coordinateOnlyChange.applyingChanges(from: original, to: anchor)
         XCTAssertEqual(copiedCoordinate.location, "Anchor place")
         XCTAssertEqual(copiedCoordinate.locationCoordinate, selectedCoordinate)
+
+        var typedLocation = original
+        typedLocation.location = "Typed place"
+        typedLocation.locationCoordinate = nil
+        let copiedText = try typedLocation.applyingChanges(from: original, to: anchor)
+        XCTAssertEqual(copiedText.location, "Typed place")
+        XCTAssertNil(copiedText.locationCoordinate)
     }
 }
 
