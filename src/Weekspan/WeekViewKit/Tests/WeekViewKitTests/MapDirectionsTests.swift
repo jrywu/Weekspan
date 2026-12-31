@@ -98,4 +98,50 @@ final class MapDirectionsTests: XCTestCase {
         XCTAssertEqual(plan.primaryURL.scheme, "comgooglemaps")
         XCTAssertEqual(URLComponents(url: try XCTUnwrap(plan.fallbackURL), resolvingAgainstBaseURL: false)?.host, "maps.apple.com")
     }
+
+    func testAddressOnlyAppleOverrideKeepsAppleDirectionsWhenGoogleIsAvailable() throws {
+        let destination = try XCTUnwrap(MapDestination.make(address: "Example Hall", coordinate: nil))
+        XCTAssertEqual(destination, .address("Example Hall"))
+        let plan = try XCTUnwrap(MapDirections.openPlan(
+            for: destination,
+            override: .apple,
+            googleMapsAvailable: true
+        ))
+
+        XCTAssertEqual(URLComponents(url: plan.primaryURL, resolvingAgainstBaseURL: false)?.host, "maps.apple.com")
+        XCTAssertEqual(URLComponents(url: plan.primaryURL, resolvingAgainstBaseURL: false)?.queryItems?.first?.value, "Example Hall")
+        XCTAssertNil(plan.fallbackURL)
+    }
+
+    func testAddressOnlyDestinationDoesNotInventCoordinates() throws {
+        let destination = try XCTUnwrap(MapDestination.make(address: "Example Hall", coordinate: nil))
+        guard case .address(let address) = destination else {
+            return XCTFail("Address-only events must stay address destinations.")
+        }
+        XCTAssertEqual(address, "Example Hall")
+        let url = try XCTUnwrap(MapDirections.directionsURL(for: destination, application: .apple))
+        XCTAssertEqual(URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first?.value, "Example Hall")
+    }
+
+    func testCoordinateOnlyDestinationKeepsSavedCoordinatesWithoutAddress() throws {
+        let coordinate = try XCTUnwrap(MapCoordinate(latitude: 25.0330, longitude: 121.5654))
+        let destination = try XCTUnwrap(MapDestination.make(address: nil, coordinate: coordinate))
+        XCTAssertEqual(destination, .coordinate(coordinate))
+        let apple = try XCTUnwrap(MapDirections.openPlan(
+            for: destination,
+            override: .apple,
+            googleMapsAvailable: true
+        ))
+        XCTAssertEqual(URLComponents(url: apple.primaryURL, resolvingAgainstBaseURL: false)?.host, "maps.apple.com")
+        XCTAssertEqual(URLComponents(url: apple.primaryURL, resolvingAgainstBaseURL: false)?.queryItems?.first?.value, "25.033000,121.565400")
+        XCTAssertNil(apple.fallbackURL)
+        let google = try XCTUnwrap(MapDirections.openPlan(
+            for: destination,
+            override: nil,
+            googleMapsAvailable: true
+        ))
+        XCTAssertEqual(google.primaryURL.scheme, "comgooglemaps")
+        XCTAssertEqual(URLComponents(url: google.primaryURL, resolvingAgainstBaseURL: false)?.queryItems?.first?.value, "25.033000,121.565400")
+        XCTAssertEqual(URLComponents(url: try XCTUnwrap(google.fallbackURL), resolvingAgainstBaseURL: false)?.host, "maps.apple.com")
+    }
 }

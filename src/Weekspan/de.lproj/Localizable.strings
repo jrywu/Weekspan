@@ -260,6 +260,9 @@
 "Open location in Maps" = "Ort in Karten öffnen";
 "Map" = "Karte";
 "Map App" = "Karten-App";
+"Directions" = "Route";
+"Opens directions in the preferred maps app" = "Öffnet die Route in der bevorzugten Karten-App";
+"Map preview" = "Kartenvorschau";
 
 
 "Clear Location" = "Ort löschen";

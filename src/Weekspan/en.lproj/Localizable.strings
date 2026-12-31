@@ -260,6 +260,9 @@
 "Open location in Maps" = "Open location in Maps";
 "Map" = "Map";
 "Map App" = "Map App";
+"Directions" = "Directions";
+"Opens directions in the preferred maps app" = "Opens directions in the preferred maps app";
+"Map preview" = "Map preview";
 
 
 "Clear Location" = "Clear Location";

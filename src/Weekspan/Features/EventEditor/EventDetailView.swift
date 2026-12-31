@@ -141,40 +141,58 @@ struct DetailMenuValue: View {
     }
 }
 
-/// A small map picture of a place whose position the event already contains.
-private struct LocationThumbnail: View {
+/// A wide Apple MapKit picture of a place whose EventKit coordinates are already saved.
+private struct LocationPreview: View {
     let coordinate: MapCoordinate
     @Environment(\.colorScheme) private var appearance
     @Environment(\.displayScale) private var scale
     @State private var picture: UIImage?
-    private static let size = CGSize(width: 101, height: 81)
+    @State private var width: CGFloat = 320
+    private let height: CGFloat = 168
 
     var body: some View {
         ZStack {
             Color.secondary.opacity(0.12)
             if let picture {
-                Image(uiImage: picture).resizable()
+                Image(uiImage: picture)
+                    .resizable()
+                    .scaledToFill()
                 Image(systemName: "mappin")
-                    .font(.system(size: 16, weight: .semibold))
+                    .font(.system(size: 18, weight: .semibold))
                     .foregroundStyle(.white)
-                    .frame(width: 27, height: 27)
+                    .frame(width: 32, height: 32)
                     .background(Color.red.gradient, in: Circle())
                     .shadow(color: .black.opacity(0.25), radius: 1, y: 1)
-                    .offset(y: -13)
+                    .offset(y: -16)
+                    .accessibilityHidden(true)
             }
         }
-        .frame(width: Self.size.width, height: Self.size.height)
-        .clipShape(RoundedRectangle(cornerRadius: 14))
-        .overlay { RoundedRectangle(cornerRadius: 14).strokeBorder(.separator, lineWidth: 0.5) }
-        .accessibilityHidden(true)
-        .task(id: appearance) {
+        .frame(maxWidth: .infinity)
+        .frame(height: height)
+        .clipped()
+        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .strokeBorder(.separator, lineWidth: 0.5)
+        }
+        .background {
+            GeometryReader { proxy in
+                Color.clear.preference(key: LocationPreviewWidthKey.self, value: proxy.size.width)
+            }
+        }
+        .onPreferenceChange(LocationPreviewWidthKey.self) { width = max($0, 1) }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Map preview")
+        .accessibilityAddTraits(.isImage)
+        .accessibilityIdentifier("eventMapPreview")
+        .task(id: previewTaskID) {
             let options = MKMapSnapshotter.Options()
             options.region = MKCoordinateRegion(
                 center: CLLocationCoordinate2D(latitude: coordinate.latitude, longitude: coordinate.longitude),
                 latitudinalMeters: 900, longitudinalMeters: 900
             )
-            // Drawn at twice the size, so street names stay small in the picture.
-            options.size = CGSize(width: Self.size.width * 2, height: Self.size.height * 2)
+            // Drawn at twice the size, so street names stay readable in the picture.
+            options.size = CGSize(width: width * 2, height: height * 2)
             options.pointOfInterestFilter = .excludingAll
             options.traitCollection = UITraitCollection {
                 $0.userInterfaceStyle = appearance == .dark ? .dark : .light
@@ -184,6 +202,17 @@ private struct LocationThumbnail: View {
             guard !Task.isCancelled, let snapshot else { return }
             picture = snapshot.image
         }
+    }
+
+    private var previewTaskID: String {
+        "\(appearance == .dark)-\(Int(width.rounded()))-\(coordinate.latitude)-\(coordinate.longitude)"
+    }
+}
+
+private struct LocationPreviewWidthKey: PreferenceKey {
+    static var defaultValue: CGFloat = 320
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
+        value = nextValue()
     }
 }
 
@@ -274,6 +303,9 @@ struct EventDetailView: View {
 
     private var hasLocation: Bool { event.location?.isEmpty == false }
 
+    /// Coordinates alone can still open directions, even when the address text is empty.
+    private var hasPlace: Bool { hasLocation || event.locationCoordinate != nil }
+
     var body: some View {
         NavigationStack {
             Form {
@@ -326,7 +358,7 @@ struct EventDetailView: View {
     // MARK: Sections
 
     @ViewBuilder private var locationSections: some View {
-        if event.meetingLink != nil || webLink != nil || hasLocation {
+        if event.meetingLink != nil || webLink != nil || hasPlace {
             Section {
                 if let link = event.meetingLink {
                     Link(destination: link.url) { Label("Join \(link.name) Meeting", systemImage: "video.fill") }
@@ -337,7 +369,7 @@ struct EventDetailView: View {
                 }
             } header: { Text("Location") }
             if event.meetingLink != nil, let webLink { Section { webRow(webLink) } }
-            if event.meetingLink != nil || webLink != nil, hasLocation { Section { placeRow } }
+            if event.meetingLink != nil || webLink != nil, hasPlace { Section { placeRow } }
         }
     }
 
@@ -374,20 +406,42 @@ struct EventDetailView: View {
     }
 
     private var placeRow: some View {
-        Button(action: openDirections) {
-            HStack(spacing: 12) {
-                Text(verbatim: event.location ?? "")
-                    .foregroundStyle(Color.primary)
-                    .multilineTextAlignment(.leading)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                if let coordinate = event.locationCoordinate { LocationThumbnail(coordinate: coordinate) }
+        VStack(alignment: .leading, spacing: 12) {
+            if let coordinate = event.locationCoordinate {
+                LocationPreview(coordinate: coordinate)
             }
-            .padding(.vertical, event.locationCoordinate == nil ? 0 : 8)
-            .contentShape(Rectangle())
+            if hasLocation || mapDestination != nil {
+                HStack(alignment: .center, spacing: 12) {
+                    if hasLocation {
+                        Text(verbatim: event.location ?? "")
+                            .font(.body)
+                            .foregroundStyle(Color.primary)
+                            .multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .accessibilityIdentifier("detailLocation")
+                    } else {
+                        Spacer(minLength: 0)
+                    }
+                    if mapDestination != nil {
+                        Button(action: openDirections) {
+                            Text("Directions")
+                                .font(.body.weight(.semibold))
+                                .padding(.horizontal, 12)
+                                .frame(minWidth: 44, minHeight: 44)
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .fixedSize()
+                        .accessibilityLabel("Directions")
+                        .accessibilityHint("Opens directions in the preferred maps app")
+                        .accessibilityIdentifier("eventMapDirections")
+                    }
+                }
+            }
         }
-        .buttonStyle(.plain)
-        .disabled(mapDestination == nil)
-        .accessibilityIdentifier("detailLocation")
+        .padding(.vertical, 4)
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("eventLocationCard")
     }
 
     @ViewBuilder private var optionSections: some View {
@@ -507,26 +561,14 @@ struct EventDetailView: View {
         .padding(.bottom, Self.isPhone ? 26 : 8)
     }
 
-    private var mapButton: some View {
-        Button("Map", action: openDirections)
-            .accessibilityLabel("Open location in Maps")
-            .accessibilityIdentifier("eventMapDirections")
-    }
-
     @ToolbarContentBuilder private var toolbar: some ToolbarContent {
         if dirty {
             ToolbarItem(placement: .topBarLeading) {
                 Button("Cancel") { destination = nil; changedOffsets = nil; changedAvailability = nil }
             }
-        } else {
-            if event.calendarAllowsModifications {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button("Edit") { onEdit(.init(mode: .edit(event))) }
-                }
-            }
-            if mapDestination != nil {
-                if #available(iOS 26.0, *) { ToolbarSpacer(.fixed, placement: .topBarLeading) }
-                ToolbarItem(placement: .topBarLeading) { mapButton }
+        } else if event.calendarAllowsModifications {
+            ToolbarItem(placement: .topBarLeading) {
+                Button("Edit") { onEdit(.init(mode: .edit(event))) }
             }
         }
         ToolbarItem(placement: .topBarTrailing) {

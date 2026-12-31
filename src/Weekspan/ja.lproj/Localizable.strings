@@ -260,6 +260,9 @@
 "Open location in Maps" = "マップで場所を開く";
 "Map" = "地図";
 "Map App" = "地図アプリ";
+"Directions" = "経路";
+"Opens directions in the preferred maps app" = "優先する地図アプリで経路を開きます";
+"Map preview" = "地図プレビュー";
 
 
 "Clear Location" = "場所を消去";

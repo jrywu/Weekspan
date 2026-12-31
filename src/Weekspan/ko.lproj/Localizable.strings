@@ -260,6 +260,9 @@
 "Open location in Maps" = "지도에서 위치 열기";
 "Map" = "지도";
 "Map App" = "지도 앱";
+"Directions" = "길찾기";
+"Opens directions in the preferred maps app" = "선호하는 지도 앱에서 길찾기를 엽니다";
+"Map preview" = "지도 미리보기";
 
 
 "Clear Location" = "위치 지우기";

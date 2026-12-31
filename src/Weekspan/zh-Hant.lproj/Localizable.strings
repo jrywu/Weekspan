@@ -260,6 +260,9 @@
 "Open location in Maps" = "在地圖中打開位置";
 "Map" = "地圖";
 "Map App" = "地圖 App";
+"Directions" = "路線";
+"Opens directions in the preferred maps app" = "在偏好的地圖 App 中打開路線";
+"Map preview" = "地圖預覽";
 
 
 "Clear Location" = "清除位置";
