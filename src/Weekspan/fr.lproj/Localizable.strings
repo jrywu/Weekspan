@@ -90,10 +90,6 @@
 "Ends" = "Fin";
 "Event" = "Événement";
 "Every %lld %@" = "Tous les %lld %@";
-"Every %lld days" = "Tous les %lld jours";
-"Every %lld months" = "Tous les %lld mois";
-"Every %lld weeks" = "Toutes les %lld semaines";
-"Every %lld years" = "Tous les %lld ans";
 "Every Day" = "Tous les jours";
 "Fahrenheit (°F)" = "Fahrenheit (°F)";
 "Follow System" = "Langue du système";
@@ -166,7 +162,7 @@
 "This and Future Events" = "Cet événement et les suivants";
 "Modified occurrence" = "Occurrence modifiée";
 "Entire Series" = "Toute la série";
-"Save For This Event Only" = "Enregistrer uniquement cet événement";
+"Save for This Event Only" = "Enregistrer uniquement cet événement";
 "Save" = "Enregistrer";
 "Search cities" = "Rechercher une ville";
 "Search events from one year back through two years ahead." = "Recherchez les événements de l’année passée aux deux prochaines années.";
@@ -238,7 +234,6 @@
 "Due" = "Échéance";
 "Time" = "Heure";
 "Saves to your default reminders list." = "Enregistrement dans votre liste de rappels par défaut.";
-"Video link or URL" = "Lien vidéo ou URL";
 "Allow Reminders access in Settings." = "Autorisez l’accès aux rappels dans Réglages.";
 "No writable reminders list." = "Aucune liste de rappels modifiable.";
 "Could not save reminder." = "Impossible d’enregistrer le rappel.";
@@ -265,3 +260,60 @@
 "Open location in Maps" = "Ouvrir le lieu dans Plans";
 "Map" = "Carte";
 "Map App" = "Application de cartographie";
+
+
+"Clear Location" = "Effacer le lieu";
+
+"Search Maps" = "Rechercher dans Plans";
+
+"Save for Future Events" = "Enregistrer pour les événements futurs";
+
+"Save for All Events" = "Enregistrer pour tous les événements";
+
+"Every Week" = "Chaque semaine";
+"Every 2 Weeks" = "Toutes les 2 semaines";
+"Every Month" = "Chaque mois";
+"Every Year" = "Chaque année";
+"End Repeat" = "Fin de la répétition";
+"On Date" = "À une date";
+"End Date" = "Date de fin";
+"End After" = "Terminer après";
+"%lld times" = "%lld fois";
+"Map Locations" = "Lieux dans Plans";
+"Second Alert" = "Deuxième alerte";
+"All-day" = "Toute la journée";
+"None" = "Aucune";
+"Clear URL" = "Effacer l’URL";
+"Are you sure you want to discard your changes?" = "Voulez-vous vraiment annuler vos modifications ?";
+"Searching Maps" = "Recherche dans Plans";
+"Frequency" = "Fréquence";
+"Every N" = "Tous les N";
+"Days" = "Jours";
+"Alert %lld" = "Alerte %lld";
+"Every %lld Days" = "Tous les %lld jours";
+"Every %lld Weeks" = "Toutes les %lld semaines";
+"Every %lld Months" = "Tous les %lld mois";
+"Every %lld Years" = "Toutes les %lld années";
+"Custom…" = "Personnalisé…";
+"Event Details" = "Détails de l’évènement";
+"Options" = "Options";
+"Details" = "Détails";
+"Open" = "Ouvrir";
+"Noon" = "Midi";
+"Delete Event" = "Supprimer l’évènement";
+"Delete This Event Only" = "Supprimer celui-ci seulement";
+"Delete All Future Events" = "Supprimer tous ceux à venir";
+"Are you sure you want to delete this event?" = "Voulez-vous vraiment supprimer cet évènement ?";
+"Are you sure you want to delete this event? This is a repeating event." = "Voulez-vous vraiment supprimer cet évènement récurrent ?";
+"Repeats daily" = "Se répète tous les jours";
+"Repeats weekly" = "Se répète toutes les semaines";
+"Repeats monthly" = "Se répète tous les mois";
+"Repeats yearly" = "Se répète tous les ans";
+"Repeats every %lld days" = "Se répète tous les %lld jours";
+"Repeats every %lld weeks" = "Se répète toutes les %lld semaines";
+"Repeats every %lld months" = "Se répète tous les %lld mois";
+"Repeats every %lld years" = "Se répète tous les %lld ans";
+"Alert" = "Alerte";
+"Attendee" = "Participant";
+"Pending" = "En attente";
+"Unknown" = "Inconnu";

@@ -97,7 +97,7 @@ struct CalendarRoot: View {
                 }
             }
             .sheet(isPresented: $showingInbox) {
-                InvitationList(inbox: inbox, store: eventStore, hidden: preferences.hiddenCalendarIDs,
+                InvitationList(inbox: inbox, state: state, store: eventStore, hidden: preferences.hiddenCalendarIDs,
                                preferences: preferences, refresh: refreshInvitations)
             }
             .sheet(isPresented: $showingSearch) {
@@ -117,10 +117,17 @@ struct CalendarRoot: View {
             }) { event in
                 // EventKitUI can reopen a moved exception at its original slot.
                 // Keep both sheets on the snapshot selected in the grid.
-                if eventStore is LiveEventStoreClient && !event.isMovedOccurrence {
-                    SystemEventDetail(original: event, allowsEditing: event.calendarAllowsModifications,
-                                      allowsPreview: preferences.hiddenCalendarIDs.isEmpty,
-                                      mapApplicationOverride: preferences.mapApplicationOverride)
+                if eventStore is LiveEventStoreClient {
+                    SystemEventDetailWithEditor(
+                        event: event,
+                        state: state,
+                        store: eventStore,
+                        preferences: preferences,
+                        allowsPreview: preferences.hiddenCalendarIDs.isEmpty,
+                        onUnresolvedSave: { state.selectedEvent = nil },
+                        onClose: { state.selectedEvent = nil },
+                        refresh: refreshInvitations
+                    )
                         .onDisappear { Task { await refreshInvitations() } }
                 } else if event.invitationStatus != nil && !event.isMovedOccurrence {
                     InvitationDetail(event: event, store: eventStore, hidden: preferences.hiddenCalendarIDs,
@@ -162,7 +169,17 @@ struct CalendarRoot: View {
                 }
             }
             .sheet(item: $state.editorContext) { context in
-                if !context.reminderOnly, !context.editsMovedOccurrence, let live = eventStore as? LiveEventStoreClient {
+                let customEditorForRepeat: Bool = {
+                    guard case .edit(let event) = context.mode else { return false }
+                    if #available(iOS 27.3, *) {
+                        return RecurringLocationEditPolicy.usesWeekspanEditor(onSupportedOS: true, isLiveStore: eventStore is LiveEventStoreClient,
+                                                                              isRepeating: event.isDetached || !event.recurrenceRules.isEmpty,
+                                                                              calendarAllowsChanges: event.calendarAllowsModifications,
+                                                                              isMovedOccurrence: event.isMovedOccurrence)
+                    }
+                    return false
+                }()
+                if !context.reminderOnly, !context.editsMovedOccurrence, !customEditorForRepeat, let live = eventStore as? LiveEventStoreClient {
                     SystemEventEditor(mode: context.mode, defaultCalendarID: preferences.defaultCalendarID) { changed in
                         state.dismissEditor()
                         if changed {
@@ -188,7 +205,7 @@ struct CalendarRoot: View {
                 }
             }
             .modifier(WriteFailureAlert(state: state, eventStore: eventStore,
-                                        coveredBySheet: state.selectedEvent != nil || state.editorContext != nil))
+                                        coveredBySheet: state.selectedEvent != nil || state.editorContext != nil || showingInbox))
             .confirmationDialog(
                 "Move recurring event:",
                 isPresented: Binding(

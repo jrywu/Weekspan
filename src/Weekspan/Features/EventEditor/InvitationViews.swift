@@ -134,6 +134,7 @@ extension AttendeeStatus {
 struct InvitationList: View {
     @Environment(\.locale) private var locale
     let inbox: InvitationInbox
+    let state: WeekViewState
     let store: any EventStoreClient
     let hidden: Set<String>
     let preferences: Preferences
@@ -174,7 +175,7 @@ struct InvitationList: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { Button("Done") { dismiss() } }
             .sheet(item: $selected) { event in
-                InboxEventDetail(event: event, store: store, hidden: hidden, preferences: preferences, refresh: refresh)
+                InboxEventDetail(event: event, state: state, store: store, hidden: hidden, preferences: preferences, refresh: refresh)
             }
         }
     }
@@ -211,18 +212,26 @@ struct InvitationList: View {
 }
 
 struct InboxEventDetail: View {
+    @Environment(\.dismiss) private var dismiss
     let event: CalendarEvent
+    let state: WeekViewState
     let store: any EventStoreClient
     let hidden: Set<String>
     let preferences: Preferences
     let refresh: () async -> Void
 
     var body: some View {
-        // Apple's screen shows a moved occurrence at its original time.
-        if store is LiveEventStoreClient && !event.isMovedOccurrence {
-            SystemEventDetail(original: event, allowsEditing: event.calendarAllowsModifications,
-                              allowsPreview: hidden.isEmpty,
-                              mapApplicationOverride: preferences.mapApplicationOverride)
+        if store is LiveEventStoreClient {
+            SystemEventDetailWithEditor(
+                event: event,
+                state: state,
+                store: store,
+                preferences: preferences,
+                allowsPreview: hidden.isEmpty,
+                onUnresolvedSave: { dismiss() },
+                onClose: { dismiss() },
+                refresh: refresh
+            )
                 .onDisappear { Task { await refresh() } }
         } else {
             InvitationDetail(event: event, store: store, hidden: hidden, preferences: preferences, refresh: refresh)

@@ -8,6 +8,7 @@
 /// the pure-Swift mapping. Tests target the latter step.
 public struct EventKitFields: Sendable {
     public var identifier: String
+    public var seriesIdentifier: String?
     public var title: String
     public var location: String?
     public var locationCoordinate: MapCoordinate?
@@ -36,6 +37,7 @@ public struct EventKitFields: Sendable {
 
     public init(
         identifier: String,
+        seriesIdentifier: String? = nil,
         title: String,
         location: String? = nil,
         locationCoordinate: MapCoordinate? = nil,
@@ -62,6 +64,7 @@ public struct EventKitFields: Sendable {
         calendarAllowsModifications: Bool = true
     ) {
         self.identifier = identifier
+        self.seriesIdentifier = seriesIdentifier
         self.title = title
         self.location = location
         self.locationCoordinate = locationCoordinate
@@ -96,6 +99,7 @@ extension CalendarEvent {
                 ? fields.identifier
                 : fields.occurrenceStart.map { CalendarEvent.occurrenceID(parentID: fields.identifier, start: $0) }
                 ?? fields.identifier,
+            seriesIdentifier: fields.seriesIdentifier,
             title: fields.title.isEmpty ? CalendarEvent.untitled : fields.title,
             location: fields.location?.isEmpty == false ? fields.location : nil,
             locationCoordinate: fields.locationCoordinate,

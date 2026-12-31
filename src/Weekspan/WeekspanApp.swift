@@ -26,6 +26,8 @@ struct WeekspanApp: App {
                     } else {
                         UITestCalendar()
                     }
+                } else if ProcessInfo.processInfo.arguments.contains("-WeekspanIssue35LiveUITesting") {
+                    Issue35LiveUITestHost(client: client, coordinator: coordinator, preferences: preferences)
                 } else {
                     liveCalendar
                 }

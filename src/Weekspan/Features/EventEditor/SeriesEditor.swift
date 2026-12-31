@@ -101,25 +101,38 @@ struct SeriesSaveChoices: View {
     let event: CalendarEvent
     let targets: SeriesTargets?
     var ruleChanged = false
+    var calendarChanged = false
     let save: (EventSpan) -> Void
 
     var body: some View {
-        if !ruleChanged {
-            Button("Save For This Event Only") {
+        let change: RecurringLocationEditPolicy.Change = ruleChanged ? .recurrence : (calendarChanged ? .calendar : .fields)
+        let scopes = RecurringLocationEditPolicy.scopes(
+            for: change,
+            isDetached: event.isDetached,
+            isMoved: event.isMovedOccurrence,
+            hasNextTarget: targets?.nextID != nil,
+            hasSeriesTarget: targets != nil
+        )
+        if scopes.contains(.thisEvent) {
+            Button("Save for This Event Only") {
                 save(event.isMovedOccurrence ? .movedOccurrence(original: event) : .thisEventOnly)
             }
+            .accessibilityIdentifier("saveThisEventOnly")
         }
-        if !event.isDetached {
-            Button("This and Future Events") { save(.futureEvents) }
-        } else if !event.isMovedOccurrence, let next = targets?.nextID {
-            Button("This and Future Events") {
+        if scopes.contains(.futureEvents), !event.isDetached {
+            Button("Save for Future Events") { save(.futureEvents) }
+                .accessibilityIdentifier("saveFutureEvents")
+        } else if scopes.contains(.futureEvents), !event.isMovedOccurrence, let next = targets?.nextID {
+            Button("Save for Future Events") {
                 save(.series(original: event, anchorID: next, entire: false))
             }
+            .accessibilityIdentifier("saveFutureEvents")
         }
-        if !event.isMovedOccurrence, let targets {
-            Button("Entire Series") {
+        if scopes.contains(.allEvents), !event.isMovedOccurrence, let targets {
+            Button("Save for All Events") {
                 save(.series(original: event, anchorID: targets.firstID, entire: true))
             }
+            .accessibilityIdentifier("saveAllEvents")
         }
     }
 }

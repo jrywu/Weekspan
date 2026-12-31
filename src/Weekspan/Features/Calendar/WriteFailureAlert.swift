@@ -7,6 +7,7 @@ struct WriteFailureAlert: ViewModifier {
     let state: WeekViewState
     let eventStore: any EventStoreClient
     var coveredBySheet = false
+    var saveOverride: ((CalendarEvent, EventSpan) async -> Void)?
     @State private var retry: (() async -> Void)?
 
     func body(content: Content) -> some View {
@@ -20,7 +21,10 @@ struct WriteFailureAlert: ViewModifier {
             if let draft = state.failedDraft {
                 let span = state.failedDraftSpan
                 Button("Retry") {
-                    retry = { await state.saveDraft(draft, span: span, using: eventStore) }
+                    retry = {
+                        if let saveOverride { await saveOverride(draft, span) }
+                        else { await state.saveDraft(draft, span: span, using: eventStore) }
+                    }
                 }
             }
             Button("Dismiss", role: .cancel) { state.clearWriteFailure() }

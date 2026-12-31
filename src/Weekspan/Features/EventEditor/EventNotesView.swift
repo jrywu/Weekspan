@@ -3,6 +3,7 @@ import WebKit
 
 struct EventNotesView: View {
     let notes: String
+    var title: LocalizedStringKey = "Notes"
     @State private var expanded = false
     @State private var height: CGFloat = 1
     @State private var failed = false
@@ -34,7 +35,7 @@ struct EventNotesView: View {
     var body: some View {
         let html = Self.isHTML(notes) && !failed
         let longText = notes.count > 150 || notes.components(separatedBy: .newlines).count > 7
-        Section("Notes") {
+        Section(title) {
             if html {
                 FormattedNotes(html: notes, height: $height, failed: $failed, loaded: $loaded)
                     .frame(height: loaded ? (expanded ? height : min(175, height)) : 72)

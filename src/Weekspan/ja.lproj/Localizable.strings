@@ -90,10 +90,6 @@
 "Ends" = "終了";
 "Event" = "イベント";
 "Every %lld %@" = "%lld%@ごと";
-"Every %lld days" = "%lld 日ごと";
-"Every %lld months" = "%lld か月ごと";
-"Every %lld weeks" = "%lld 週間ごと";
-"Every %lld years" = "%lld 年ごと";
 "Every Day" = "毎日";
 "Fahrenheit (°F)" = "華氏 (°F)";
 "Follow System" = "システムに従う";
@@ -166,7 +162,7 @@
 "This and Future Events" = "これ以降のイベント";
 "Modified occurrence" = "個別に変更した予定";
 "Entire Series" = "繰り返しイベント全体";
-"Save For This Event Only" = "このイベントのみ保存";
+"Save for This Event Only" = "このイベントのみ保存";
 "Save" = "保存";
 "Search cities" = "都市を検索";
 "Search events from one year back through two years ahead." = "過去1年から今後2年の予定を検索。";
@@ -238,7 +234,6 @@
 "Due" = "期限";
 "Time" = "時刻";
 "Saves to your default reminders list." = "デフォルトのリマインダーリストに保存します。";
-"Video link or URL" = "ビデオリンクまたはURL";
 "Allow Reminders access in Settings." = "設定でリマインダーへのアクセスを許可してください。";
 "No writable reminders list." = "書き込み可能なリストがありません。";
 "Could not save reminder." = "リマインダーを保存できませんでした。";
@@ -265,3 +260,60 @@
 "Open location in Maps" = "マップで場所を開く";
 "Map" = "地図";
 "Map App" = "地図アプリ";
+
+
+"Clear Location" = "場所を消去";
+
+"Search Maps" = "マップを検索";
+
+"Save for Future Events" = "今後のイベントに保存";
+
+"Save for All Events" = "すべてのイベントに保存";
+
+"Every Week" = "毎週";
+"Every 2 Weeks" = "2週間ごと";
+"Every Month" = "毎月";
+"Every Year" = "毎年";
+"End Repeat" = "繰り返しの終了";
+"On Date" = "指定日";
+"End Date" = "終了日";
+"End After" = "終了回数";
+"%lld times" = "%lld回";
+"Map Locations" = "マップの場所";
+"Second Alert" = "2番目の通知";
+"All-day" = "終日";
+"None" = "なし";
+"Clear URL" = "URLを消去";
+"Are you sure you want to discard your changes?" = "変更を破棄してもよろしいですか？";
+"Searching Maps" = "マップを検索中";
+"Frequency" = "頻度";
+"Every N" = "間隔";
+"Days" = "曜日";
+"Alert %lld" = "通知 %lld";
+"Every %lld Days" = "%lld日ごと";
+"Every %lld Weeks" = "%lld週間ごと";
+"Every %lld Months" = "%lldか月ごと";
+"Every %lld Years" = "%lld年ごと";
+"Custom…" = "カスタム…";
+"Event Details" = "予定の詳細";
+"Options" = "オプション";
+"Details" = "詳細";
+"Open" = "開く";
+"Noon" = "正午";
+"Delete Event" = "予定を削除";
+"Delete This Event Only" = "この予定のみを削除";
+"Delete All Future Events" = "今後のすべての予定を削除";
+"Are you sure you want to delete this event?" = "この予定を削除してもよろしいですか?";
+"Are you sure you want to delete this event? This is a repeating event." = "この予定を削除してもよろしいですか? これは繰り返しの予定です。";
+"Repeats daily" = "繰り返し: 毎日";
+"Repeats weekly" = "繰り返し: 毎週";
+"Repeats monthly" = "繰り返し: 毎月";
+"Repeats yearly" = "繰り返し: 毎年";
+"Repeats every %lld days" = "繰り返し: %lld日ごと";
+"Repeats every %lld weeks" = "繰り返し: %lld週間ごと";
+"Repeats every %lld months" = "繰り返し: %lldか月ごと";
+"Repeats every %lld years" = "繰り返し: %lld年ごと";
+"Alert" = "通知";
+"Attendee" = "参加者";
+"Pending" = "返答待ち";
+"Unknown" = "不明";

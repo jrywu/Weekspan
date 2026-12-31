@@ -34,7 +34,10 @@ extension CalendarEvent {
               anchor.calendarAllowsModifications else { throw EventStoreError.accessDenied }
         var result = anchor
         if title != original.title { result.title = title }
-        if location != original.location { result.location = location }
+        if location != original.location || locationCoordinate != original.locationCoordinate {
+            result.location = location
+            result.locationCoordinate = locationCoordinate
+        }
         if notes != original.notes { result.notes = notes }
         if url != original.url { result.url = url }
         if availability != original.availability { result.availability = availability }

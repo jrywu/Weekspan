@@ -476,25 +476,44 @@ final class WeekViewState {
     }
 
     func saveDraft(_ event: CalendarEvent, span: EventSpan, using client: any EventStoreClient) async {
+        guard let savedID = await writeDraft(event, span: span, using: client) else { return }
+        // Close at once. A second tap on Save would send a copy that is outdated by now.
+        editorContext = nil
+        if selectedEvent?.id == event.id { selectedEvent = nil }
+        await refreshAfterSave(savedID, using: client)
+    }
+
+    /// Saves without closing the system detail sheet; the wrapper resolves the saved
+    /// occurrence, closes its editor, and then calls `finishKeepingDetailSave`.
+    @discardableResult
+    func saveDraftKeepingDetail(_ event: CalendarEvent, span: EventSpan, using client: any EventStoreClient) async -> String? {
+        await writeDraft(event, span: span, using: client)
+    }
+
+    func finishKeepingDetailSave(_ savedID: String, using client: any EventStoreClient) async {
+        await refreshAfterSave(savedID, using: client)
+    }
+
+    private func writeDraft(_ event: CalendarEvent, span: EventSpan, using client: any EventStoreClient) async -> String? {
         do {
             let savedID = try await client.save(event, span: span)
             clearWriteFailure()
-            // Close at once. A second tap on Save would send a copy that is outdated by now.
-            // Details stay open only when the save fails, so the changes are kept.
-            editorContext = nil
-            if selectedEvent?.id == event.id { selectedEvent = nil }
-            if !(client is MockEventStoreClient) {
-                await SpotlightDonor.shared.refresh(using: client, hidden: hiddenCalendarIDs, adding: savedID)
-            }
-            WidgetCenter.shared.reloadAllTimelines()
+            return savedID
         } catch EventStoreError.eventNotFound {
             // The event changed elsewhere. Sending the same draft again would fail again.
             fail(.move(.changed))
-            return
+            return nil
         } catch {
             fail(.write, retrying: event, span: span)
-            return
+            return nil
         }
+    }
+
+    private func refreshAfterSave(_ savedID: String, using client: any EventStoreClient) async {
+        if !(client is MockEventStoreClient) {
+            await SpotlightDonor.shared.refresh(using: client, hidden: hiddenCalendarIDs, adding: savedID)
+        }
+        WidgetCenter.shared.reloadAllTimelines()
         await loadEvents(using: client)
     }
 
