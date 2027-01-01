@@ -295,6 +295,7 @@
 "Every Year" = "매년";
 "End Repeat" = "반복 종료";
 "On Date" = "날짜";
+"After" = "횟수 지정";
 "End Date" = "종료 날짜";
 "End After" = "횟수";
 "%lld times" = "%lld회";

@@ -295,6 +295,7 @@
 "Every Year" = "Jährlich";
 "End Repeat" = "Wiederholung beenden";
 "On Date" = "Am Datum";
+"After" = "Nach Anzahl";
 "End Date" = "Enddatum";
 "End After" = "Endet nach";
 "%lld times" = "%lld Mal";

@@ -295,6 +295,7 @@
 "Every Year" = "Every Year";
 "End Repeat" = "End Repeat";
 "On Date" = "On Date";
+"After" = "After";
 "End Date" = "End Date";
 "End After" = "End After";
 "%lld times" = "%lld times";

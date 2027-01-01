@@ -20,7 +20,11 @@ The Settings page reads settings.txt. Each language block has two lines. The fir
 
 Before publishing, review each translation and compare permissions, weather disclosures and retention with the current release. Test the language menu from a subpage, narrow screens, light and dark themes, and the support email subject. Use fictional examples only. Support email links identify the product, topic and language. Keep user correspondence and private attachments out of public issues.
 
+The Events page reads events.txt. Each block has a heading line and five lines of facts, one fact per `|` field: new event, reminder, edit, details and map card. `{Name}` inserts the app's label for that key. In content.txt, `¶` separates the facts of the two calendar color sections.
+
 ## Screenshots
+
+The Events and Calendars pages also use newevent.png, editevent.png, eventdetails.png, colors.png and colorpicker.png in both device folders.
 
 Use Weekspan's simulator interface with fictional calendar fixtures. For each locale, supply day.png, threeDay.png, span.png, month.png, year.png and agenda.png under both docs/images/<locale>/phone and docs/images/<locale>/tablet. Use portrait screenshots at 1320 × 2868 and 2064 × 2752 pixels respectively. Keep user captures, raw test output and full submission bundles private. Check the site in both appearances and open each screenshot at full size.
 
